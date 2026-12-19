@@ -1,0 +1,22 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data (downloaded and derived; reproducible with the scripts in baseline/data/)
+baseline/data/raw/
+baseline/data/processed/
+
+# Model weights and checkpoints
+baseline/runs/**/checkpoints/
+*.ckpt
+*.pt
+
+# Training logs written by Lightning
+lightning_logs/
+baseline/runs/**/trainer_logs/
+
+# OS files
+.DS_Store
+.ruff_cache/
