@@ -1,0 +1,10 @@
+{
+  "record_id": "13328872",
+  "version": "v1.1.0",
+  "doi": "10.5281/zenodo.13328872",
+  "title": "RDB7",
+  "url": "https://zenodo.org/record/13328872",
+  "license": "CC-BY-4.0",
+  "note": "md5 is the value published by Zenodo; sha256 and size_bytes are computed locally. Written by 'python baseline/data/download.py --pin'.",
+  "files": {}
+}

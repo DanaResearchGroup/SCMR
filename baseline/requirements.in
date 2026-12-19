@@ -1,0 +1,12 @@
+# Direct dependencies of the SCMR baseline. Compile to environment.lock with:
+#   uv pip compile --universal --python-version 3.12 baseline/requirements.in -o baseline/environment.lock
+chemprop==2.3.1
+torch
+lightning
+rdkit
+numpy
+pandas
+pyyaml
+matplotlib
+requests
+pytest

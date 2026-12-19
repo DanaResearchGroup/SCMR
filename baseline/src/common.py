@@ -1,0 +1,378 @@
+"""Shared helpers for the SCMR baseline: metrics, data and split loading, run metadata, run dirs.
+
+All energies are in kcal/mol.
+"""
+
+from __future__ import annotations
+
+import datetime as _dt
+import hashlib
+import json
+import os
+import platform
+import random
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+BASELINE_DIR = REPO_ROOT / "baseline"
+DEFAULT_DATA = BASELINE_DIR / "data" / "processed" / "reactions.csv"
+DEFAULT_RUNS_DIR = BASELINE_DIR / "runs"
+
+# Gas constant in kcal/(mol K).
+R_KCAL = 1.987204e-3
+
+REACTION_COLUMNS = [
+    "row_id",
+    "reaction_id",
+    "group_id",
+    "direction",
+    "family",
+    "rxn_smiles",
+    "barrier",
+    "dh",
+]
+SPLIT_PARTS = ("train", "val", "test")
+REGIMES = ("random", "random_ungrouped", "scaffold", "lofo")
+METRIC_KEYS = (
+    "n",
+    "mae",
+    "rmse",
+    "within_1",
+    "within_2",
+    "within_5",
+    "rate_factor_300K",
+    "rate_factor_1000K",
+)
+
+
+# --------------------------------------------------------------------------------------------
+# Metrics
+# --------------------------------------------------------------------------------------------
+def rate_factor(mae: float, temperature: float) -> float:
+    """Multiplicative rate-constant error implied by a barrier error: exp(MAE / (R T))."""
+    return float(np.exp(mae / (R_KCAL * temperature)))
+
+
+def compute_metrics(y_true, y_pred) -> dict[str, Any]:
+    """Regression metrics for barrier predictions (kcal/mol).
+
+    Returns n, MAE, RMSE, the fraction of rows with |error| <= 1, 2, 5 kcal/mol, and the rate
+    factor exp(MAE/(R T)) at 300 K and 1000 K. With n == 0 every value except n is None.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+    if y_true.shape != y_pred.shape:
+        raise ValueError(f"shape mismatch: {y_true.shape} vs {y_pred.shape}")
+    n = int(y_true.size)
+    if n == 0:
+        return {k: (0 if k == "n" else None) for k in METRIC_KEYS}
+    if not (np.all(np.isfinite(y_true)) and np.all(np.isfinite(y_pred))):
+        raise ValueError("non-finite values in y_true or y_pred")
+    err = np.abs(y_pred - y_true)
+    mae = float(err.mean())
+    return {
+        "n": n,
+        "mae": mae,
+        "rmse": float(np.sqrt(np.mean(err**2))),
+        "within_1": float(np.mean(err <= 1.0)),
+        "within_2": float(np.mean(err <= 2.0)),
+        "within_5": float(np.mean(err <= 5.0)),
+        "rate_factor_300K": rate_factor(mae, 300.0),
+        "rate_factor_1000K": rate_factor(mae, 1000.0),
+    }
+
+
+# --------------------------------------------------------------------------------------------
+# Data and splits
+# --------------------------------------------------------------------------------------------
+class SplitLeakError(AssertionError):
+    """A reaction or a duplicate group appears in more than one of train/val/test."""
+
+
+def load_reactions(path: str | Path) -> pd.DataFrame:
+    """Read the processed reactions CSV and check its schema."""
+    df = pd.read_csv(
+        path,
+        dtype={"row_id": str, "reaction_id": str, "direction": str, "family": str},
+        keep_default_na=False,
+        na_values=[""],
+    )
+    missing = [c for c in REACTION_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(f"{path}: missing columns {missing}")
+    if df["row_id"].duplicated().any():
+        raise ValueError(f"{path}: duplicated row_id values")
+    bad_dir = set(df["direction"]) - {"forward", "reverse"}
+    if bad_dir:
+        raise ValueError(f"{path}: unexpected direction values {sorted(bad_dir)}")
+    df["group_id"] = df["group_id"].astype(int)
+    df["barrier"] = df["barrier"].astype(float)
+    df["dh"] = df["dh"].astype(float)
+    if df["barrier"].isna().any():
+        raise ValueError(f"{path}: missing barrier values")
+    # Both directions of one reaction must share group and family.
+    per_rxn = df.groupby("reaction_id").agg(g=("group_id", "nunique"), f=("family", "nunique"))
+    if (per_rxn["g"] > 1).any() or (per_rxn["f"] > 1).any():
+        raise ValueError(f"{path}: a reaction_id maps to more than one group_id or family")
+    return df
+
+
+def load_split(path: str | Path) -> dict[str, Any]:
+    with open(path) as fh:
+        split = json.load(fh)
+    for key in ("name", "regime", *SPLIT_PARTS):
+        if key not in split:
+            raise ValueError(f"{path}: split file lacks key '{key}'")
+    if split["regime"] not in REGIMES:
+        raise ValueError(f"{path}: unknown regime '{split['regime']}' (expected one of {REGIMES})")
+    return split
+
+
+def check_split(df: pd.DataFrame, split: dict[str, Any]) -> dict[str, Any]:
+    """Check a split against the reactions table; raise SplitLeakError on leakage.
+
+    No reaction_id may appear in more than one part. No group_id may appear in more than one part,
+    except for the regime ``random_ungrouped``, where group overlap is allowed and only counted.
+    Returns a summary dict that is stored in the run metadata.
+    """
+    parts = {p: list(map(str, split[p])) for p in SPLIT_PARTS}
+    for p, ids in parts.items():
+        if len(ids) != len(set(ids)):
+            raise ValueError(f"split '{split['name']}': duplicated reaction_id within '{p}'")
+    sets = {p: set(ids) for p, ids in parts.items()}
+    for a, b in (("train", "val"), ("train", "test"), ("val", "test")):
+        overlap = sets[a] & sets[b]
+        if overlap:
+            raise SplitLeakError(
+                f"split '{split['name']}': {len(overlap)} reaction_id(s) in both {a} and {b}, "
+                f"e.g. {sorted(overlap)[:5]}"
+            )
+    known = set(df["reaction_id"])
+    unknown = set().union(*sets.values()) - known
+    if unknown:
+        raise ValueError(
+            f"split '{split['name']}': {len(unknown)} reaction_id(s) not in the reactions file, "
+            f"e.g. {sorted(unknown)[:5]}"
+        )
+
+    rxn_group = df.drop_duplicates("reaction_id").set_index("reaction_id")["group_id"]
+    groups = {p: set(rxn_group.loc[list(sets[p])]) if sets[p] else set() for p in SPLIT_PARTS}
+    group_overlap = {}
+    for a, b in (("train", "val"), ("train", "test"), ("val", "test")):
+        group_overlap[f"{a}_{b}"] = len(groups[a] & groups[b])
+    n_overlap = sum(group_overlap.values())
+    if n_overlap and split["regime"] != "random_ungrouped":
+        raise SplitLeakError(
+            f"split '{split['name']}' (regime {split['regime']}): duplicate groups straddle parts "
+            f"{group_overlap}"
+        )
+    return {
+        "n_reactions": {p: len(sets[p]) for p in SPLIT_PARTS},
+        "n_reactions_unassigned": len(known - set().union(*sets.values())),
+        "group_overlap": group_overlap,
+    }
+
+
+def load_reactions_with_split(
+    data_path: str | Path, split_path: str | Path
+) -> tuple[pd.DataFrame, dict[str, Any], dict[str, Any]]:
+    """Load reactions and a split; return rows that belong to the split with a ``split`` column.
+
+    Both directions of a reaction follow its reaction_id. Rows of reactions not named in the
+    split are dropped. Returns (rows, split dict, split check summary).
+    """
+    df = load_reactions(data_path)
+    split = load_split(split_path)
+    summary = check_split(df, split)
+    part_of = {}
+    for p in SPLIT_PARTS:
+        for rid in split[p]:
+            part_of[str(rid)] = p
+    df = df[df["reaction_id"].isin(part_of)].copy()
+    df["split"] = df["reaction_id"].map(part_of)
+    summary["n_rows"] = {p: int((df["split"] == p).sum()) for p in SPLIT_PARTS}
+    return df.reset_index(drop=True), split, summary
+
+
+# --------------------------------------------------------------------------------------------
+# Run directories and metadata
+# --------------------------------------------------------------------------------------------
+class RunDirExistsError(FileExistsError):
+    pass
+
+
+def make_run_dir(runs_dir: str | Path, name: str) -> Path:
+    """Create ``runs_dir/name``; refuse if it already exists (never overwrite a run)."""
+    run_dir = Path(runs_dir) / name
+    if run_dir.exists():
+        raise RunDirExistsError(
+            f"run directory already exists, refusing to overwrite: {run_dir}\n"
+            "Delete it yourself or choose another --run-name/--runs-dir."
+        )
+    run_dir.parent.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir()
+    return run_dir
+
+
+def exit_if_run_dir_exists(runs_dir: str | Path, name: str) -> Path:
+    """CLI wrapper around make_run_dir: print the error and exit with status 2."""
+    try:
+        return make_run_dir(runs_dir, name)
+    except RunDirExistsError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+
+
+def sha256_file(path: str | Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def utc_now() -> str:
+    return _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def git_info() -> dict[str, Any]:
+    """Commit hash and dirty flag of the repository (read-only git calls)."""
+
+    def _git(*args: str) -> str | None:
+        try:
+            out = subprocess.run(
+                ["git", "-C", str(REPO_ROOT), *args],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return out.stdout.strip() if out.returncode == 0 else None
+
+    commit = _git("rev-parse", "HEAD")
+    status = _git("status", "--porcelain")
+    return {"git_commit": commit, "git_dirty": None if status is None else bool(status)}
+
+
+def cpu_model() -> str:
+    try:
+        with open("/proc/cpuinfo") as fh:
+            for line in fh:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    if sys.platform == "darwin":
+        try:
+            return subprocess.run(
+                ["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True
+            ).stdout.strip()
+        except OSError:
+            pass
+    return platform.processor() or platform.machine()
+
+
+def package_versions() -> dict[str, str | None]:
+    from importlib import metadata
+
+    out: dict[str, str | None] = {"python": platform.python_version()}
+    for pkg in ("chemprop", "rdkit", "torch", "lightning", "numpy", "pandas"):
+        try:
+            out[pkg] = metadata.version(pkg)
+        except metadata.PackageNotFoundError:
+            out[pkg] = None
+    return out
+
+
+def start_meta(
+    *,
+    seed: int | None,
+    split_path: str | Path,
+    split: dict[str, Any],
+    data_path: str | Path,
+    device: str = "cpu",
+) -> dict[str, Any]:
+    """Metadata captured at the start of a run. Finish it with finish_meta()."""
+    try:
+        import torch
+
+        torch_threads = torch.get_num_threads()
+    except ImportError:  # pragma: no cover
+        torch_threads = None
+    meta = {
+        **git_info(),
+        "seed": seed,
+        "split_name": split["name"],
+        "split_regime": split["regime"],
+        "split_file": str(split_path),
+        "split_sha256": sha256_file(split_path),
+        "data_file": str(data_path),
+        "data_sha256": sha256_file(data_path),
+        "cpu_model": cpu_model(),
+        "cpu_count": os.cpu_count(),
+        "torch_threads": torch_threads,
+        "device": device,
+        "platform": platform.platform(),
+        "versions": package_versions(),
+        "argv": sys.argv,
+        "start_utc": utc_now(),
+    }
+    meta["_t0"] = _dt.datetime.now(_dt.timezone.utc).timestamp()
+    return meta
+
+
+def finish_meta(meta: dict[str, Any]) -> dict[str, Any]:
+    t0 = meta.pop("_t0")
+    meta["end_utc"] = utc_now()
+    meta["run_time_s"] = round(_dt.datetime.now(_dt.timezone.utc).timestamp() - t0, 3)
+    return meta
+
+
+def write_json(path: str | Path, obj: Any) -> None:
+    with open(path, "w") as fh:
+        json.dump(obj, fh, indent=2, sort_keys=False, default=str)
+        fh.write("\n")
+
+
+def write_yaml(path: str | Path, obj: Any) -> None:
+    import yaml
+
+    with open(path, "w") as fh:
+        yaml.safe_dump(obj, fh, sort_keys=False, default_flow_style=False)
+
+
+def set_seed(seed: int) -> None:
+    """Seed python, numpy and torch (and lightning when available)."""
+    random.seed(seed)
+    np.random.seed(seed)
+    try:
+        import torch
+
+        torch.manual_seed(seed)
+    except ImportError:  # pragma: no cover
+        pass
+    try:
+        import lightning.pytorch as pl
+
+        pl.seed_everything(seed, workers=True, verbose=False)
+    except ImportError:  # pragma: no cover
+        pass
+
+
+PREDICTION_COLUMNS = [
+    "row_id",
+    "reaction_id",
+    "family",
+    "direction",
+    "true",
+    "predicted",
+    "split",
+    "seed",
+]

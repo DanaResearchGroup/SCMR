@@ -1,0 +1,67 @@
+# Chemprop CGR model for reaction barrier heights, scaffold-split regime.
+# The three configs cgr_random.yaml, cgr_scaffold.yaml and cgr_lofo.yaml are identical except for
+# `regime` and `description`: same model, same training budget everywhere.
+regime: scaffold
+description: >-
+  Chemprop v2.3.1 CGR (REAC_DIFF) with explicit hydrogens; all other settings are the
+  `chemprop train` CLI defaults of v2.3.1. Scaffold split (reproduction check against the published model).
+
+# Settings passed to Chemprop. Keys are the `chemprop train` argument names (dest form).
+# Unless marked otherwise, each value is the v2.3.1 CLI default; baseline/tests/test_cli_defaults.py
+# reads the installed CLI parser and fails if a value here drifts from it.
+chemprop:
+  # featurisation (chemprop/cli/common.py)
+  rxn_mode: REAC_DIFF                  # v2.3.1 CLI default
+  multi_hot_atom_featurizer_mode: V2   # v2.3.1 CLI default
+  keep_h: true                         # DEPARTS from the CLI default (false): the RDB7 SMILES carry explicit, mapped H atoms
+  add_h: false                         # v2.3.1 CLI default
+  ignore_stereo: false                 # v2.3.1 CLI default
+  reorder_atoms: false                 # v2.3.1 CLI default
+  # message passing (chemprop/cli/train.py)
+  message_hidden_dim: 300              # v2.3.1 CLI default
+  message_bias: false                  # v2.3.1 CLI default
+  depth: 3                             # v2.3.1 CLI default
+  undirected: false                    # v2.3.1 CLI default
+  dropout: 0.0                         # v2.3.1 CLI default (message passing and FFN)
+  aggregation: norm                    # v2.3.1 CLI default
+  aggregation_norm: 100                # v2.3.1 CLI default
+  atom_messages: false                 # v2.3.1 CLI default (bond-based messages)
+  activation: RELU                     # v2.3.1 CLI default
+  # feed-forward network (chemprop/cli/train.py)
+  ffn_hidden_dim: 300                  # v2.3.1 CLI default
+  ffn_num_layers: 1                    # v2.3.1 CLI default (v2 semantics: hidden layers)
+  batch_norm: false                    # v2.3.1 CLI default
+  # task and loss (chemprop/cli/train.py)
+  task_type: regression                # v2.3.1 CLI default; targets standard-scaled on train
+  loss_function: null                  # v2.3.1 CLI default -> RegressionFFN default criterion (MSE)
+  metrics: null                        # v2.3.1 CLI default -> MSE
+  tracking_metric: val_loss            # v2.3.1 CLI default; best checkpoint = lowest val loss
+  # optimisation (chemprop/cli/train.py, chemprop/cli/common.py)
+  batch_size: 64                       # v2.3.1 CLI default
+  warmup_epochs: 2                     # v2.3.1 CLI default
+  init_lr: 1.0e-4                      # v2.3.1 CLI default
+  max_lr: 1.0e-3                       # v2.3.1 CLI default
+  final_lr: 1.0e-4                     # v2.3.1 CLI default
+  epochs: 50                           # fixed explicitly by this project (equals the v2.3.1 CLI default)
+  patience: null                       # v2.3.1 CLI default (no early stopping: patience = epochs)
+  min_delta: 0.0                       # v2.3.1 CLI default
+  grad_clip: null                      # v2.3.1 CLI default (no clipping)
+  no_cache: false                      # v2.3.1 CLI default (featurised graphs are cached)
+
+training:
+  # best_val_loss = the CLI behaviour (ModelCheckpoint on tracking_metric). `last` is only for the
+  # overfitting sanity check.
+  checkpoint_selection: best_val_loss
+  val_check_every_n_epochs: 1          # lightning default, as used by the CLI
+
+# Sanity-check switches; all off for real runs.
+sanity:
+  train_subset_n: null                 # use only N training reactions (both directions)
+  shuffle_labels: false                # permute training targets with the run seed
+  predict_train: false                 # also write train-row predictions (split=train)
+
+# Hardware settings; they do not change the model. See baseline/LOG.md for the timing check.
+hardware:
+  accelerator: cpu
+  num_workers: 0                       # dataloader workers (CLI default 0)
+  torch_threads: null                  # null = os.cpu_count()
