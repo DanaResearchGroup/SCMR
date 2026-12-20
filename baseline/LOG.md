@@ -489,3 +489,82 @@ is most likely pretraining (not tested) plus the choice of a single fold. The sc
 stays not met; the headline numbers are unchanged.
 
 Test suite: `176 passed`.
+
+## 2026-12-20 (19:37 UTC): second CGR batch (random_ungrouped seeds 2 to 4, LOFO 4 families × 3 seeds)
+
+### What ran
+
+15 Chemprop CGR runs, committed configs unchanged, commit 8ed6a54, model seed = split seed,
+4 jobs at a time with 1 torch thread each, 50 epochs, best-validation-loss checkpoint:
+`random_ungrouped_seed2..4` with `cgr_random.yaml`; `lofo_<family>_seed0..2` for
+1,3_Insertion_ROR, Retroene, Singlet_Carbene_Intra_Disproportionation and ketoenol with
+`cgr_lofo.yaml`. As in the first batch, both job lists were built with `run_batch.make_jobs`
+and run through one `run_batch.run_jobs` queue by a throw-away wrapper outside the repository
+(same commands, run names, logs and `batch_log.tsv` lines; dry run checked first). Batch wall
+time 18:01:33 to 19:35:40 UTC (94 min, 4 rounds). 15 completed, 0 failed, no retries. Run time
+per run 1,254 to 1,553 s (mean epoch 24.8 to 30.8 s). All 15 run folders have `meta.json`
+(status completed, `git_dirty: false`), `predictions.csv`, `metrics.json` and
+`learning_curve.csv`; MAE, RMSE and forward/reverse MAE recomputed from `predictions.csv` agree
+with `metrics.json`. `make_figures.py` rerun afterwards (results/ regenerated; only note: LOTO
+CGR runs not available yet).
+
+### Per run (test rows, kcal/mol; best epoch 0-based)
+
+| run | test rows | MAE | RMSE | fwd MAE | rev MAE | best epoch | run time (s) |
+|---|---|---|---|---|---|---|---|
+| random_ungrouped_seed2 | 2386 | 5.629 | 8.723 | 5.355 | 5.904 | 38 | 1254 |
+| random_ungrouped_seed3 | 2386 | 5.478 | 8.316 | 5.237 | 5.720 | 23 | 1302 |
+| random_ungrouped_seed4 | 2386 | 5.341 | 8.496 | 5.109 | 5.573 | 41 | 1281 |
+| lofo_1_3_Insertion_ROR_seed0 | 390 | 7.938 | 9.406 | 7.675 | 8.201 | 44 | 1357 |
+| lofo_1_3_Insertion_ROR_seed1 | 390 | 13.018 | 14.540 | 16.306 | 9.730 | 44 | 1393 |
+| lofo_1_3_Insertion_ROR_seed2 | 390 | 11.854 | 13.123 | 12.407 | 11.300 | 48 | 1419 |
+| lofo_Retroene_seed0 | 346 | 15.566 | 17.675 | 14.390 | 16.742 | 42 | 1458 |
+| lofo_Retroene_seed1 | 346 | 15.074 | 17.815 | 15.423 | 14.726 | 42 | 1446 |
+| lofo_Retroene_seed2 | 346 | 13.084 | 15.039 | 12.376 | 13.792 | 45 | 1553 |
+| lofo_Singlet_Carbene_seed0 | 512 | 10.381 | 13.438 | 6.787 | 13.976 | 37 | 1517 |
+| lofo_Singlet_Carbene_seed1 | 512 | 12.189 | 16.442 | 9.087 | 15.292 | 47 | 1498 |
+| lofo_Singlet_Carbene_seed2 | 512 | 9.576 | 12.936 | 6.370 | 12.783 | 41 | 1538 |
+| lofo_ketoenol_seed0 | 1374 | 10.829 | 13.546 | 12.076 | 9.581 | 49 | 1383 |
+| lofo_ketoenol_seed1 | 1374 | 9.936 | 12.628 | 9.630 | 10.242 | 43 | 1356 |
+| lofo_ketoenol_seed2 | 1374 | 9.897 | 12.920 | 10.258 | 9.537 | 45 | 1364 |
+
+(Singlet_Carbene = Singlet_Carbene_Intra_Disproportionation.)
+
+### LOFO per family (from `results/lofo_per_family.csv`)
+
+| family | test reactions (rows) | CGR MAE mean ± s.d. (3 seeds) | fwd / rev MAE | mean-barrier MAE | ratio to random CGR (5.37) |
+|---|---|---|---|---|---|
+| Retroene | 173 (346) | 14.57 ± 1.31 | 14.06 / 15.09 | 23.91 | 2.71 |
+| 1,3_Insertion_ROR | 195 (390) | 10.94 ± 2.66 | 12.13 / 9.74 | 9.79 | 2.04 |
+| Singlet_Carbene_Intra_Disproportionation | 256 (512) | 10.72 ± 1.34 | 7.41 / 14.02 | 30.55 | 2.00 |
+| ketoenol | 687 (1374) | 10.22 ± 0.53 | 10.65 / 9.79 | 16.18 | 1.90 |
+
+LOFO pooled (from `results/summary.md`, mean ± s.d. over 3 seeds): weighted by reactions
+11.00 ± 0.49 (RMSE 13.79 ± 0.63; mean barrier 19.06); averaged over families 11.61 ± 0.82
+(RMSE 14.13 ± 1.07; mean barrier 20.11). By direction, reactions-weighted: forward
+10.69 ± 0.59, reverse 11.31 ± 0.39.
+
+Observations: on 1,3_Insertion_ROR the CGR model (10.94) is worse than the mean-barrier
+baseline (9.79), with a large seed spread (7.94 to 13.02; forward MAE 7.68 to 16.31); the
+other three families are well below their baseline. For Singlet_Carbene the reverse error is
+about twice the forward error. Not investigated in this entry.
+
+### random vs random_ungrouped, paired by seed (ungrouped minus grouped test MAE)
+
+| seed | random | random_ungrouped | difference |
+|---|---|---|---|
+| 0 | 5.537 | 5.565 | +0.028 |
+| 1 | 5.302 | 5.653 | +0.351 |
+| 2 | 5.266 | 5.629 | +0.363 |
+| 3 | 5.378 | 5.478 | +0.101 |
+| 4 | 5.364 | 5.341 | −0.023 |
+
+Mean +0.164, s.d. 0.182 (ddof 1). random_ungrouped over 5 splits: 5.53 ± 0.13 (random
+5.37 ± 0.10). The ungrouped split is not easier; if anything slightly harder.
+
+### Figure looked at
+
+`per_fold_error_lofo.png`: four bars with seed s.d. error bars, mean-barrier diamonds and the
+random-split line at 5.37; values match the table. The 1,3_Insertion_ROR diamond lies inside
+its CGR bar (baseline below the CGR mean), as in the data. Nothing that looks like a plotting
+or data bug.

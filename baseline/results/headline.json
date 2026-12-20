@@ -22,13 +22,30 @@
     "verdict": "not reproduced"
   },
   "2_out_of_distribution": {
-    "lofo": null,
+    "lofo": {
+      "pooled_by_reactions": {
+        "mae_mean": 10.998303,
+        "mae_std": 0.486098,
+        "std_over": "3 seeds",
+        "n_runs_found": 12,
+        "n_runs_expected": 12
+      },
+      "averaged_over_folds": {
+        "mae_mean": 11.611873,
+        "mae_std": 0.817106,
+        "std_over": "3 seeds",
+        "n_runs_found": 12,
+        "n_runs_expected": 12
+      },
+      "fold_mae_min": 10.220536,
+      "fold_mae_max": 14.574758
+    },
     "loto": null
   },
   "3_gap_ratios": {
     "definition": "mean CGR MAE of the regime / mean CGR MAE of the random splits",
-    "lofo_over_random_reactions": null,
-    "lofo_over_random_folds": null,
+    "lofo_over_random_reactions": 2.048345,
+    "lofo_over_random_folds": 2.162617,
     "loto_over_random_reactions": null,
     "loto_over_random_folds": null
   },
@@ -85,9 +102,9 @@
     },
     "random_ungrouped": {
       "cgr": {
-        "mae_mean": 5.609103,
-        "rate_factor_300K": 12194.024475,
-        "rate_factor_1000K": 16.820702
+        "mae_mean": 5.533324,
+        "rate_factor_300K": 10738.489001,
+        "rate_factor_1000K": 16.191346
       },
       "mean": {
         "mae_mean": 24.518441,
@@ -108,7 +125,11 @@
       }
     },
     "lofo": {
-      "cgr": null,
+      "cgr": {
+        "mae_mean": 10.998303,
+        "rate_factor_300K": 102824887.250663,
+        "rate_factor_1000K": 253.296665
+      },
       "mean": {
         "mae_mean": 19.055957,
         "rate_factor_300K": 76204178357251.33,
@@ -126,12 +147,13 @@
   },
   "duplicate_leakage": {
     "random_mae_mean": 5.369361,
-    "random_ungrouped_mae_mean": 5.609103,
-    "difference_ungrouped_minus_grouped": 0.239742
+    "random_ungrouped_mae_mean": 5.533324,
+    "difference_ungrouped_minus_grouped": 0.163963
   },
-  "runs_used": 110,
+  "runs_used": 125,
   "git_commits": [
     "341c38f7ec76d121421ae10ae4906b897f9bbb1f",
+    "8ed6a54c761ddddd980c848c47c5c96eb5b00184",
     "e8797b1efda9d48ed7d5fef644f8bc428d942e34"
   ]
 }

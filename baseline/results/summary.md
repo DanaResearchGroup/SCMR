@@ -25,11 +25,12 @@ How to read the numbers (all energies in kcal/mol, all metrics on test rows only
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | random | Chemprop CGR | per split | 5/5 | 2386 | 5.37 ± 0.10 | 8.51 ± 0.15 | 0.18 / 0.34 / 0.66 | 8.16e+03 | 14.9 |  | 5 splits |
 | random | mean barrier | per split | 5/5 | 2386 | 24.69 ± 0.44 | 30.45 ± 0.46 | 0.02 / 0.05 / 0.13 | 9.69e+17 | 2.49e+05 |  | 5 splits |
-| random_ungrouped | Chemprop CGR | per split | 2/5 | 2386 | 5.61 ± 0.06 | 8.68 ± 0.37 | 0.16 / 0.32 / 0.64 | 1.22e+04 | 16.8 |  | 2 splits |
+| random_ungrouped | Chemprop CGR | per split | 5/5 | 2386 | 5.53 ± 0.13 | 8.58 ± 0.25 | 0.16 / 0.32 / 0.64 | 1.07e+04 | 16.2 |  | 5 splits |
 | random_ungrouped | mean barrier | per split | 5/5 | 2386 | 24.52 ± 0.29 | 30.21 ± 0.30 | 0.02 / 0.05 / 0.13 | 7.27e+17 | 2.28e+05 |  | 5 splits |
 | scaffold | Chemprop CGR | per split | 5/5 | 2387 | 8.04 ± 0.59 | 11.48 ± 0.95 | 0.11 / 0.21 / 0.46 | 7.25e+05 | 57.3 |  | 5 splits |
 | scaffold | mean barrier | per split | 5/5 | 2387 | 25.62 ± 1.44 | 31.57 ± 1.43 | 0.03 / 0.05 / 0.13 | 4.64e+18 | 3.98e+05 |  | 5 splits |
-| lofo | Chemprop CGR | reactions | 0/12 | not available yet |  |  |  |  |  |  |  |
+| lofo | Chemprop CGR | reactions | 12/12 | 2622 | 11.00 ± 0.49 | 13.79 ± 0.63 | 0.05 / 0.10 / 0.27 | 1.03e+08 | 253 | 10.22–14.57 | 3 seeds |
+| lofo | Chemprop CGR | folds | 12/12 | 2622 | 11.61 ± 0.82 | 14.13 ± 1.07 | 0.04 / 0.09 / 0.24 | 2.88e+08 | 345 | 10.22–14.57 | 3 seeds |
 | lofo | mean barrier | reactions | 12/12 | 2622 | 19.06 ± 0.01 | 25.64 ± 0.01 | 0.03 / 0.07 / 0.21 | 7.62e+13 | 1.46e+04 | 9.79–30.55 | 3 seeds |
 | lofo | mean barrier | folds | 12/12 | 2622 | 20.11 ± 0.00 | 25.47 ± 0.00 | 0.03 / 0.07 / 0.22 | 4.45e+14 | 2.48e+04 | 9.79–30.55 | 3 seeds |
 | loto | Chemprop CGR | reactions | 0/69 | not available yet |  |  |  |  |  |  |  |
@@ -44,14 +45,18 @@ By direction (forward rows are the barriers as published; reverse rows are deriv
 | random | Chemprop CGR | per split | reverse | 1193 | 5.56 ± 0.13 | 8.83 ± 0.15 |
 | random | mean barrier | per split | forward | 1193 | 22.10 ± 0.78 | 28.16 ± 0.97 |
 | random | mean barrier | per split | reverse | 1193 | 27.28 ± 0.54 | 32.56 ± 0.49 |
-| random_ungrouped | Chemprop CGR | per split | forward | 1193 | 5.49 ± 0.08 | 8.45 ± 0.67 |
-| random_ungrouped | Chemprop CGR | per split | reverse | 1193 | 5.73 ± 0.20 | 8.90 ± 0.09 |
+| random_ungrouped | Chemprop CGR | per split | forward | 1193 | 5.34 ± 0.17 | 8.25 ± 0.43 |
+| random_ungrouped | Chemprop CGR | per split | reverse | 1193 | 5.73 ± 0.15 | 8.89 ± 0.18 |
 | random_ungrouped | mean barrier | per split | forward | 1193 | 22.07 ± 0.59 | 28.08 ± 0.69 |
 | random_ungrouped | mean barrier | per split | reverse | 1193 | 26.97 ± 0.25 | 32.19 ± 0.27 |
 | scaffold | Chemprop CGR | per split | forward | 1194 | 7.81 ± 0.69 | 11.18 ± 1.06 |
 | scaffold | Chemprop CGR | per split | reverse | 1194 | 8.28 ± 0.78 | 11.75 ± 1.22 |
 | scaffold | mean barrier | per split | forward | 1194 | 22.01 ± 2.37 | 28.30 ± 2.62 |
 | scaffold | mean barrier | per split | reverse | 1194 | 29.24 ± 0.92 | 34.50 ± 0.76 |
+| lofo | Chemprop CGR | reactions | forward | 1311 | 10.69 ± 0.59 | 13.27 ± 0.66 |
+| lofo | Chemprop CGR | folds | forward | 1311 | 11.07 ± 1.34 | 13.17 ± 1.37 |
+| lofo | Chemprop CGR | reactions | reverse | 1311 | 11.31 ± 0.39 | 14.28 ± 0.69 |
+| lofo | Chemprop CGR | folds | reverse | 1311 | 12.16 ± 0.32 | 14.72 ± 0.67 |
 | lofo | mean barrier | reactions | forward | 1311 | 12.25 ± 0.02 | 16.41 ± 0.02 |
 | lofo | mean barrier | folds | forward | 1311 | 10.89 ± 0.03 | 14.43 ± 0.03 |
 | lofo | mean barrier | reactions | reverse | 1311 | 25.86 ± 0.03 | 32.34 ± 0.03 |
