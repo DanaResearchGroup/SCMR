@@ -283,3 +283,89 @@ holds `test_type` T01 and its key. The epoch times (61 s and 78 s) were measured
 processes loaded the machine (load average about 4) and are not representative.
 
 Full pytest suite at the end of the session: `176 passed` in about 83 s.
+
+## 2026-12-20 (15:50 UTC): split design confirmed, mean baseline, sanity checks
+
+### Environment after a restart of the machine
+
+`python -m pytest baseline/tests -q`: `176 passed` in 122 s. `make_splits.py --check`: 96 of 96
+split files pass.
+
+### Split design confirmed and frozen
+
+Confirmed: main test = leave-one-type-out (`loto`, the 23 bond-change types with at least 100
+reactions), secondary test = leave-one-RMG-family-out (`lofo`, 4 families) with reactions of the
+same detailed bond change (L1 key) excluded from training and validation; `random` (reference),
+`random_ungrouped` (duplicate-leakage check) and `scaffold` (reproduction check); minimum fold
+size 100; validation in LOTO and LOFO = random 10 % of the remaining reactions (by duplicate
+group). Reason for LOTO as the main test: only 1,481 of the 11,926 reactions carry an RMG family
+label. The 96 split files of the previous entry are now frozen (`make_splits.py --force` is not
+to be run again). Still open: whether the approximate reverse rows are used for training (working
+assumption: both directions); no CGR training run has been started.
+
+### Mean-barrier baseline (96 runs)
+
+`run_batch.py --mean-baseline --splits 'baseline/splits/*.json' --jobs 4`: 96 completed, 0 failed,
+about 1 min. Test metrics in kcal/mol, recomputed from `predictions.csv` by
+`analysis/make_figures.py` (agree with every `metrics.json`):
+
+| regime | MAE | RMSE | ± over |
+|---|---|---|---|
+| random | 24.69 ± 0.44 | 30.45 ± 0.46 | 5 splits |
+| random_ungrouped | 24.52 ± 0.29 | 30.21 ± 0.30 | 5 splits |
+| scaffold | 25.62 ± 1.44 | 31.57 ± 1.43 | 5 splits |
+| lofo, pooled over reactions | 19.06 ± 0.01 | 25.64 ± 0.01 | 3 seeds |
+| lofo, average over folds | 20.11 ± 0.00 | 25.47 ± 0.00 | 3 seeds |
+| loto, pooled over reactions | 24.42 ± 0.00 | 30.17 ± 0.01 | 3 seeds |
+| loto, average over folds | 26.34 ± 0.01 | 31.55 ± 0.01 | 3 seeds |
+
+Per LOFO family (mean over 3 seeds): 1,3_Insertion_ROR 9.79, ketoenol 16.18, Retroene 23.91,
+Singlet_Carbene_Intra_Disproportionation 30.55. Per LOTO type: from 19.27 (T02) to 37.32 (T09);
+all 23 in `results/loto_per_type.csv`. The standard deviation over seeds is small in the fold
+regimes because only the validation set (10 % of the training pool) changes with the seed.
+
+### Sanity checks (split `random_seed0`, seed 0, 4 torch threads each, run alone)
+
+- Overfit 50 reactions (`sanity_overfit50__random_seed0__seed0`, 100 rows, 300 epochs, final
+  weights). Criterion: training-row MAE below 0.1 kcal/mol. Result: training-row MAE
+  0.011 kcal/mol, final training loss 2.7e-6 (MSE on scaled targets). **Pass.** Test MAE 18.01
+  (only 50 training reactions; not a performance number). Run time 49 s.
+- Shuffled labels (`sanity_shuffled__random_seed0__seed0`, full training set, default budget).
+  Criterion: test MAE not lower than the mean baseline's on the same split by more than
+  1 kcal/mol. Result: test MAE 23.96 against 24.18 for `mean__random_seed0` (difference
+  -0.22); RMSE 29.80 against 29.92. **Pass.** The training loss fell from 1.00 to 0.40 while
+  the validation loss rose from 1.00 to 1.48 (memorising the permuted labels); the selected
+  checkpoint is epoch 17 (lowest validation loss, 0.989), whose test predictions have mean
+  61.1 and standard deviation 5.2 kcal/mol, i.e. close to a constant.
+
+### Analysis code on real run folders
+
+`python baseline/analysis/make_figures.py` with the 96 mean-baseline runs and the 2 sanity runs:
+98 runs used, no warnings, `batch_logs` ignored, CGR regimes "not available yet", all seven
+CGR figures skipped with a message, `family_sizes` and `type_sizes` written. Checked against the
+run folders: the summary values above, the pooled and fold-averaged LOFO/LOTO values per seed,
+the per-fold mean-baseline MAE, the sanity table (train, val, test MAE and the mean-baseline test
+MAE of the same split), the family counts (sum 1,481) and the type counts (23 tested, 92 in
+total, 11,926 reactions). Nothing had to be changed in the analysis code.
+
+### Timing after the restart
+
+Shuffled-label run, 4 threads, nothing else running: featurisation 9.5 s, epochs 8.9 to 12.8 s,
+mean 10.7 s after the first; 548 s in total (50 epochs). The earlier measurement was 10.9 s per
+epoch with 4 threads and 21 to 25 s per epoch for four 1-thread jobs side by side (ratio about
+2.1). The machine is as fast as before, so four 1-thread jobs are again expected to take about
+22 s per epoch, about 20 min per 50-epoch run.
+
+### Known issue: `git_dirty` is always true in batches
+
+`common.git_info` sets `git_dirty` from `git status --porcelain`, which also lists untracked
+files. 95 of the 98 runs of this entry record `git_dirty: true` although no tracked file was
+modified when they started (commit 341c38f, checked with `git status` before the batch; the
+documentation edits of this session were made after both sanity runs had started): the run
+folders and `runs/batch_log.tsv` written by earlier jobs are untracked. Only the first three
+mean-baseline jobs, started before any run folder existed, record `false`. Not changed yet; with the flag as it is, it cannot tell a real code change
+apart from run outputs.
+
+Full pytest suite at the end of the session: `176 passed` in 78 s.
+
+- `git_dirty` in `meta.json` now ignores untracked files (it was true for nearly all mean-baseline and sanity runs only because earlier run folders were untracked). Fixed before any CGR run started.

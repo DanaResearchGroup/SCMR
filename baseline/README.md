@@ -6,9 +6,20 @@
    RDB7 (11,926 gas-phase reactions, CCSD(T)-F12 barriers in kcal/mol; about 24k rows once reverse
    reactions are added).
 2. Measure how its error grows on reactions of a kind never seen in training: reaction types
-   defined by bond changes (leave-one-type-out, "LOTO", proposed main test) and RMG reaction
-   families (leave-one-family-out, "LOFO", proposed secondary test). The choice of the main test
-   awaits confirmation; both regimes are built.
+   defined by bond changes (leave-one-type-out, "LOTO", main test) and RMG reaction families
+   (leave-one-family-out, "LOFO", secondary test).
+
+Test design (confirmed 2026-12-20; the split files are frozen): the main out-of-distribution
+test is leave-one-type-out over the 23 bond-change types with at least 100 reactions. The
+secondary test is leave-one-RMG-family-out over the 4 families with at least 100 reactions, with
+every reaction that has the same detailed bond change as the test family excluded from training
+and validation. The reason for this order: only 1,481 of the 11,926 reactions carry an RMG family
+label, so LOFO has only 4 folds and covers 12 % of the data, while the bond-change types are
+defined for every reaction (the 23 tested types cover 89 %). Without the exclusion rule,
+unlabelled reactions with exactly the bond changes of the test family would stay in training.
+`random` (in-distribution reference), `random_ungrouped` (duplicate-leakage check) and
+`scaffold` (reproduction check) complete the set. Minimum fold size 100; validation in LOTO and
+LOFO is a random 10 % of the remaining reactions.
 
 Data: `ccsdtf12_dz.csv` from RDB7 Zenodo record v1.0.1 (DOI 10.5281/zenodo.6618262). The newest
 version of the record, v1.1.0 (13328872), only adds a heats-of-formation file; the barrier files
@@ -31,8 +42,8 @@ Split regimes:
 | `random` (grouped by duplicate group) | in-distribution reference |
 | `random_ungrouped` | measures the effect of duplicate leakage only |
 | `scaffold` | reproduction check against the published Chemprop result |
-| `loto` | proposed main test: one reaction type held out as the test set (types with at least 100 reactions: 23) |
-| `lofo` | proposed secondary test: one RMG family held out as the test set (families with at least 100 reactions: 4) |
+| `loto` | main test: one reaction type held out as the test set (types with at least 100 reactions: 23) |
+| `lofo` | secondary test: one RMG family held out as the test set (families with at least 100 reactions: 4) |
 
 In `lofo`, two kinds of reactions outside the test family are excluded (neither trained on nor
 tested): those in a duplicate group with a test reaction, and (`lofo_exclude_same_bond_change`,
@@ -88,10 +99,16 @@ baseline/
   runs/                one directory per run (checkpoints are not in git)
   analysis/
     bond_change_groups.py   analysis of bond-change keys -> results/bond_change/
-    make_figures.py    figures (one function per figure; --only NAME)
+    make_tables.py     reads every run folder, recomputes the metrics from predictions.csv and
+                       builds the result tables (imported by make_figures.py)
+    make_figures.py    single entry point: tables, figures (one function per figure) and
+                       RESULTS.md; --only NAME
     style.py           shared figure style, fixed colours per regime
-  results/             tables (family_counts.csv, reaction_type_counts.csv, lofo_folds.csv,
-                       loto_folds.csv), bond_change/ and figures/
+  results/             fold and count tables written by prepare.py and make_splits.py
+                       (family_counts.csv, reaction_type_counts.csv, lofo_folds.csv,
+                       loto_folds.csv), bond_change/, and the outputs of make_figures.py
+                       (summary.csv/.md, lofo_per_family.csv, loto_per_type.csv, headline.json,
+                       worst_reactions.csv, sanity.csv, RESULTS.md, figures/)
   tests/               pytest suite; tests/data/ holds small fixtures
 ```
 
@@ -128,15 +145,15 @@ All commands run from the repository root with the virtual environment active.
 |---|---|---|
 | 1. download | `python baseline/data/download.py` | done 2026-12-19; checksums pinned |
 | 2. prepare | `python baseline/data/prepare.py` | done; 11,926 reactions, 23,852 rows, nothing dropped; 92 reaction types |
-| 3. make splits | `python baseline/splits/make_splits.py` (`--check` to verify) | 96 split files written; proposal, not yet confirmed |
-| 4. mean baseline | `python baseline/src/baseline_mean.py --split baseline/splits/random_seed0.json` | written |
-| 5. sanity checks | see below | written |
+| 3. make splits | `python baseline/splits/make_splits.py` (`--check` to verify) | 96 split files; design confirmed 2026-12-20, files frozen (do not rerun with `--force`) |
+| 4. mean baseline | `python baseline/src/baseline_mean.py --split baseline/splits/random_seed0.json` | done 2026-12-20 for all 96 splits (`run_batch.py --mean-baseline`) |
+| 5. sanity checks | see below | done 2026-12-20; both pass (LOG.md) |
 | 6. train | `python baseline/src/train.py --config baseline/configs/cgr_random.yaml --split baseline/splits/random_seed0.json --seed 0` | written |
 | 7. evaluate | `python baseline/src/evaluate.py baseline/runs/<run>` | written (train.py and baseline_mean.py call it already) |
-| 8. figures | `python baseline/analysis/make_figures.py [--only NAME ...]` | family-size figure only |
+| 8. tables, figures, RESULTS.md | `python baseline/analysis/make_figures.py [--only NAME ...]` (calls `analysis/make_tables.py`) | run on the mean-baseline and sanity runs; CGR regimes not available yet |
 | batch | `python baseline/src/run_batch.py --config baseline/configs/cgr_loto.yaml --splits 'baseline/splits/loto_*_seed*.json' --jobs 4 --threads-per-job 1` | written; `--mean-baseline` for the mean model |
 
-Sanity checks (on real data, once it is available):
+Sanity checks (run on 2026-12-20, both on `random_seed0`; numbers in LOG.md):
 
 ```
 python baseline/src/train.py --config baseline/configs/sanity_overfit50.yaml --split baseline/splits/random_seed0.json --seed 0
@@ -203,7 +220,9 @@ Timing on this machine (4 cores, LOG.md 2026-12-20): one run alone with 4 thread
 11 s per epoch; four 1-thread runs side by side take about 23 s per epoch each. Four 1-thread
 jobs at a time therefore give about twice the throughput: about 20 min per batch of four
 50-epoch runs, so about 8 h for the 96 Chemprop runs (LOFO and LOTO runs have a validation set
-about twice that of the random runs and may take a few per cent longer).
+about twice that of the random runs and may take a few per cent longer). Checked again after a
+restart of the machine (2026-12-20, shuffled-label sanity run, 4 threads alone): 10.7 s per
+epoch, unchanged.
 
 ## Model and training settings
 
@@ -266,5 +285,26 @@ The random split is reported as a reference only.
 
 ## Results
 
-*No results on real data yet. This section will hold the tables for the mean baseline, the sanity
-checks, and the random, scaffold, LOTO and LOFO regimes.*
+All tables and figures are generated by `python baseline/analysis/make_figures.py` into
+`results/` (`RESULTS.md`, `summary.md`, ...). So far only the reference model and the sanity checks
+have been run; the Chemprop CGR regimes are not available yet.
+
+Mean-barrier baseline, test MAE and RMSE in kcal/mol (split regimes: mean ± sample standard
+deviation over 5 splits; fold regimes: test rows of all folds of a seed pooled, mean ± standard
+deviation over 3 seeds; per-fold values in `results/loto_per_type.csv` and
+`results/lofo_per_family.csv`):
+
+| regime | MAE | RMSE |
+|---|---|---|
+| random | 24.69 ± 0.44 | 30.45 ± 0.46 |
+| random_ungrouped | 24.52 ± 0.29 | 30.21 ± 0.30 |
+| scaffold | 25.62 ± 1.44 | 31.57 ± 1.43 |
+| lofo (pooled over reactions) | 19.06 ± 0.01 | 25.64 ± 0.01 |
+| loto (pooled over reactions) | 24.42 ± 0.00 | 30.17 ± 0.01 |
+
+Sanity checks on `random_seed0` (both pass):
+
+| check | criterion | result |
+|---|---|---|
+| overfit 50 reactions (`sanity_overfit50`) | training-row MAE below 0.1 kcal/mol | training-row MAE 0.011 kcal/mol, final training loss (MSE, scaled) 2.7e-6 |
+| shuffled labels (`sanity_shuffled`) | test MAE not lower than the mean baseline's by more than 1 kcal/mol | test MAE 23.96 against 24.18 kcal/mol for the mean baseline (RMSE 29.80 against 29.92) |

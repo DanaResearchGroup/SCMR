@@ -1,0 +1,7 @@
+model: mean_barrier
+description: Predicts the mean training barrier (both directions) for every row.
+split: baseline/splits/lofo_Singlet_Carbene_Intra_Disproportionation_seed0.json
+data: baseline/data/processed/reactions.csv
+runs_dir: baseline/runs
+train_mean_barrier_kcal_mol: 63.13679332850102
+n_train_rows: 20694

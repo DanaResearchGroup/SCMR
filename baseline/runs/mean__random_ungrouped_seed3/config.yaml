@@ -1,0 +1,7 @@
+model: mean_barrier
+description: Predicts the mean training barrier (both directions) for every row.
+split: baseline/splits/random_ungrouped_seed3.json
+data: baseline/data/processed/reactions.csv
+runs_dir: baseline/runs
+train_mean_barrier_kcal_mol: 62.44921706619316
+n_train_rows: 20274

@@ -1,0 +1,5 @@
+family,n_reactions,n_test_reactions,n_test_rows,n_seeds,cgr_mae_mean,cgr_mae_std,cgr_rmse_mean,mean_baseline_mae,ratio_to_random,cgr_mae_forward,cgr_mae_reverse,worst_rank,status
+"1,3_Insertion_ROR",195,195,390,0,,,,9.790927822,,,,,not available yet
+Retroene,173,173,346,0,,,,23.9126039,,,,,not available yet
+Singlet_Carbene_Intra_Disproportionation,256,256,512,0,,,,30.55108602,,,,,not available yet
+ketoenol,687,687,1374,0,,,,16.17928775,,,,,not available yet

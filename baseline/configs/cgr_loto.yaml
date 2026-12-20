@@ -4,7 +4,9 @@
 regime: loto
 description: >-
   Chemprop v2.3.1 CGR (REAC_DIFF) with explicit hydrogens; all other settings are the
-  `chemprop train` CLI defaults of v2.3.1. Leave-one-reaction-type-out split (reaction types, defined by bond changes, never seen in training).
+  `chemprop train` CLI defaults of v2.3.1. Main out-of-distribution test: leave-one-reaction-type-out
+  split (one of the 23 bond-change types with at least 100 reactions held out; the type is never
+  seen in training).
 
 # Settings passed to Chemprop. Keys are the `chemprop train` argument names (dest form).
 # Unless marked otherwise, each value is the v2.3.1 CLI default; baseline/tests/test_cli_defaults.py

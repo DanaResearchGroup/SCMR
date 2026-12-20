@@ -1,0 +1,24 @@
+rxn_type,rxn_type_key,n_reactions,n_test_reactions,n_test_rows,n_seeds,cgr_mae_mean,cgr_mae_std,cgr_rmse_mean,mean_baseline_mae,ratio_to_random,cgr_mae_forward,cgr_mae_reverse,worst_rank,status
+T01,XH:b1f1 XX:b0f1c1,1935,1935,3870,0,,,,19.74863853,,,,,not available yet
+T02,XH:b1f1 XX:b0f0c2,1126,1126,2252,0,,,,19.26859726,,,,,not available yet
+T03,XH:b1f1 XX:b0f1,917,917,1834,0,,,,29.83478012,,,,,not available yet
+T04,XX:b1f1c2,774,774,1548,0,,,,22.49641876,,,,,not available yet
+T05,XX:b1f2c1,704,704,1408,0,,,,24.58707927,,,,,not available yet
+T06,XH:b1f1 XX:b0f1c3,538,538,1076,0,,,,20.00259292,,,,,not available yet
+T07,HH:b0f1 XH:b2f0 XX:b0f0c1,507,507,1014,0,,,,30.7933077,,,,,not available yet
+T08,XH:b1f1 XX:b0f2c2,430,430,860,0,,,,19.31967976,,,,,not available yet
+T09,XX:b1f2,412,412,824,0,,,,37.32174312,,,,,not available yet
+T10,XX:b0f2c2,404,404,808,0,,,,24.67418323,,,,,not available yet
+T11,XX:b1f1,377,377,754,0,,,,26.78157486,,,,,not available yet
+T12,XH:b1f1 XX:b1f1,343,343,686,0,,,,24.79194502,,,,,not available yet
+T13,XH:b1f1 XX:b0f0c1,308,308,616,0,,,,28.99320063,,,,,not available yet
+T14,XH:b1f1 XX:b0f0c4,298,298,596,0,,,,22.53520289,,,,,not available yet
+T15,XH:b1f1,254,254,508,0,,,,29.08947134,,,,,not available yet
+T16,HH:b0f1 XH:b2f0 XX:b1f0c2,222,222,444,0,,,,23.610345,,,,,not available yet
+T17,XH:b1f1 XX:b0f1c2,215,215,430,0,,,,28.9736474,,,,,not available yet
+T18,XX:b1f2c3,179,179,358,0,,,,22.40059368,,,,,not available yet
+T19,XH:b1f1 XX:b1f1c2,163,163,326,0,,,,21.47099453,,,,,not available yet
+T20,XX:b1f1c1,160,160,320,0,,,,31.33656904,,,,,not available yet
+T21,XX:b0f1c3,136,136,272,0,,,,35.71804566,,,,,not available yet
+T22,XH:b1f1 XX:b0f0c3,112,112,224,0,,,,29.57822699,,,,,not available yet
+T23,XX:b0f1c1,110,110,220,0,,,,32.50957464,,,,,not available yet

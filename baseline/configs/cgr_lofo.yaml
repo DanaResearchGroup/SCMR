@@ -4,7 +4,9 @@
 regime: lofo
 description: >-
   Chemprop v2.3.1 CGR (REAC_DIFF) with explicit hydrogens; all other settings are the
-  `chemprop train` CLI defaults of v2.3.1. Leave-one-family-out split (RMG families never seen in training).
+  `chemprop train` CLI defaults of v2.3.1. Secondary out-of-distribution test: leave-one-family-out
+  split (one of the 4 RMG families with at least 100 reactions held out; reactions outside the
+  family with the same detailed bond change are excluded from training and validation).
 
 # Settings passed to Chemprop. Keys are the `chemprop train` argument names (dest form).
 # Unless marked otherwise, each value is the v2.3.1 CLI default; baseline/tests/test_cli_defaults.py
