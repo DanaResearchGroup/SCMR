@@ -369,3 +369,83 @@ apart from run outputs.
 Full pytest suite at the end of the session: `176 passed` in 78 s.
 
 - `git_dirty` in `meta.json` now ignores untracked files (it was true for nearly all mean-baseline and sanity runs only because earlier run folders were untracked). Fixed before any CGR run started.
+
+## 2026-12-20 (17:01 UTC): first CGR batch (random, scaffold, random_ungrouped seeds 0 and 1)
+
+### What ran
+
+12 Chemprop CGR runs, committed configs unchanged (`cgr_random.yaml`, `cgr_scaffold.yaml`, 50
+epochs, best-validation-loss checkpoint), commit e8797b1, model seed = split seed, 4 jobs at a
+time with 1 torch thread each: `random_seed0..4` and `random_ungrouped_seed0,1` with
+`cgr_random.yaml`, `scaffold_seed0..4` with `cgr_scaffold.yaml`. To keep 4 jobs running across
+the two configs, the job lists of the three `run_batch.py` invocations were built with
+`run_batch.make_jobs` and run through one `run_batch.run_jobs` queue by a throw-away wrapper
+outside the repository (same commands, run names, logs and `batch_log.tsv` lines as
+`run_batch.py`). Batch wall time 15:52:14 to 16:59:11 UTC (67 min, 3 rounds). 12 completed,
+0 failed, no retries. Run time per run 1,233 to 1,406 s (mean epoch 24.3 to 27.8 s). All 12 run
+folders have `meta.json` (status completed), `predictions.csv`, `metrics.json` and
+`learning_curve.csv`; `metrics.json` agrees with MAE recomputed from `predictions.csv`.
+`make_figures.py` rerun afterwards (results/ regenerated, no warnings).
+
+### Per run (test rows, kcal/mol)
+
+| run | MAE | RMSE | fwd MAE | rev MAE | best epoch | run time (s) | mean baseline MAE |
+|---|---|---|---|---|---|---|---|
+| random_seed0 | 5.537 | 8.740 | 5.293 | 5.782 | 48 | 1257 | 24.18 |
+| random_seed1 | 5.302 | 8.428 | 5.110 | 5.493 | 44 | 1247 | 24.47 |
+| random_seed2 | 5.266 | 8.553 | 5.070 | 5.463 | 48 | 1251 | 24.50 |
+| random_seed3 | 5.378 | 8.392 | 5.222 | 5.533 | 48 | 1233 | 25.11 |
+| random_seed4 | 5.364 | 8.413 | 5.214 | 5.513 | 47 | 1353 | 25.18 |
+| random_ungrouped_seed0 | 5.565 | 8.944 | 5.545 | 5.585 | 40 | 1406 | 24.56 |
+| random_ungrouped_seed1 | 5.653 | 8.420 | 5.437 | 5.869 | 28 | 1382 | 24.11 |
+| scaffold_seed0 | 7.311 | 10.363 | 7.413 | 7.208 | 31 | 1323 | 24.59 |
+| scaffold_seed1 | 8.362 | 11.964 | 8.510 | 8.214 | 49 | 1355 | 25.79 |
+| scaffold_seed2 | 8.170 | 12.024 | 8.151 | 8.190 | 29 | 1336 | 27.50 |
+| scaffold_seed3 | 8.786 | 12.498 | 8.177 | 9.394 | 42 | 1367 | 26.37 |
+| scaffold_seed4 | 7.592 | 10.570 | 6.810 | 8.374 | 23 | 1382 | 23.87 |
+
+Best epoch is 0-based (epochs 0 to 49), as in `learning_curve.csv` and the checkpoint name.
+
+### Per regime (mean ± s.d. over splits, from `results/summary.csv`)
+
+| regime | runs | MAE | RMSE | fwd MAE | rev MAE | within 1 / 2 / 5 | mean baseline MAE |
+|---|---|---|---|---|---|---|---|
+| random | 5 | 5.37 ± 0.10 | 8.51 ± 0.15 | 5.18 ± 0.09 | 5.56 ± 0.13 | 0.18 / 0.34 / 0.66 | 24.69 ± 0.44 |
+| scaffold | 5 | 8.04 ± 0.59 | 11.48 ± 0.95 | 7.81 ± 0.69 | 8.28 ± 0.78 | 0.11 / 0.21 / 0.46 | 25.62 ± 1.44 |
+| random_ungrouped | 2 (seeds 0, 1) | 5.61 ± 0.06 | 8.68 ± 0.37 | 5.49 ± 0.08 | 5.73 ± 0.20 | 0.16 / 0.32 / 0.64 | 24.52 ± 0.29 (5 splits) |
+
+**Scaffold reproduction check (fixed in advance).** Published: 5.07 (default settings, first
+fold) and 4.07 (final model, no transfer learning). Criterion: reproduced if the mean scaffold
+MAE ≤ 5.57; below about 3.6 a leakage warning. Result: 8.04 ± 0.59 (range 7.31 to 8.79).
+**Not reproduced** (2.47 above the threshold; every single split is above it). No leakage
+warning. Not investigated in this entry.
+
+**random vs random_ungrouped, paired by seed** (ungrouped minus grouped test MAE): seed 0
++0.03, seed 1 +0.35, mean +0.19. The ungrouped split is not easier on these two seeds. Its
+split check records only 10 and 11 duplicate groups shared between train and test (5 to 6
+train/val), so the check has little leverage at this duplicate rate.
+
+### Figures (looked at)
+
+- `parity_random.png`, `parity_scaffold.png`: points along the diagonal, wider scatter for
+  scaffold; slight upward bias for true barriers below about 10 kcal/mol (predictions around
+  5 to 10); a handful of large misses at high barriers (e.g. rxn005287_f, true 166.7, predicted
+  87; listed in `worst_reactions.csv`). 545 of 28,638 test rows over the 12 runs have
+  |error| > 30. Nothing that looks like a data or plotting bug.
+- `learning_curves.png` (seed 0 of each regime): training loss still falling log-linearly at
+  epoch 49 (about 0.007 scaled MSE, i.e. near memorisation); validation loss flat from about
+  epoch 25 to 30. The best epoch is late in the random runs (44 to 48) but the validation loss
+  falls only a few percent after epoch 30 (seed 0: 0.094 at epoch 30, 0.088 best);
+  `scaffold_seed1` has its minimum at the last epoch (49), the other scaffold runs at 23 to 42.
+  No curve is still falling steeply at epoch 50.
+- `error_histogram.png` (cumulative): consistent with the table; scaffold below random at all
+  error levels.
+
+### Note: `git_dirty` true again for 8 of 12 runs
+
+The first four runs record `git_dirty: false`; the eight started after the first round record
+`true`. Cause: `baseline/runs/batch_log.tsv` is a tracked file, and the batch appended to it when
+the first four jobs finished. No source, config or split file was modified (checked with
+`git status` after the batch: only `runs/batch_log.tsv` and the regenerated `results/` files).
+
+- `git_dirty` was true for 8 of the 12 runs of the first CGR batch only because `runs/batch_log.tsv` (tracked) had been appended to; no source, config or split file was modified (all 12 ran at commit e8797b1). From the next batch on, the flag ignores `baseline/runs`, `baseline/results` and `LOG.md`.

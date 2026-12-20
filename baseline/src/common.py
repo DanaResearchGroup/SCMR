@@ -289,7 +289,11 @@ def git_info() -> dict[str, Any]:
         return out.stdout.strip() if out.returncode == 0 else None
 
     commit = _git("rev-parse", "HEAD")
-    status = _git("status", "--porcelain", "--untracked-files=no")
+    # Tracked files only, and not the files that runs and analysis themselves write.
+    status = _git(
+        "status", "--porcelain", "--untracked-files=no", "--", ".",
+        ":(exclude)baseline/runs", ":(exclude)baseline/results", ":(exclude)baseline/LOG.md",
+    )
     return {"git_commit": commit, "git_dirty": None if status is None else bool(status)}
 
 

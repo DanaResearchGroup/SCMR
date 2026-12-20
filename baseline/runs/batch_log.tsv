@@ -95,3 +95,15 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-20T15:36:53+00:00	mean__scaffold_seed2	completed	27.5040	0.0	0
 2026-12-20T15:36:53+00:00	mean__scaffold_seed3	completed	26.3681	0.0	0
 2026-12-20T15:36:54+00:00	mean__scaffold_seed4	completed	23.8684	0.0	0
+2026-12-20T16:12:55+00:00	cgr_random__random_seed3__seed3	completed	5.3778	1233.0	0
+2026-12-20T16:13:09+00:00	cgr_random__random_seed1__seed1	completed	5.3017	1246.9	0
+2026-12-20T16:13:13+00:00	cgr_random__random_seed2__seed2	completed	5.2664	1251.4	0
+2026-12-20T16:13:18+00:00	cgr_random__random_seed0__seed0	completed	5.5373	1256.6	0
+2026-12-20T16:35:19+00:00	cgr_scaffold__scaffold_seed0__seed0	completed	7.3107	1323.5	0
+2026-12-20T16:35:36+00:00	cgr_random__random_seed4__seed4	completed	5.3636	1352.7	0
+2026-12-20T16:35:39+00:00	cgr_scaffold__scaffold_seed2__seed2	completed	8.1703	1336.0	0
+2026-12-20T16:35:53+00:00	cgr_scaffold__scaffold_seed1__seed1	completed	8.3624	1355.1	0
+2026-12-20T16:58:12+00:00	cgr_scaffold__scaffold_seed3__seed3	completed	8.7858	1367.1	0
+2026-12-20T16:58:43+00:00	cgr_scaffold__scaffold_seed4__seed4	completed	7.5920	1381.7	0
+2026-12-20T16:59:01+00:00	cgr_random__random_ungrouped_seed1__seed1	completed	5.6529	1381.6	0
+2026-12-20T16:59:11+00:00	cgr_random__random_ungrouped_seed0__seed0	completed	5.5653	1406.4	0
