@@ -84,6 +84,13 @@
       "rows_out": 11926,
       "dropped": {},
       "n_families": 15
+    },
+    {
+      "step": "7_reaction_types",
+      "rows_in": 11926,
+      "rows_out": 11926,
+      "dropped": {},
+      "n_types": 92
     }
   ],
   "hydrogen_mapping": {
@@ -472,13 +479,865 @@
       }
     ]
   },
+  "reaction_types": {
+    "definition": "The bond changes of a reaction are read from its atom maps: a bond (identified by the map numbers of its two atoms) counts as changed if it exists on one side only or with a different bond order on the two sides. The reaction type (`rxn_type_key`, level L3) counts the broken (b), formed (f) and order-changed (c) bonds separately in the classes XX (heavy atom - heavy atom), XH (heavy atom - hydrogen) and HH (hydrogen - hydrogen), for example `XH:b1f1 XX:b0f0c2`; element identities other than H are dropped. `rxn_change_key` (level L1) keeps the element pair and the bond orders before and after for every changed bond, for example `C-C:1>2 C-H:1>0 C-O:2>1 H-O:0>1`. Both keys are direction-invariant (the smaller of the keys of the two directions is used), so both rows of a reaction carry the same values. `rxn_type` numbers the types T01, T02, ... by decreasing number of reactions (ties broken by the key string).",
+    "bond_order_mode": "kekule_min",
+    "bond_order_mode_note": "Bond orders are Kekule orders, and of all Kekule structures of the two sides the pair with the fewest bond changes is used (mode kekule_min, ties broken by the smallest L1 key). This makes the key independent of the Kekule structure RDKit happens to pick for each side, and an aromatic ring that is formed or destroyed counts only the bonds whose order really changes (aromatic 1.5 orders would mark every ring bond as changed).",
+    "type_level": "L3",
+    "change_key_level": "L1",
+    "no_change_key": "none",
+    "n_reactions_without_bond_change": 0,
+    "n_types": 92,
+    "n_change_keys": 1241,
+    "fold_min_size": 100,
+    "n_types_ge_fold_min_size": 23,
+    "n_reactions_in_types_ge_fold_min_size": 10624,
+    "share_in_types_ge_fold_min_size": 0.890827,
+    "n_groups_with_more_than_one_type": 0,
+    "n_groups_with_more_than_one_change_key": 0,
+    "caveats": [
+      "Formal-charge resonance forms are not normalised: the same molecule drawn as a neutral and as a charge-separated structure (for example an azide or a nitrone) gives different bond orders, so the same chemistry can fall into different types.",
+      "L3 drops element identities and bond orders, so one type merges chemically different reactions (for example radical addition to a C=C and to a C=O bond, or hydrogen shifts between different pairs of C, N and O atoms)."
+    ],
+    "counts": [
+      {
+        "rxn_type": "T01",
+        "rxn_type_key": "XH:b1f1 XX:b0f1c1",
+        "n_reactions": 1935,
+        "share": 0.162251,
+        "n_labelled": 219,
+        "top_family": "1,3_Insertion_ROR",
+        "top_family_n": 174
+      },
+      {
+        "rxn_type": "T02",
+        "rxn_type_key": "XH:b1f1 XX:b0f0c2",
+        "n_reactions": 1126,
+        "share": 0.094416,
+        "n_labelled": 405,
+        "top_family": "ketoenol",
+        "top_family_n": 339
+      },
+      {
+        "rxn_type": "T03",
+        "rxn_type_key": "XH:b1f1 XX:b0f1",
+        "n_reactions": 917,
+        "share": 0.076891,
+        "n_labelled": 6,
+        "top_family": "1,2_Insertion_carbene",
+        "top_family_n": 6
+      },
+      {
+        "rxn_type": "T04",
+        "rxn_type_key": "XX:b1f1c2",
+        "n_reactions": 774,
+        "share": 0.0649,
+        "n_labelled": 323,
+        "top_family": "ketoenol",
+        "top_family_n": 323
+      },
+      {
+        "rxn_type": "T05",
+        "rxn_type_key": "XX:b1f2c1",
+        "n_reactions": 704,
+        "share": 0.059031,
+        "n_labelled": 17,
+        "top_family": "1,3_Insertion_ROR",
+        "top_family_n": 15
+      },
+      {
+        "rxn_type": "T06",
+        "rxn_type_key": "XH:b1f1 XX:b0f1c3",
+        "n_reactions": 538,
+        "share": 0.045112,
+        "n_labelled": 173,
+        "top_family": "Retroene",
+        "top_family_n": 170
+      },
+      {
+        "rxn_type": "T07",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f0c1",
+        "n_reactions": 507,
+        "share": 0.042512,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T08",
+        "rxn_type_key": "XH:b1f1 XX:b0f2c2",
+        "n_reactions": 430,
+        "share": 0.036056,
+        "n_labelled": 1,
+        "top_family": "2+2_cycloaddition",
+        "top_family_n": 1
+      },
+      {
+        "rxn_type": "T09",
+        "rxn_type_key": "XX:b1f2",
+        "n_reactions": 412,
+        "share": 0.034546,
+        "n_labelled": 2,
+        "top_family": "1,2_Insertion_carbene",
+        "top_family_n": 2
+      },
+      {
+        "rxn_type": "T10",
+        "rxn_type_key": "XX:b0f2c2",
+        "n_reactions": 404,
+        "share": 0.033876,
+        "n_labelled": 60,
+        "top_family": "2+2_cycloaddition",
+        "top_family_n": 60
+      },
+      {
+        "rxn_type": "T11",
+        "rxn_type_key": "XX:b1f1",
+        "n_reactions": 377,
+        "share": 0.031612,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T12",
+        "rxn_type_key": "XH:b1f1 XX:b1f1",
+        "n_reactions": 343,
+        "share": 0.028761,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T13",
+        "rxn_type_key": "XH:b1f1 XX:b0f0c1",
+        "n_reactions": 308,
+        "share": 0.025826,
+        "n_labelled": 85,
+        "top_family": "Singlet_Carbene_Intra_Disproportionation",
+        "top_family_n": 85
+      },
+      {
+        "rxn_type": "T14",
+        "rxn_type_key": "XH:b1f1 XX:b0f0c4",
+        "n_reactions": 298,
+        "share": 0.024987,
+        "n_labelled": 17,
+        "top_family": "Intra_ene_reaction",
+        "top_family_n": 14
+      },
+      {
+        "rxn_type": "T15",
+        "rxn_type_key": "XH:b1f1",
+        "n_reactions": 254,
+        "share": 0.021298,
+        "n_labelled": 3,
+        "top_family": "ketoenol",
+        "top_family_n": 3
+      },
+      {
+        "rxn_type": "T16",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b1f0c2",
+        "n_reactions": 222,
+        "share": 0.018615,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T17",
+        "rxn_type_key": "XH:b1f1 XX:b0f1c2",
+        "n_reactions": 215,
+        "share": 0.018028,
+        "n_labelled": 10,
+        "top_family": "1,2_Insertion_CO",
+        "top_family_n": 3
+      },
+      {
+        "rxn_type": "T18",
+        "rxn_type_key": "XX:b1f2c3",
+        "n_reactions": 179,
+        "share": 0.015009,
+        "n_labelled": 1,
+        "top_family": "1,2_Insertion_CO",
+        "top_family_n": 1
+      },
+      {
+        "rxn_type": "T19",
+        "rxn_type_key": "XH:b1f1 XX:b1f1c2",
+        "n_reactions": 163,
+        "share": 0.013668,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T20",
+        "rxn_type_key": "XX:b1f1c1",
+        "n_reactions": 160,
+        "share": 0.013416,
+        "n_labelled": 56,
+        "top_family": "Singlet_Carbene_Intra_Disproportionation",
+        "top_family_n": 55
+      },
+      {
+        "rxn_type": "T21",
+        "rxn_type_key": "XX:b0f1c3",
+        "n_reactions": 136,
+        "share": 0.011404,
+        "n_labelled": 18,
+        "top_family": "Intra_2+2_cycloaddition_Cd",
+        "top_family_n": 18
+      },
+      {
+        "rxn_type": "T22",
+        "rxn_type_key": "XH:b1f1 XX:b0f0c3",
+        "n_reactions": 112,
+        "share": 0.009391,
+        "n_labelled": 46,
+        "top_family": "Singlet_Carbene_Intra_Disproportionation",
+        "top_family_n": 45
+      },
+      {
+        "rxn_type": "T23",
+        "rxn_type_key": "XX:b0f1c1",
+        "n_reactions": 110,
+        "share": 0.009224,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T24",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f0c3",
+        "n_reactions": 97,
+        "share": 0.008133,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T25",
+        "rxn_type_key": "XH:b2f2 XX:b0f1c1",
+        "n_reactions": 81,
+        "share": 0.006792,
+        "n_labelled": 3,
+        "top_family": "1,2_Insertion_CO",
+        "top_family_n": 3
+      },
+      {
+        "rxn_type": "T26",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b1f1c1",
+        "n_reactions": 80,
+        "share": 0.006708,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T27",
+        "rxn_type_key": "XH:b1f1 XX:b1f2c1",
+        "n_reactions": 78,
+        "share": 0.00654,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T28",
+        "rxn_type_key": "XX:b1f1c4",
+        "n_reactions": 76,
+        "share": 0.006373,
+        "n_labelled": 5,
+        "top_family": "6_membered_central_C-C_shift",
+        "top_family_n": 4
+      },
+      {
+        "rxn_type": "T29",
+        "rxn_type_key": "XX:b1f3c2",
+        "n_reactions": 75,
+        "share": 0.006289,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T30",
+        "rxn_type_key": "XX:b2f2",
+        "n_reactions": 72,
+        "share": 0.006037,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T31",
+        "rxn_type_key": "XX:b0f3c3",
+        "n_reactions": 68,
+        "share": 0.005702,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T32",
+        "rxn_type_key": "XX:b0f2c1",
+        "n_reactions": 65,
+        "share": 0.00545,
+        "n_labelled": 7,
+        "top_family": "1+2_Cycloaddition",
+        "top_family_n": 7
+      },
+      {
+        "rxn_type": "T33",
+        "rxn_type_key": "XH:b2f2 XX:b0f0c2",
+        "n_reactions": 57,
+        "share": 0.004779,
+        "n_labelled": 16,
+        "top_family": "ketoenol",
+        "top_family_n": 16
+      },
+      {
+        "rxn_type": "T34",
+        "rxn_type_key": "HH:b0f1 XH:b3f1 XX:b0f0c1",
+        "n_reactions": 56,
+        "share": 0.004696,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T35",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f1c2",
+        "n_reactions": 45,
+        "share": 0.003773,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T36",
+        "rxn_type_key": "XX:b1f2c2",
+        "n_reactions": 42,
+        "share": 0.003522,
+        "n_labelled": 1,
+        "top_family": "ketoenol",
+        "top_family_n": 1
+      },
+      {
+        "rxn_type": "T37",
+        "rxn_type_key": "XX:b2f2c2",
+        "n_reactions": 35,
+        "share": 0.002935,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T38",
+        "rxn_type_key": "XX:b0f2c4",
+        "n_reactions": 34,
+        "share": 0.002851,
+        "n_labelled": 3,
+        "top_family": "Diels_alder_addition",
+        "top_family_n": 3
+      },
+      {
+        "rxn_type": "T39",
+        "rxn_type_key": "XX:b0f1c2",
+        "n_reactions": 30,
+        "share": 0.002516,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T40",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f0c2",
+        "n_reactions": 28,
+        "share": 0.002348,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T41",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f1",
+        "n_reactions": 27,
+        "share": 0.002264,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T42",
+        "rxn_type_key": "HH:b0f1 XH:b2f0",
+        "n_reactions": 26,
+        "share": 0.00218,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T43",
+        "rxn_type_key": "XX:b1f1c3",
+        "n_reactions": 26,
+        "share": 0.00218,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T44",
+        "rxn_type_key": "XX:b0f1",
+        "n_reactions": 20,
+        "share": 0.001677,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T45",
+        "rxn_type_key": "XX:b0f2c3",
+        "n_reactions": 15,
+        "share": 0.001258,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T46",
+        "rxn_type_key": "XH:b1f1 XX:b0f2c1",
+        "n_reactions": 12,
+        "share": 0.001006,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T47",
+        "rxn_type_key": "XH:b1f1 XX:b1f1c1",
+        "n_reactions": 10,
+        "share": 0.000839,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T48",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b1f0c1",
+        "n_reactions": 9,
+        "share": 0.000755,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T49",
+        "rxn_type_key": "XH:b1f1 XX:b0f1c5",
+        "n_reactions": 8,
+        "share": 0.000671,
+        "n_labelled": 1,
+        "top_family": "1,2_Insertion_CO",
+        "top_family_n": 1
+      },
+      {
+        "rxn_type": "T50",
+        "rxn_type_key": "XH:b1f1 XX:b1f1c4",
+        "n_reactions": 8,
+        "share": 0.000671,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T51",
+        "rxn_type_key": "XX:b0f3c2",
+        "n_reactions": 8,
+        "share": 0.000671,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T52",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f0c5",
+        "n_reactions": 7,
+        "share": 0.000587,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T53",
+        "rxn_type_key": "XX:b2f2c1",
+        "n_reactions": 7,
+        "share": 0.000587,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T54",
+        "rxn_type_key": "XX:b2f3c1",
+        "n_reactions": 7,
+        "share": 0.000587,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T55",
+        "rxn_type_key": "XH:b1f1 XX:b0f0c5",
+        "n_reactions": 6,
+        "share": 0.000503,
+        "n_labelled": 3,
+        "top_family": "Singlet_Carbene_Intra_Disproportionation",
+        "top_family_n": 3
+      },
+      {
+        "rxn_type": "T56",
+        "rxn_type_key": "XH:b2f2 XX:b0f1c3",
+        "n_reactions": 6,
+        "share": 0.000503,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T57",
+        "rxn_type_key": "XX:b0f1c4",
+        "n_reactions": 6,
+        "share": 0.000503,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T58",
+        "rxn_type_key": "HH:b0f1 XH:b3f1 XX:b0f0c3",
+        "n_reactions": 5,
+        "share": 0.000419,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T59",
+        "rxn_type_key": "XH:b1f1 XX:b0f1c4",
+        "n_reactions": 5,
+        "share": 0.000419,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T60",
+        "rxn_type_key": "XX:b0f1c5",
+        "n_reactions": 5,
+        "share": 0.000419,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T61",
+        "rxn_type_key": "XX:b2f2c3",
+        "n_reactions": 5,
+        "share": 0.000419,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T62",
+        "rxn_type_key": "XH:b2f2 XX:b1f1",
+        "n_reactions": 4,
+        "share": 0.000335,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T63",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f0c4",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T64",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b1f0",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T65",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b1f0c4",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T66",
+        "rxn_type_key": "XH:b1f1 XX:b0f2c4",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T67",
+        "rxn_type_key": "XH:b2f2 XX:b0f0c4",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T68",
+        "rxn_type_key": "XX:b1f1c5",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T69",
+        "rxn_type_key": "XX:b1f2c4",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T70",
+        "rxn_type_key": "XX:b2f2c4",
+        "n_reactions": 3,
+        "share": 0.000252,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T71",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b1f0c3",
+        "n_reactions": 2,
+        "share": 0.000168,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T72",
+        "rxn_type_key": "XH:b1f1 XX:b1f1c3",
+        "n_reactions": 2,
+        "share": 0.000168,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T73",
+        "rxn_type_key": "XX:b2f3",
+        "n_reactions": 2,
+        "share": 0.000168,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T74",
+        "rxn_type_key": "XX:b2f3c4",
+        "n_reactions": 2,
+        "share": 0.000168,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T75",
+        "rxn_type_key": "XX:b3f3c1",
+        "n_reactions": 2,
+        "share": 0.000168,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T76",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b0f1c1",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T77",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b1f1",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T78",
+        "rxn_type_key": "HH:b0f1 XH:b2f0 XX:b2f0c3",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T79",
+        "rxn_type_key": "XH:b1f1 XX:b0f0c6",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T80",
+        "rxn_type_key": "XH:b1f1 XX:b0f2",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T81",
+        "rxn_type_key": "XH:b1f1 XX:b0f2c3",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T82",
+        "rxn_type_key": "XH:b1f1 XX:b0f3c3",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T83",
+        "rxn_type_key": "XH:b1f1 XX:b1f2c2",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T84",
+        "rxn_type_key": "XH:b1f1 XX:b2f2c1",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T85",
+        "rxn_type_key": "XH:b2f2 XX:b0f1",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T86",
+        "rxn_type_key": "XH:b2f2 XX:b0f1c2",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T87",
+        "rxn_type_key": "XX:b1f2c5",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T88",
+        "rxn_type_key": "XX:b1f3c1",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T89",
+        "rxn_type_key": "XX:b1f3c3",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T90",
+        "rxn_type_key": "XX:b2f3c2",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T91",
+        "rxn_type_key": "XX:b2f4c1",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      },
+      {
+        "rxn_type": "T92",
+        "rxn_type_key": "XX:b3f3",
+        "n_reactions": 1,
+        "share": 8.4e-05,
+        "n_labelled": 0,
+        "top_family": "",
+        "top_family_n": 0
+      }
+    ]
+  },
   "output": {
     "reactions_csv": "baseline/data/processed/reactions.csv",
-    "reactions_sha256": "a72e629292451ecf49b4d2e6bdd071c2bcb507d7dbb7da7c77d4dfa8ba275cd6",
+    "reactions_sha256": "67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271",
     "n_rows": 23852,
     "n_reactions": 11926,
     "dropped_rows_csv": "baseline/data/processed/dropped_rows.csv",
-    "family_counts_csv": "baseline/results/family_counts.csv"
+    "family_counts_csv": "baseline/results/family_counts.csv",
+    "reaction_type_counts_csv": "baseline/results/reaction_type_counts.csv"
   },
   "versions": {
     "python": "3.12.13",

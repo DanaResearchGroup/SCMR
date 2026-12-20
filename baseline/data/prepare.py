@@ -10,10 +10,12 @@ Output: baseline/data/processed/reactions.csv     (one row per reaction directio
         baseline/data/prep_report.json            (all counts and checksums)
         baseline/data/DATA_CARD.md                (generated from the report)
         baseline/results/family_counts.csv
+        baseline/results/reaction_type_counts.csv
 
 Every filtering step is done here; nothing is removed by hand. The steps are
 (1) load, (2) parse and value checks, (3) atom-map checks, (4) duplicate groups,
-(5) reverse rows, (6) family table. See DATA_CARD.md for the numbers.
+(5) reverse rows, (6) family table, (7) reaction types from bond changes. See
+DATA_CARD.md for the numbers.
 """
 
 from __future__ import annotations
@@ -30,6 +32,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from rdkit import Chem, RDLogger, rdBase
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bond_changes import reaction_keys  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Raw column mapping. This is the ONLY place that knows the raw column names.
@@ -61,6 +66,7 @@ DEFAULT_PROCESSED_DIR = Path("baseline/data/processed")
 DEFAULT_REPORT = Path("baseline/data/prep_report.json")
 DEFAULT_DATA_CARD = Path("baseline/data/DATA_CARD.md")
 DEFAULT_FAMILY_COUNTS = Path("baseline/results/family_counts.csv")
+DEFAULT_TYPE_COUNTS = Path("baseline/results/reaction_type_counts.csv")
 DEFAULT_CHECKSUMS = Path("baseline/data/checksums.json")
 
 SOURCE = {
@@ -110,7 +116,46 @@ LOW_REVERSE_BARRIER = 0.5  # kcal/mol; reverse barriers below this are reported
 LIST_LIMIT_CARD = 20  # how many IDs the data card prints per list
 
 OUTPUT_COLUMNS = ["row_id", "reaction_id", "group_id", "direction", "family",
-                  "rxn_smiles", "barrier", "dh"]
+                  "rxn_type", "rxn_type_key", "rxn_change_key", "rxn_smiles", "barrier", "dh"]
+
+# ---------------------------------------------------------------------------
+# Reaction types (step 7). The key functions live in bond_changes.py.
+# ---------------------------------------------------------------------------
+BOND_ORDER_MODE = "kekule_min"
+TYPE_LEVEL = "L3"         # rxn_type / rxn_type_key
+CHANGE_KEY_LEVEL = "L1"   # rxn_change_key
+NO_CHANGE_KEY = "none"    # stored instead of the empty key of a reaction without bond changes
+TYPE_FOLD_MIN_SIZE = 100  # reported in the data card; equals the default loto_min_type_size
+TYPE_COUNT_COLUMNS = ["rxn_type", "rxn_type_key", "n_reactions", "share", "n_labelled",
+                      "top_family", "top_family_n"]
+REACTION_TYPE_DEFINITION = (
+    "The bond changes of a reaction are read from its atom maps: a bond (identified by the map "
+    "numbers of its two atoms) counts as changed if it exists on one side only or with a "
+    "different bond order on the two sides. The reaction type (`rxn_type_key`, level L3) counts "
+    "the broken (b), formed (f) and order-changed (c) bonds separately in the classes XX "
+    "(heavy atom - heavy atom), XH (heavy atom - hydrogen) and HH (hydrogen - hydrogen), for "
+    "example `XH:b1f1 XX:b0f0c2`; element identities other than H are dropped. `rxn_change_key` "
+    "(level L1) keeps the element pair and the bond orders before and after for every changed "
+    "bond, for example `C-C:1>2 C-H:1>0 C-O:2>1 H-O:0>1`. Both keys are direction-invariant (the "
+    "smaller of the keys of the two directions is used), so both rows of a reaction carry the same "
+    "values. `rxn_type` numbers the types T01, T02, ... by decreasing number of reactions (ties "
+    "broken by the key string)."
+)
+REACTION_TYPE_MODE_NOTE = (
+    "Bond orders are Kekule orders, and of all Kekule structures of the two sides the pair with "
+    "the fewest bond changes is used (mode kekule_min, ties broken by the smallest L1 key). This "
+    "makes the key independent of the Kekule structure RDKit happens to pick for each side, and "
+    "an aromatic ring that is formed or destroyed counts only the bonds whose order really changes "
+    "(aromatic 1.5 orders would mark every ring bond as changed)."
+)
+REACTION_TYPE_CAVEATS = [
+    "Formal-charge resonance forms are not normalised: the same molecule drawn as a neutral and as "
+    "a charge-separated structure (for example an azide or a nitrone) gives different bond orders, "
+    "so the same chemistry can fall into different types.",
+    "L3 drops element identities and bond orders, so one type merges chemically different "
+    "reactions (for example radical addition to a C=C and to a C=O bond, or hydrogen shifts "
+    "between different pairs of C, N and O atoms).",
+]
 
 
 # ---------------------------------------------------------------------------
@@ -455,9 +500,40 @@ def duplicate_stats(df: pd.DataFrame, rkeys, pkeys, rkeys_ns, pkeys_ns) -> dict:
 # ---------------------------------------------------------------------------
 # Main pipeline
 # ---------------------------------------------------------------------------
+def type_ids(keys: list[str]) -> dict[str, str]:
+    """Type ID per key: T01, T02, ... by decreasing count, ties broken by the key string."""
+    counts = Counter(keys)
+    order = sorted(counts, key=lambda k: (-counts[k], k))
+    width = max(2, len(str(len(order))))
+    return {k: f"T{i + 1:0{width}d}" for i, k in enumerate(order)}
+
+
+def reaction_type_table(fwd: pd.DataFrame) -> pd.DataFrame:
+    """One row per type (``fwd`` has family, rxn_type, rxn_type_key; one row per reaction)."""
+    n_total = max(len(fwd), 1)
+    rows = []
+    for (tid, key), g in fwd.groupby(["rxn_type", "rxn_type_key"], sort=True):
+        lab = g.loc[g["family"] != NO_FAMILY_LABEL, "family"]
+        top, top_n = "", 0
+        if len(lab):
+            vc = Counter(lab)
+            top, top_n = min(vc.items(), key=lambda kv: (-kv[1], kv[0]))
+        rows.append({"rxn_type": tid, "rxn_type_key": key, "n_reactions": int(len(g)),
+                     "share": round(len(g) / n_total, 6), "n_labelled": int(len(lab)),
+                     "top_family": top, "top_family_n": int(top_n)})
+    return pd.DataFrame(rows, columns=TYPE_COUNT_COLUMNS).sort_values("rxn_type").reset_index(drop=True)
+
+
+def stored_key(key: str) -> str:
+    return key if key else NO_CHANGE_KEY
+
+
 def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: Path,
             family_counts_path: Path, checksums_path: Path | None,
-            overrides: dict[str, str | None] | None = None, build_reverse: bool = True) -> dict:
+            overrides: dict[str, str | None] | None = None, build_reverse: bool = True,
+            type_counts_path: Path | None = None) -> dict:
+    if type_counts_path is None:
+        type_counts_path = Path(family_counts_path).parent / DEFAULT_TYPE_COUNTS.name
     RDLogger.DisableLog("rdApp.*")
     overrides = overrides or {}
     steps = []
@@ -561,6 +637,13 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
         "dh": [float(dh[i]) for i in alive],
     })
     dup = duplicate_stats(fwd, rkeys, pkeys, rkeys_ns, pkeys_ns)
+
+    # Reaction-type keys (step 7 below reports them; computed here so the rows carry them).
+    keys = [reaction_keys(f"{r}>>{p}", BOND_ORDER_MODE) for r, p in zip(fwd["rsmi"], fwd["psmi"])]
+    fwd["rxn_type_key"] = [stored_key(k[TYPE_LEVEL]) for k in keys]
+    fwd["rxn_change_key"] = [stored_key(k[CHANGE_KEY_LEVEL]) for k in keys]
+    tid = type_ids(fwd["rxn_type_key"].tolist())
+    fwd["rxn_type"] = fwd["rxn_type_key"].map(tid)
     steps.append({"step": "4_duplicate_groups", "rows_in": len(alive), "rows_out": len(alive),
                   "dropped": {}})
 
@@ -592,6 +675,9 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
         "group_id": fwd["group_id"],
         "direction": "forward",
         "family": fwd["family"],
+        "rxn_type": fwd["rxn_type"],
+        "rxn_type_key": fwd["rxn_type_key"],
+        "rxn_change_key": fwd["rxn_change_key"],
         "rxn_smiles": fwd["rsmi"] + ">>" + fwd["psmi"],
         "barrier": fwd["barrier"],
         "dh": fwd["dh"],
@@ -604,6 +690,9 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
             "group_id": fwd["group_id"],
             "direction": "reverse",
             "family": fwd["family"],
+            "rxn_type": fwd["rxn_type"],
+            "rxn_type_key": fwd["rxn_type_key"],
+            "rxn_change_key": fwd["rxn_change_key"],
             "rxn_smiles": fwd["psmi"] + ">>" + fwd["rsmi"],
             "barrier": rev_barrier,
             "dh": -fwd["dh"] + 0.0,  # + 0.0 turns -0.0 into 0.0
@@ -622,6 +711,34 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
     steps.append({"step": "6_family_table", "rows_in": len(fwd), "rows_out": len(fwd),
                   "dropped": {}, "n_families": int(len(fc))})
 
+    # ---- step 7: reaction types ------------------------------------------------
+    tc = reaction_type_table(fwd)
+    big = tc[tc["n_reactions"] >= TYPE_FOLD_MIN_SIZE]
+    grp_types = fwd.groupby("group_id")["rxn_type"].nunique()
+    grp_change = fwd.groupby("group_id")["rxn_change_key"].nunique()
+    reaction_types = {
+        "definition": REACTION_TYPE_DEFINITION,
+        "bond_order_mode": BOND_ORDER_MODE,
+        "bond_order_mode_note": REACTION_TYPE_MODE_NOTE,
+        "type_level": TYPE_LEVEL,
+        "change_key_level": CHANGE_KEY_LEVEL,
+        "no_change_key": NO_CHANGE_KEY,
+        "n_reactions_without_bond_change": int((fwd["rxn_type_key"] == NO_CHANGE_KEY).sum()),
+        "n_types": int(len(tc)),
+        "n_change_keys": int(fwd["rxn_change_key"].nunique()),
+        "fold_min_size": TYPE_FOLD_MIN_SIZE,
+        "n_types_ge_fold_min_size": int(len(big)),
+        "n_reactions_in_types_ge_fold_min_size": int(big["n_reactions"].sum()),
+        "share_in_types_ge_fold_min_size": round(float(big["n_reactions"].sum() / max(len(fwd), 1)), 6),
+        "n_groups_with_more_than_one_type": int((grp_types > 1).sum()),
+        "n_groups_with_more_than_one_change_key": int((grp_change > 1).sum()),
+        "caveats": REACTION_TYPE_CAVEATS,
+        "counts": [{k: (v.item() if hasattr(v, "item") else v) for k, v in r.items()}
+                   for r in tc.to_dict("records")],
+    }
+    steps.append({"step": "7_reaction_types", "rows_in": len(fwd), "rows_out": len(fwd),
+                  "dropped": {}, "n_types": int(len(tc))})
+
     # ---- write outputs --------------------------------------------------------
     processed_dir.mkdir(parents=True, exist_ok=True)
     reactions_path = processed_dir / "reactions.csv"
@@ -631,6 +748,8 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
         dropped_path, index=False, lineterminator="\n")
     family_counts_path.parent.mkdir(parents=True, exist_ok=True)
     fc.to_csv(family_counts_path, index=False, lineterminator="\n")
+    type_counts_path.parent.mkdir(parents=True, exist_ok=True)
+    tc.to_csv(type_counts_path, index=False, lineterminator="\n")
 
     checksums = {}
     if checksums_path is not None and Path(checksums_path).exists():
@@ -668,6 +787,7 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
             "counts": [{"family": f, "n_reactions": int(n), "share": float(s)}
                        for f, n, s in fc.itertuples(index=False)],
         },
+        "reaction_types": reaction_types,
         "output": {
             "reactions_csv": rel(reactions_path),
             "reactions_sha256": sha256_file(reactions_path),
@@ -675,6 +795,7 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
             "n_reactions": int(len(fwd)),
             "dropped_rows_csv": rel(dropped_path),
             "family_counts_csv": rel(family_counts_path),
+            "reaction_type_counts_csv": rel(type_counts_path),
         },
         "versions": {
             "python": platform.python_version(),
@@ -868,6 +989,43 @@ def render_data_card(report: dict) -> str:
     for f in fams["counts"]:
         L.append(f"| {f['family']} | {f['n_reactions']} | {f['share']:.4f} |")
     L.append("")
+    rt = report.get("reaction_types")
+    if rt:
+        L.append("## Reaction types")
+        L.append("")
+        L.append(rt["definition"])
+        L.append("")
+        L.append(rt["bond_order_mode_note"])
+        L.append("")
+        L.append(f"- Reaction types (L3): {rt['n_types']}; detailed bond-change keys (L1, "
+                 f"`rxn_change_key`): {rt['n_change_keys']}.")
+        L.append(f"- Types with at least {rt['fold_min_size']} reactions: "
+                 f"{rt['n_types_ge_fold_min_size']}, covering {rt['n_reactions_in_types_ge_fold_min_size']} "
+                 f"reactions ({100 * rt['share_in_types_ge_fold_min_size']:.1f} %). These are the "
+                 "test folds of the leave-one-type-out regime with the default `loto_min_type_size`.")
+        L.append(f"- Reactions without any bond change (key `{rt['no_change_key']}`): "
+                 f"{rt['n_reactions_without_bond_change']}.")
+        L.append(f"- Duplicate groups whose reactions have different types: "
+                 f"{rt['n_groups_with_more_than_one_type']}; different L1 keys: "
+                 f"{rt['n_groups_with_more_than_one_change_key']}.")
+        L.append("")
+        L.append("Caveats:")
+        L.append("")
+        for c in rt["caveats"]:
+            L.append(f"- {c}")
+        L.append("")
+        L.append(f"Types with at least {rt['fold_min_size']} reactions (all types: "
+                 f"`{report['output'].get('reaction_type_counts_csv', 'reaction_type_counts.csv')}`; "
+                 "labelled = with an RMG family label):")
+        L.append("")
+        L.append("| Type | Key | Reactions | Share | Labelled | Most common family |")
+        L.append("|---|---|---:|---:|---:|---|")
+        for t in rt["counts"]:
+            if t["n_reactions"] >= rt["fold_min_size"]:
+                top = f"{t['top_family']} ({t['top_family_n']})" if t["top_family"] else "-"
+                L.append(f"| {t['rxn_type']} | `{t['rxn_type_key']}` | {t['n_reactions']} | "
+                         f"{t['share']:.4f} | {t['n_labelled']} | {top} |")
+        L.append("")
     L.append("## Software")
     L.append("")
     L.append(", ".join(f"{k} {v}" for k, v in report["versions"].items()))
@@ -883,6 +1041,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     ap.add_argument("--data-card", type=Path, default=DEFAULT_DATA_CARD)
     ap.add_argument("--family-counts", type=Path, default=DEFAULT_FAMILY_COUNTS)
+    ap.add_argument("--type-counts", type=Path, default=None,
+                    help=f"reaction-type table (default: next to --family-counts, {DEFAULT_TYPE_COUNTS.name})")
     ap.add_argument("--checksums", type=Path, default=DEFAULT_CHECKSUMS)
     ap.add_argument("--no-reverse", action="store_true", help="write forward rows only")
     for field in RAW_COLUMNS:
@@ -895,7 +1055,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     overrides = {f: getattr(args, f"col_{f}") for f in RAW_COLUMNS}
     report = prepare(args.raw, args.processed_dir, args.report, args.data_card,
-                     args.family_counts, args.checksums, overrides, build_reverse=not args.no_reverse)
+                     args.family_counts, args.checksums, overrides, build_reverse=not args.no_reverse,
+                     type_counts_path=args.type_counts)
     for s in report["steps"]:
         print(f"{s['step']:<22} in {s['rows_in']:>6}  out {s['rows_out']:>6}  dropped {s['dropped'] or '-'}")
     print(f"wrote {report['output']['reactions_csv']} ({report['output']['n_rows']} rows, "

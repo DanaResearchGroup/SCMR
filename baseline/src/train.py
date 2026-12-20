@@ -433,7 +433,7 @@ def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run
         to_predict.append(("test", parts["test"], test_dset))
     for label, part, dset in to_predict:
         yhat = predict(trainer, model, dset, args, best_path)
-        frame = part[["row_id", "reaction_id", "family", "direction"]].copy()
+        frame = part[["row_id", "reaction_id", "family", "rxn_type", "direction"]].copy()
         # 'true' is the real barrier; with shuffle_labels the model was trained on permuted
         # targets, but metrics are always against the real barrier.
         frame["true"] = part["barrier"].to_numpy()

@@ -157,3 +157,52 @@ def test_portable_argv_and_repo_rel(tmp_path):
             "--config", str(REPO_ROOT / "baseline/configs/cgr_random.yaml")]
     assert portable_argv(argv) == ["baseline/src/train.py", "--seed", "0",
                                    "--config", "baseline/configs/cgr_random.yaml"]
+
+
+def _loto_split(tmp_path, data, test_type="T01"):
+    """A leave-one-type-out split of the fixture: test = every reaction of one type."""
+    df = pd.read_csv(data)
+    f = df[df["direction"] == "forward"]
+    test = sorted(f.loc[f["rxn_type"] == test_type, "reaction_id"])
+    test_groups = set(f.loc[f["rxn_type"] == test_type, "group_id"])
+    rest = sorted(f.loc[~f["group_id"].isin(test_groups), "reaction_id"])
+    split = {"name": f"tiny_loto_{test_type}_seed0", "regime": "loto", "seed": 0,
+             "test_family": None, "test_type": test_type,
+             "test_type_key": f.loc[f["rxn_type"] == test_type, "rxn_type_key"].iloc[0],
+             "train": rest[10:], "val": rest[:10], "test": test}
+    path = tmp_path / f"{split['name']}.json"
+    path.write_text(json.dumps(split))
+    return path, split
+
+
+def test_loto_config_runs_on_loto_split(tmp_path, tiny_data):
+    split_path, split = _loto_split(tmp_path, tiny_data)
+    res = _train(tmp_path, tiny_data, split_path, config="cgr_loto.yaml", extra=("--epochs", "1"))
+    assert res.returncode == 0, res.stderr[-3000:]
+    run_dir = tmp_path / "cgr_loto__tiny_loto_T01_seed0__seed0"
+    pred = pd.read_csv(run_dir / "predictions.csv")
+    assert list(pred.columns) == PREDICTION_COLUMNS
+    assert set(pred.loc[pred["split"] == "test", "rxn_type"]) == {"T01"}
+    assert "T01" not in set(pred.loc[pred["split"] == "val", "rxn_type"])
+    meta = json.loads((run_dir / "meta.json").read_text())
+    assert meta["split_regime"] == "loto" and meta["test_type"] == "T01"
+    assert meta["test_type_key"] == split["test_type_key"] and meta["test_family"] is None
+    # the other regime configs refuse a loto split, and the loto config refuses other regimes
+    res = _train(tmp_path, tiny_data, split_path, config="cgr_lofo.yaml", extra=("--epochs", "1"))
+    assert res.returncode != 0 and "does not match" in res.stderr
+
+
+def test_loto_config_rejects_random_split(tmp_path, tiny_data, tiny_split):
+    res = _train(tmp_path, tiny_data, tiny_split, config="cgr_loto.yaml", extra=("--epochs", "1"))
+    assert res.returncode != 0 and "does not match" in res.stderr
+
+
+def test_check_regime_unit():
+    from train import check_regime
+
+    check_regime({"regime": "loto"}, {"name": "x", "regime": "loto"})
+    check_regime({"regime": "random"}, {"name": "x", "regime": "random_ungrouped"})
+    check_regime({"regime": None}, {"name": "x", "regime": "loto"})
+    for want, got in (("loto", "lofo"), ("lofo", "loto"), ("random", "loto")):
+        with pytest.raises(ValueError, match="does not match"):
+            check_regime({"regime": want}, {"name": "x", "regime": got})

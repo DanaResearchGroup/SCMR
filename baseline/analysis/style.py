@@ -1,11 +1,13 @@
 """Shared figure style for the baseline analysis.
 
 Every figure uses these colours, sizes and helpers, so that a regime has the same colour in
-every figure. Colours for the three split regimes are slots 1 to 3 of a categorical palette
-that was checked for colour-vision-deficiency separation (all pairs: worst CVD Delta E 12.6,
-normal-vision Delta E 23.0, OKLab x 100). Orange and aqua have less than 3:1 contrast on
-white, so figures always name the regimes in a legend or with direct labels (never by colour
-alone). The mean baseline is a reference, not a regime, and is drawn in neutral grey.
+every figure. Colours for the first three split regimes are slots 1 to 3 of a categorical
+palette that was checked for colour-vision-deficiency separation; the fourth regime (LOTO) is a
+dark plum chosen so that all four colours still pass the same checks on every pair (all pairs:
+worst CVD Delta E 12.6, normal-vision Delta E 23.0, OKLab x 100; the plum is not part of the
+worst pair). Orange and aqua have less than 3:1 contrast on white, so figures always name the
+regimes in a legend or with direct labels (never by colour alone). The mean baseline is a
+reference, not a regime, and is drawn in neutral grey.
 
 Figures are designed at their printed size: SINGLE_COLUMN_CM wide (one journal column) or
 FULL_WIDTH_CM (two columns), with fonts of at least MIN_FONT_PT.
@@ -32,6 +34,7 @@ REGIME_COLORS = {
     "random_ungrouped": "#257de0",  # same regime family as random; distinguish by line style
     "scaffold": "#f47230",        # orange
     "lofo": "#00b894",            # aqua
+    "loto": "#8a1f6e",            # plum
     "mean_baseline": "#8c8c8c",   # neutral grey (reference model)
 }
 REGIME_LABELS = {
@@ -39,8 +42,27 @@ REGIME_LABELS = {
     "random_ungrouped": "Random (ungrouped)",
     "scaffold": "Scaffold",
     "lofo": "Leave one family out",
+    "loto": "Leave one reaction type out",
     "mean_baseline": "Mean baseline",
 }
+REGIME_SHORT = {
+    "random": "Random",
+    "random_ungrouped": "Random (ungrouped)",
+    "scaffold": "Scaffold",
+    "lofo": "LOFO",
+    "loto": "LOTO",
+    "mean_baseline": "Mean baseline",
+}
+# Secondary encoding so that regimes never differ by colour alone.
+REGIME_LINESTYLES = {
+    "random": "-",
+    "random_ungrouped": (0, (4, 1.5)),
+    "scaffold": (0, (1, 1)),
+    "lofo": (0, (5, 1.5, 1, 1.5)),
+    "loto": (0, (3, 1.2)),
+}
+REGIME_MARKERS = {"random": "o", "random_ungrouped": "o", "scaffold": "s", "lofo": "D",
+                  "loto": "o"}
 NOT_TESTED_COLOR = "#c8c8c8"  # light grey: data not used as a test fold
 TEXT_PRIMARY = "#191919"
 TEXT_SECONDARY = "#666666"

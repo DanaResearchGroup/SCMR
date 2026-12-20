@@ -17,6 +17,7 @@ def _pred():
                         row_id=f"rxn{i}_{direction[0]}",
                         reaction_id=f"rxn{i}",
                         family="F",
+                        rxn_type="T01",
                         direction=direction,
                         true=10.0,
                         predicted=10.0 + sign * err * (2 if direction == "reverse" else 1),

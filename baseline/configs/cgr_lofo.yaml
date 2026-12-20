@@ -1,10 +1,10 @@
 # Chemprop CGR model for reaction barrier heights, leave-one-family-out regime.
-# The three configs cgr_random.yaml, cgr_scaffold.yaml and cgr_lofo.yaml are identical except for
+# The configs cgr_random.yaml, cgr_scaffold.yaml, cgr_lofo.yaml and cgr_loto.yaml are identical except for
 # `regime` and `description`: same model, same training budget everywhere.
 regime: lofo
 description: >-
   Chemprop v2.3.1 CGR (REAC_DIFF) with explicit hydrogens; all other settings are the
-  `chemprop train` CLI defaults of v2.3.1. Leave-one-family-out split (main test: RMG families never seen in training).
+  `chemprop train` CLI defaults of v2.3.1. Leave-one-family-out split (RMG families never seen in training).
 
 # Settings passed to Chemprop. Keys are the `chemprop train` argument names (dest form).
 # Unless marked otherwise, each value is the v2.3.1 CLI default; baseline/tests/test_cli_defaults.py

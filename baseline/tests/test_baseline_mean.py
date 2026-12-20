@@ -28,6 +28,8 @@ def test_mean_baseline(tmp_path, tiny_data, tiny_split):
     assert m["test"]["all"]["mae"] == pytest.approx(expected)
     meta = json.loads((run_dir / "meta.json").read_text())
     assert meta["split_name"] == "tiny_random_seed0" and len(meta["split_sha256"]) == 64
+    assert meta["test_family"] is None and meta["test_type"] is None and "pid" in meta
+    assert "rxn_type" in pred.columns and pred["rxn_type"].str.fullmatch(r"T\d+").all()
 
 
 def test_refuses_existing_run_dir(tmp_path, tiny_data, tiny_split):

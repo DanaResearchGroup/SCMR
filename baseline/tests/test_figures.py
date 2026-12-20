@@ -43,6 +43,7 @@ def test_family_sizes_figure_written(tmp_path):
 
 
 def test_regime_colours_fixed_and_distinct():
-    keys = {"random", "scaffold", "lofo", "mean_baseline"}
+    keys = {"random", "scaffold", "lofo", "loto", "mean_baseline"}
     assert keys <= set(style.REGIME_COLORS)
-    assert len({style.REGIME_COLORS[k] for k in keys}) == 4
+    assert len({style.REGIME_COLORS[k] for k in keys}) == 5
+    assert set(style.REGIME_LABELS) >= keys

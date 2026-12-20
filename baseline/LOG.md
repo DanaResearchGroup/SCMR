@@ -179,3 +179,107 @@ callback now saves at the end of each training epoch in that mode.
   they may be a few per cent slower. Memory was not measured.
 
 Full pytest suite at the end of the session: `113 passed` in about 56 s.
+
+## 2026-12-20 (00:40 UTC): reaction types, leave-one-type-out regime, LOFO leakage fix
+
+### Why
+
+Only 1,481 of the 11,926 reactions carry an RMG family label, so LOFO has 4 folds of at least
+100 reactions, and unlabelled reactions with exactly the bond changes of a test family stayed in
+training. Proposed design (awaiting confirmation; both regimes are built so that one can be
+dropped later): main test = leave one reaction type out (`loto`), types from the bond changes at
+level L3 in mode `kekule_min` (`results/bond_change/SUMMARY.md`); secondary test = LOFO with the
+leakage fix below.
+
+### Code
+
+- New `data/bond_changes.py`: the bond-change and key functions, moved unchanged from
+  `analysis/bond_change_groups.py`, which now imports them. Check: md5 of all six files in
+  `results/bond_change/` is identical before and after the refactor, both on the old
+  `reactions.csv` and on the new one with the added columns.
+- `prepare.py`, step 7 (nothing dropped): columns `rxn_type` (T01, T02, ... by decreasing number
+  of reactions, ties by key), `rxn_type_key` (L3 key) and `rxn_change_key` (L1 key) after
+  `family`, equal on both directions of a reaction; `results/reaction_type_counts.csv`; a
+  `reaction_types` entry in `prep_report.json` and a "Reaction types" section in the data card.
+  The other columns of `reactions.csv` are unchanged (checked against the previous file). The
+  keys equal those in `results/bond_change/reaction_types.csv` for all 11,926 reactions.
+  Preparation takes about 10 s.
+- `make_splits.py`: regime `loto` (config `loto_seeds`, `loto_min_type_size`, `loto_test_types`;
+  validation as in LOFO, `lofo_val_*`), `results/loto_folds.csv`; LOFO option
+  `lofo_exclude_same_bond_change` (on): reactions outside the test family whose L1 key equals
+  that of any test-family reaction are excluded. Split files gain `test_type` and
+  `test_type_key` (null outside `loto`). `--check` verifies for `loto` that the test set is
+  exactly the type and that no reaction of the type is elsewhere, and for LOFO with the option
+  that no train or val reaction shares an L1 key with the test family.
+- `common.py`, `train.py`, `baseline_mean.py`: regime `loto`; predictions gain `rxn_type`;
+  `meta.json` gains `test_family`, `test_type`, `test_type_key`, `pid`, `hostname`. New config
+  `configs/cgr_loto.yaml` (same model settings as the other `cgr_*` configs).
+- `run_batch.py`: a `running` directory whose process is gone (other hostname, or same hostname
+  and PID not alive or started after the run) is stale; `--retry-failed` renames and reruns it
+  like a failed run. A directory whose process is alive, or without a recorded PID, is never
+  touched.
+- `tests/data/tiny_reactions.csv` regenerated with the three new columns (computed by the same
+  code); its other columns and `tiny_split.json` are unchanged.
+
+### Splits regenerated
+
+`prepare.py`, then `make_splits.py --force`, then `--check`: 96 of 96 split files pass. The
+split files committed before were a proposal only; no model had been trained on them.
+
+- random, random_ungrouped, scaffold (15 files): train/val/test lists identical to the committed
+  ones; only `reactions_sha256`, `created_utc` and the new null fields `test_type`,
+  `test_type_key` changed.
+- LOFO (12 files): with the option off, the lists are identical to the committed ones (checked).
+  With it on, the excluded reactions are (all unlabelled, none from a duplicate group):
+
+| family | test | L1 keys in family | excluded (same bond change) | train | val |
+|---|---:|---:|---:|---:|---:|
+| ketoenol | 687 | 20 | 21 | 10,097 | 1,121 |
+| Singlet_Carbene_Intra_Disproportionation | 256 | 16 | 174 | 10,347 | 1,149 |
+| 1,3_Insertion_ROR | 195 | 5 | 295 | 10,293 | 1,143 |
+| Retroene | 173 | 23 | 50 | 10,533 | 1,170 |
+
+  These counts agree with the independent count in `results/bond_change/summary.json`
+  (`family_agreement`, L1: unlabelled plus other-labelled reactions sharing any key).
+- LOTO (69 files): 23 types with at least 100 reactions (10,624 reactions, 89.1 %), 3 seeds each;
+  no reaction excluded (no duplicate group has two types). Sizes in reactions (equal for the
+  three seeds; the validation sets differ):
+
+| type | key | test | train | val |
+|---|---|---:|---:|---:|
+| T01 | `XH:b1f1 XX:b0f1c1` | 1,935 | 8,992 | 999 |
+| T02 | `XH:b1f1 XX:b0f0c2` | 1,126 | 9,720 | 1,080 |
+| T03 | `XH:b1f1 XX:b0f1` | 917 | 9,909 | 1,100 |
+| T04 | `XX:b1f1c2` | 774 | 10,037 | 1,115 |
+| T05 | `XX:b1f2c1` | 704 | 10,100 | 1,122 |
+| T06 | `XH:b1f1 XX:b0f1c3` | 538 | 10,250 | 1,138 |
+| T07 | `HH:b0f1 XH:b2f0 XX:b0f0c1` | 507 | 10,278 | 1,141 |
+| T08 | `XH:b1f1 XX:b0f2c2` | 430 | 10,347 | 1,149 |
+| T09 | `XX:b1f2` | 412 | 10,363 | 1,151 |
+| T10 | `XX:b0f2c2` | 404 | 10,370 | 1,152 |
+| T11 | `XX:b1f1` | 377 | 10,395 | 1,154 |
+| T12 | `XH:b1f1 XX:b1f1` | 343 | 10,425 | 1,158 |
+| T13 | `XH:b1f1 XX:b0f0c1` | 308 | 10,457 | 1,161 |
+| T14 | `XH:b1f1 XX:b0f0c4` | 298 | 10,466 | 1,162 |
+| T15 | `XH:b1f1` | 254 | 10,505 | 1,167 |
+| T16 | `HH:b0f1 XH:b2f0 XX:b1f0c2` | 222 | 10,534 | 1,170 |
+| T17 | `XH:b1f1 XX:b0f1c2` | 215 | 10,540 | 1,171 |
+| T18 | `XX:b1f2c3` | 179 | 10,573 | 1,174 |
+| T19 | `XH:b1f1 XX:b1f1c2` | 163 | 10,587 | 1,176 |
+| T20 | `XX:b1f1c1` | 160 | 10,590 | 1,176 |
+| T21 | `XX:b0f1c3` | 136 | 10,611 | 1,179 |
+| T22 | `XH:b1f1 XX:b0f0c3` | 112 | 10,633 | 1,181 |
+| T23 | `XX:b0f1c1` | 110 | 10,635 | 1,181 |
+
+Runs with the proposed splits: 5 random + 5 random_ungrouped + 5 scaffold + 12 LOFO + 69 LOTO =
+96 Chemprop runs (about 8 h with 4 x 1 thread), plus 96 mean-baseline runs.
+
+### Smoke test on real data (runs in /tmp, not kept)
+
+`train.py --config configs/cgr_loto.yaml --split splits/loto_T01_seed0.json --seed 0 --epochs 2`
+and `baseline_mean.py` on the same split: both `completed`; predictions have the new column
+order, test rows are all of type T01, no T01 reaction among the validation rows; `meta.json`
+holds `test_type` T01 and its key. The epoch times (61 s and 78 s) were measured while other
+processes loaded the machine (load average about 4) and are not representative.
+
+Full pytest suite at the end of the session: `176 passed` in about 83 s.

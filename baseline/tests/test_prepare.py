@@ -319,3 +319,70 @@ def test_reverse_pair_formula_check_unit():
     # b: 30.5 vs 50 - 20 = 30 -> +0.5; a: 50 vs 30.5 + 20 = 50.5 -> -0.5
     assert fc["deviation"]["min"] == -0.5 and fc["deviation"]["max"] == 0.5
     assert fc["dh_A_plus_dh_B"]["max"] == 0.0
+
+
+# --- reaction types (step 7) ---------------------------------------------------------------
+bc = _load("scmr_bond_changes", "baseline/data/bond_changes.py")
+
+
+def test_reaction_type_columns(result):
+    report, _, df = result
+    assert list(df.columns[4:8]) == ["family", "rxn_type", "rxn_type_key", "rxn_change_key"]
+    # same values on both directions of a reaction
+    per = df.groupby("reaction_id")[["rxn_type", "rxn_type_key", "rxn_change_key"]].nunique()
+    assert (per == 1).all().all()
+    f = df[df.direction == "forward"].set_index("reaction_id")
+    # T01 = hydrogen shifts, T02 = additions; 18 reactions each, tie broken by the key string
+    assert dict(zip(f["rxn_type"], f["rxn_type_key"])) == {"T01": "XH:b1f1", "T02": "XX:b0f1c1"}
+    assert f["rxn_type"].value_counts().to_dict() == {"T01": 18, "T02": 18}
+    assert f.loc[rid(3), "rxn_change_key"] == "C-H:0>1 H-O:1>0"
+    assert f.loc[rid(22), "rxn_change_key"] == "C-C:1>2 C-O:1>0"
+    assert f.loc[rid(31), "rxn_type"] == f.loc[rid(15), "rxn_type"] == "T02"
+    # keys equal those of the bond-change module, for either direction of the SMILES
+    r = df[df.direction == "reverse"].set_index("reaction_id")
+    for i in (0, 3, 14, 22, 40):
+        for frame in (f, r):
+            keys = bc.reaction_keys(frame.loc[rid(i), "rxn_smiles"], "kekule_min")
+            assert keys["L3"] == f.loc[rid(i), "rxn_type_key"]
+            assert keys["L1"] == f.loc[rid(i), "rxn_change_key"]
+
+
+def test_reaction_type_counts_and_report(result):
+    report, out, _ = result
+    tc = pd.read_csv(out["fc"].parent / "reaction_type_counts.csv", keep_default_na=False)
+    assert list(tc.columns) == ["rxn_type", "rxn_type_key", "n_reactions", "share", "n_labelled",
+                                "top_family", "top_family_n"]
+    assert tc.to_dict("records") == [
+        {"rxn_type": "T01", "rxn_type_key": "XH:b1f1", "n_reactions": 18, "share": 0.5,
+         "n_labelled": 17, "top_family": "intra_H_migration", "top_family_n": 16},
+        {"rxn_type": "T02", "rxn_type_key": "XX:b0f1c1", "n_reactions": 18, "share": 0.5,
+         "n_labelled": 18, "top_family": "R_Addition_MultipleBond", "top_family_n": 10},
+    ]
+    rt = report["reaction_types"]
+    assert rt["bond_order_mode"] == "kekule_min" and rt["type_level"] == "L3"
+    assert rt["n_types"] == 2 and rt["n_change_keys"] == 6
+    assert rt["n_types_ge_fold_min_size"] == 0 and rt["fold_min_size"] == 100
+    assert rt["n_groups_with_more_than_one_type"] == 0
+    assert rt["n_reactions_without_bond_change"] == 0
+    assert len(rt["caveats"]) == 2
+    assert step(report, "7_reaction_types")["n_types"] == 2
+    assert report["output"]["reaction_type_counts_csv"].endswith("reaction_type_counts.csv")
+    card = out["card"].read_text()
+    for text in ["## Reaction types", "kekule_min", "Reaction types (L3): 2",
+                 "Types with at least 100 reactions: 0", "resonance forms are not normalised",
+                 "merges chemically different"]:
+        assert text in card, text
+
+
+def test_type_ids_unit():
+    ids = prep.type_ids(["b", "a", "c", "c", "b", "a", "d"])
+    # a, b, c have two reactions each (ties broken by the key), d one
+    assert ids == {"a": "T01", "b": "T02", "c": "T03", "d": "T04"}
+    assert prep.type_ids([f"k{i:03d}" for i in range(100)])["k000"] == "T001"
+
+
+def test_reaction_without_bond_change_gets_none_key():
+    benzene = "[CH:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1>>[CH:1]1[CH:2]=[CH:3][CH:4]=[CH:5][CH:6]=1"
+    keys = bc.reaction_keys(benzene, "kekule_min")
+    assert keys["L3"] == "" and prep.stored_key(keys["L3"]) == prep.NO_CHANGE_KEY == "none"
+    assert prep.stored_key("XH:b1f1") == "XH:b1f1"

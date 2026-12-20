@@ -29,6 +29,10 @@ treated as kcal/mol; the fixture does not rely on its physical meaning.
   and `dh_reverse = -dh`.
 - `tiny_split.json`: a grouped random 80/10/10 split over the group IDs.
 
+`rxn_type`, `rxn_type_key` and `rxn_change_key` are computed from the real SMILES with the code of
+`baseline/data/prepare.py` (bond changes from the atom maps); the invented duplicate groups can
+therefore join reactions of different types.
+
 ## `prep_*` files
 
 Fixtures for the data-preparation tests (`test_prepare.py`); see the notes in those files.

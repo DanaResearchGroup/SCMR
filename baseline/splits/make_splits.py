@@ -7,7 +7,8 @@ Run from the repository root:
 
 Input:  baseline/data/processed/reactions.csv (from baseline/data/prepare.py)
         baseline/splits/split_config.yaml
-Output: baseline/splits/<name>.json, baseline/results/lofo_folds.csv
+Output: baseline/splits/<name>.json, baseline/results/lofo_folds.csv,
+        baseline/results/loto_folds.csv
 
 Regimes
   random            duplicate groups shuffled with the seed, then train/val/test
@@ -19,7 +20,16 @@ Regimes
                     group); assignment as in Chemprop v1 ``scaffold_balanced``.
   lofo              leave one RMG family out: test = that family, other-family
                     reactions in a duplicate group with a test reaction are
-                    excluded, val drawn from the remaining groups.
+                    excluded, val drawn from the remaining groups. With
+                    lofo_exclude_same_bond_change (default true), every reaction
+                    outside the family whose detailed bond-change key
+                    (rxn_change_key, level L1) equals that of any test reaction is
+                    excluded as well.
+  loto              leave one reaction type out: test = every reaction of one
+                    reaction type (rxn_type, bond-change counts at level L3), for
+                    every type with at least loto_min_type_size reactions;
+                    other-type reactions in a duplicate group with a test reaction
+                    are excluded; val drawn as for lofo (lofo_val_* keys).
 
 All lists hold reaction IDs; the forward and reverse rows of a reaction follow
 its ID. Split files are made once: existing files are not overwritten unless
@@ -47,7 +57,7 @@ DEFAULT_REACTIONS = Path("baseline/data/processed/reactions.csv")
 DEFAULT_CONFIG = Path("baseline/splits/split_config.yaml")
 DEFAULT_OUT_DIR = Path("baseline/splits")
 DEFAULT_RESULTS_DIR = Path("baseline/results")
-REGIMES = ("random", "random_ungrouped", "scaffold", "lofo")
+REGIMES = ("random", "random_ungrouped", "scaffold", "lofo", "loto")
 # Label given by baseline/data/prepare.py to reactions without an RMG family. It is not a
 # family: such reactions are never a LOFO test fold (they stay in the training pool).
 NO_FAMILY_LABEL = "unlabelled"
@@ -63,6 +73,10 @@ CONFIG_DEFAULTS = {
     "lofo_val_scheme": "random_fraction",
     "lofo_val_fraction": 0.10,
     "lofo_val_family": None,
+    "lofo_exclude_same_bond_change": True,
+    "loto_seeds": [0, 1, 2],
+    "loto_min_type_size": 100,
+    "loto_test_types": None,
 }
 
 
@@ -97,9 +111,9 @@ class Data:
     """One entry per reaction (taken from the forward row)."""
 
     def __init__(self, reactions_path: Path):
-        df = pd.read_csv(reactions_path, dtype={"reaction_id": str, "family": str, "row_id": str},
-                         keep_default_na=False)
-        required = {"reaction_id", "group_id", "direction", "family", "rxn_smiles"}
+        df = pd.read_csv(reactions_path, dtype=str, keep_default_na=False)
+        required = {"reaction_id", "group_id", "direction", "family", "rxn_type", "rxn_type_key",
+                    "rxn_change_key", "rxn_smiles"}
         if not required <= set(df.columns):
             raise SystemExit(f"make_splits.py: {reactions_path} lacks columns "
                              f"{sorted(required - set(df.columns))}")
@@ -112,6 +126,12 @@ class Data:
         self.ids: list[str] = fwd["reaction_id"].tolist()
         self.group = dict(zip(fwd["reaction_id"], fwd["group_id"].astype(int)))
         self.family = dict(zip(fwd["reaction_id"], fwd["family"]))
+        self.rxn_type = dict(zip(fwd["reaction_id"], fwd["rxn_type"]))
+        self.change_key = dict(zip(fwd["reaction_id"], fwd["rxn_change_key"]))
+        self.type_key: dict[str, str] = {}
+        for t, k in zip(fwd["rxn_type"], fwd["rxn_type_key"]):
+            if self.type_key.setdefault(t, k) != k:
+                raise SystemExit(f"make_splits.py: reaction type {t} has more than one rxn_type_key")
         self.smiles = dict(zip(fwd["reaction_id"], fwd["rxn_smiles"]))
         self._scaffold: dict[str, str] | None = None
 
@@ -262,21 +282,30 @@ def split_scaffold(data: Data, seed: int, ratios) -> dict:
     }
 
 
-def split_lofo(data: Data, seed: int, test_family: str, params: dict) -> dict:
-    test = sorted(r for r in data.ids if data.family[r] == test_family)
+def _holdout(data: Data, seed: int, test: list[str], excluded: set[str], params: dict,
+             test_has_val_family: bool) -> dict:
+    """Train/val assignment of a held-out test set: duplicate groups not touching the test set,
+    minus the excluded reactions, are the pool; validation as set by params['val_scheme']."""
+    test_set = set(test)
     test_groups = {data.group[r] for r in test}
-    excluded = sorted(r for r in data.ids
-                      if data.group[r] in test_groups and data.family[r] != test_family)
-    pool_groups = sorted((sorted(rs) for g, rs in data.groups().items() if g not in test_groups),
-                         key=lambda u: u[0])
+    pool_groups = sorted(
+        (u for u in (sorted(r for r in rs if r not in excluded)
+                     for g, rs in data.groups().items() if g not in test_groups) if u),
+        key=lambda u: u[0])
+    assert not any(r in test_set for u in pool_groups for r in u)
     n_pool = sum(len(u) for u in pool_groups)
 
     scheme = params["val_scheme"]
     note = None
-    if scheme == "family" and params["val_family"] == test_family:
-        scheme = "random_fraction"
-        note = (f"lofo_val_family '{test_family}' is the test family; "
-                "fell back to random_fraction")
+    if scheme == "family":
+        vf = params["val_family"]
+        if test_has_val_family:
+            scheme, note = "random_fraction", (f"lofo_val_family '{vf}' is the test family; "
+                                               "fell back to random_fraction")
+        elif not any(data.family[r] == vf for u in pool_groups for r in u):
+            scheme, note = "random_fraction", (f"no reaction of lofo_val_family '{vf}' outside the "
+                                               "test set and the excluded reactions; fell back to "
+                                               "random_fraction")
     train: list[str] = []
     val: list[str] = []
     if scheme == "family":
@@ -292,11 +321,8 @@ def split_lofo(data: Data, seed: int, test_family: str, params: dict) -> dict:
                 val.extend(unit)
             else:
                 train.extend(unit)
-    parts = {"train": train, "val": val, "test": test}
+    parts = {"train": train, "val": val, "test": sorted(test)}
     stats = {
-        "n_test_family": len(test),
-        "n_excluded": len(excluded),
-        "excluded_families": dict(sorted(Counter(data.family[r] for r in excluded).items())),
         "achieved_ratios": achieved(parts, len(data.ids)),
         "val_fraction_of_pool": round(len(val) / n_pool, 6) if n_pool else 0.0,
     }
@@ -304,34 +330,99 @@ def split_lofo(data: Data, seed: int, test_family: str, params: dict) -> dict:
         stats["n_val_other_family"] = sum(data.family[r] != params["val_family"] for r in val)
     if note:
         stats["val_scheme_note"] = note
-    return {"parts": parts, "excluded": excluded, "stats": stats, "val_scheme": scheme}
+    return {"parts": parts, "stats": stats, "val_scheme": scheme}
+
+
+def lofo_exclusions(data: Data, test_family: str, same_bond_change: bool) -> tuple[set, set]:
+    """(excluded for sharing a duplicate group with the test family, excluded for sharing a
+    detailed bond-change key with it but not already in the first set)."""
+    test = [r for r in data.ids if data.family[r] == test_family]
+    test_groups = {data.group[r] for r in test}
+    dup = {r for r in data.ids if data.group[r] in test_groups and data.family[r] != test_family}
+    same = set()
+    if same_bond_change:
+        keys = {data.change_key[r] for r in test}
+        same = {r for r in data.ids if data.family[r] != test_family and r not in dup
+                and data.change_key[r] in keys}
+    return dup, same
+
+
+def split_lofo(data: Data, seed: int, test_family: str, params: dict) -> dict:
+    test = sorted(r for r in data.ids if data.family[r] == test_family)
+    same_flag = bool(params.get("exclude_same_bond_change", False))
+    dup, same = lofo_exclusions(data, test_family, same_flag)
+    excluded = dup | same
+    res = _holdout(data, seed, test, excluded, params,
+                   test_has_val_family=(params["val_family"] == test_family))
+    stats = {
+        "n_test_family": len(test),
+        "n_excluded": len(excluded),
+        "excluded_families": dict(sorted(Counter(data.family[r] for r in excluded).items())),
+        "n_excluded_duplicate_group": len(dup),
+    }
+    if same_flag:
+        stats["n_test_change_keys"] = len({data.change_key[r] for r in test})
+        stats["n_excluded_same_bond_change"] = len(same)
+        stats["excluded_same_bond_change_families"] = dict(
+            sorted(Counter(data.family[r] for r in same).items()))
+    stats.update(res["stats"])
+    return {"parts": res["parts"], "excluded": sorted(excluded), "stats": stats,
+            "val_scheme": res["val_scheme"]}
+
+
+def split_loto(data: Data, seed: int, test_type: str, params: dict) -> dict:
+    if test_type not in data.type_key:
+        raise ValueError(f"unknown reaction type {test_type}")
+    test = sorted(r for r in data.ids if data.rxn_type[r] == test_type)
+    test_groups = {data.group[r] for r in test}
+    dup = {r for r in data.ids if data.group[r] in test_groups and data.rxn_type[r] != test_type}
+    res = _holdout(data, seed, test, dup, params, test_has_val_family=False)
+    stats = {
+        "n_test_type": len(test),
+        "test_families": dict(sorted(Counter(data.family[r] for r in test).items())),
+        "n_excluded": len(dup),
+        "n_excluded_duplicate_group": len(dup),
+        "excluded_types": dict(sorted(Counter(data.rxn_type[r] for r in dup).items())),
+    }
+    stats.update(res["stats"])
+    return {"parts": res["parts"], "excluded": sorted(dup), "stats": stats,
+            "val_scheme": res["val_scheme"]}
 
 
 # ---------------------------------------------------------------------------
 # Building the split dictionaries
 # ---------------------------------------------------------------------------
 def build_split(data: Data, regime: str, seed: int, params: dict,
-                test_family: str | None = None, name: str | None = None) -> dict:
+                test_family: str | None = None, name: str | None = None,
+                test_type: str | None = None) -> dict:
     if regime in ("random", "random_ungrouped"):
         res = split_random(data, seed, params["ratios"], grouped=(regime == "random"))
     elif regime == "scaffold":
         res = split_scaffold(data, seed, params["ratios"])
     elif regime == "lofo":
         res = split_lofo(data, seed, test_family, params)
+    elif regime == "loto":
+        res = split_loto(data, seed, test_type, params)
     else:
         raise ValueError(f"unknown regime {regime}")
     parts = {p: sorted(res["parts"][p]) for p in PARTS}
     excluded = sorted(res["excluded"])
     if name is None:
-        name = (f"lofo_{safe_name(test_family)}_seed{seed}" if regime == "lofo"
-                else f"{regime}_seed{seed}")
+        if regime == "lofo":
+            name = f"lofo_{safe_name(test_family)}_seed{seed}"
+        elif regime == "loto":
+            name = f"loto_{test_type}_seed{seed}"
+        else:
+            name = f"{regime}_seed{seed}"
     return {
         "name": name,
         "regime": regime,
         "seed": seed,
-        "test_family": test_family,
+        "test_family": test_family if regime == "lofo" else None,
+        "test_type": test_type if regime == "loto" else None,
+        "test_type_key": data.type_key[test_type] if regime == "loto" else None,
         "val_scheme": res["val_scheme"],
-        "ratios": params.get("ratios") if regime != "lofo" else None,
+        "ratios": params.get("ratios") if regime not in ("lofo", "loto") else None,
         "train": parts["train"],
         "val": parts["val"],
         "test": parts["test"],
@@ -374,7 +465,43 @@ def lofo_folds(data: Data, cfg: dict) -> pd.DataFrame:
     return df
 
 
-def build_all(data: Data, cfg: dict, regimes=REGIMES) -> tuple[list[dict], pd.DataFrame]:
+def loto_folds(data: Data, cfg: dict) -> pd.DataFrame:
+    counts = Counter(data.rxn_type.values())
+    wanted = cfg["loto_test_types"]
+    min_size = cfg["loto_min_type_size"]
+    if wanted is not None:
+        unknown = sorted(set(wanted) - set(counts))
+        if unknown:
+            raise SystemExit(f"make_splits.py: loto_test_types not in the data: {unknown}")
+    rows = []
+    for t, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+        if n < min_size:
+            tested, reason = False, f"below loto_min_type_size ({min_size})"
+        elif wanted is not None and t not in wanted:
+            tested, reason = False, "not in loto_test_types"
+        else:
+            tested, reason = True, f"at least loto_min_type_size ({min_size})"
+        rows.append({"rxn_type": t, "rxn_type_key": data.type_key[t], "n_reactions": n,
+                     "tested": tested, "reason": reason})
+    return pd.DataFrame(rows, columns=["rxn_type", "rxn_type_key", "n_reactions", "tested", "reason"])
+
+
+def holdout_params(cfg: dict, regime: str) -> dict:
+    if regime == "lofo":
+        out = {"min_family_size": int(cfg["lofo_min_family_size"])}
+    else:
+        out = {"min_type_size": int(cfg["loto_min_type_size"])}
+    out.update({
+        "val_scheme": cfg["lofo_val_scheme"],
+        "val_fraction": float(cfg["lofo_val_fraction"]),
+        "val_family": cfg["lofo_val_family"],
+    })
+    if regime == "lofo":
+        out["exclude_same_bond_change"] = bool(cfg["lofo_exclude_same_bond_change"])
+    return out
+
+
+def build_all(data: Data, cfg: dict, regimes=REGIMES) -> tuple[list[dict], dict[str, pd.DataFrame]]:
     ratios = [float(x) for x in cfg["ratios"]]
     splits = []
     if "random" in regimes:
@@ -384,16 +511,17 @@ def build_all(data: Data, cfg: dict, regimes=REGIMES) -> tuple[list[dict], pd.Da
                    for s in cfg["random_seeds"]]
     if "scaffold" in regimes:
         splits += [build_split(data, "scaffold", s, {"ratios": ratios}) for s in cfg["scaffold_seeds"]]
-    folds = lofo_folds(data, cfg)
+    folds = {"lofo": lofo_folds(data, cfg), "loto": loto_folds(data, cfg)}
     if "lofo" in regimes:
-        params = {
-            "min_family_size": int(cfg["lofo_min_family_size"]),
-            "val_scheme": cfg["lofo_val_scheme"],
-            "val_fraction": float(cfg["lofo_val_fraction"]),
-            "val_family": cfg["lofo_val_family"],
-        }
-        for fam in folds.loc[folds["tested"], "family"]:
+        params = holdout_params(cfg, "lofo")
+        f = folds["lofo"]
+        for fam in f.loc[f["tested"], "family"]:
             splits += [build_split(data, "lofo", s, params, test_family=fam) for s in cfg["lofo_seeds"]]
+    if "loto" in regimes:
+        params = holdout_params(cfg, "loto")
+        f = folds["loto"]
+        for t in f.loc[f["tested"], "rxn_type"]:
+            splits += [build_split(data, "loto", s, params, test_type=t) for s in cfg["loto_seeds"]]
     return splits, folds
 
 
@@ -408,8 +536,8 @@ def check_split(split: dict, data: Data, regenerate: bool = True) -> list[str]:
     """Return a list of problems (empty when the split is valid)."""
     name = split.get("name", "?")
     problems = []
-    required = ["name", "regime", "seed", "test_family", "val_scheme", "ratios", "train", "val",
-                "test", "excluded", "n", "reactions_sha256", "created_utc"]
+    required = ["name", "regime", "seed", "test_family", "test_type", "test_type_key", "val_scheme",
+                "ratios", "train", "val", "test", "excluded", "n", "reactions_sha256", "created_utc"]
     missing = [k for k in required if k not in split]
     if missing:
         return [f"{name}: missing keys {missing}"]
@@ -454,11 +582,30 @@ def check_split(split: dict, data: Data, regenerate: bool = True) -> list[str]:
             problems.append(f"{name}: {len(leaked)} '{fam}' reactions in train or val")
         if any(data.family.get(r) == fam for r in sets["excluded"]):
             problems.append(f"{name}: test-family reactions in 'excluded'")
+        if split.get("params", {}).get("exclude_same_bond_change"):
+            keys = {data.change_key[r] for r in fam_ids}
+            shared = {r for r in sets["train"] | sets["val"] if data.change_key.get(r) in keys}
+            if shared:
+                problems.append(f"{name}: {len(shared)} train/val reactions share a detailed "
+                                f"bond-change key with family '{fam}'")
+    elif split["regime"] == "loto":
+        t = split["test_type"]
+        type_ids = {r for r in data.ids if data.rxn_type[r] == t}
+        if not type_ids:
+            problems.append(f"{name}: reaction type '{t}' not in the data")
+        elif split["test_type_key"] != data.type_key[t]:
+            problems.append(f"{name}: test_type_key does not match the key of {t} in the data")
+        if sets["test"] != type_ids:
+            problems.append(f"{name}: test set is not exactly the reactions of type '{t}'")
+        leaked = type_ids & (sets["train"] | sets["val"] | sets["excluded"])
+        if leaked:
+            problems.append(f"{name}: {len(leaked)} reactions of type '{t}' outside the test set")
     elif sets["excluded"]:
         problems.append(f"{name}: regime {split['regime']} should not exclude reactions")
     if regenerate and not problems:
         again = build_split(data, split["regime"], split["seed"], split["params"],
-                            test_family=split["test_family"], name=split["name"])
+                            test_family=split["test_family"], name=split["name"],
+                            test_type=split["test_type"])
         if content_without_time(again) != content_without_time(split):
             problems.append(f"{name}: regenerating with the same seed gives a different split")
     return problems
@@ -534,13 +681,19 @@ def main(argv: list[str] | None = None) -> int:
             print(f"make_splits.py: {t} does not read back identically", file=sys.stderr)
             return 1
     args.results_dir.mkdir(parents=True, exist_ok=True)
-    folds.to_csv(args.results_dir / "lofo_folds.csv", index=False, lineterminator="\n")
+    for regime, df in folds.items():
+        df.to_csv(args.results_dir / f"{regime}_folds.csv", index=False, lineterminator="\n")
     for s in splits:
         n = s["n"]
-        print(f"{s['name']:<45} train {n['train']:>6} val {n['val']:>5} test {n['test']:>5} "
-              f"excluded {n['excluded']:>4}")
-    print(f"wrote {len(splits)} split files to {args.out_dir} and "
-          f"{args.results_dir / 'lofo_folds.csv'}")
+        line = (f"{s['name']:<55} train {n['train']:>6} val {n['val']:>5} test {n['test']:>5} "
+                f"excluded {n['excluded']:>4}")
+        st = s["stats"]
+        if s["regime"] == "lofo" and "n_excluded_same_bond_change" in st:
+            line += (f" (duplicate group {st['n_excluded_duplicate_group']}, same bond change "
+                     f"{st['n_excluded_same_bond_change']})")
+        print(line)
+    print(f"wrote {len(splits)} split files to {args.out_dir}, "
+          f"{args.results_dir / 'lofo_folds.csv'} and {args.results_dir / 'loto_folds.csv'}")
     return 0
 
 

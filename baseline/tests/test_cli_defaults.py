@@ -10,7 +10,8 @@ import chemprop
 from train import build_chemprop_args, cli_defaults, load_config
 
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
-DEFAULT_CONFIGS = ["cgr_random.yaml", "cgr_scaffold.yaml", "cgr_lofo.yaml", "sanity_shuffled.yaml"]
+REGIME_CONFIGS = ["cgr_random.yaml", "cgr_scaffold.yaml", "cgr_lofo.yaml", "cgr_loto.yaml"]
+DEFAULT_CONFIGS = [*REGIME_CONFIGS, "sanity_shuffled.yaml"]
 # Departures from the CLI defaults shared by every config, with the value we use.
 DEPARTURES = {"keep_h": True}
 # Additional, deliberate departures of the overfitting sanity check.
@@ -82,8 +83,11 @@ def test_overfit_departures_are_exactly_documented():
 
 
 def test_regime_configs_identical_except_regime():
-    raw = {n: yaml.safe_load((CONFIGS / n).read_text()) for n in DEFAULT_CONFIGS[:3]}
+    raw = {n: yaml.safe_load((CONFIGS / n).read_text()) for n in REGIME_CONFIGS}
+    regimes = {n: d.pop("regime") for n, d in raw.items()}
+    assert regimes == {"cgr_random.yaml": "random", "cgr_scaffold.yaml": "scaffold",
+                       "cgr_lofo.yaml": "lofo", "cgr_loto.yaml": "loto"}
     for d in raw.values():
-        d.pop("regime"), d.pop("description")
-    a, b, c = raw.values()
-    assert a == b == c
+        d.pop("description")
+    first, *rest = raw.values()
+    assert all(d == first for d in rest)

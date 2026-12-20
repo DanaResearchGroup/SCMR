@@ -30,7 +30,7 @@ Read this way, the barrier (0 K, zero-point corrected) and the reaction enthalpy
 - sha256 of the raw file used: `d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141`
 - Pinned in `baseline/data/checksums.json`: md5 `17844413d85ef28dbd55e51a164cb357`, sha256 `d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141`, 3809846 bytes
 - Raw file matches the pinned sha256: yes
-- sha256 of `baseline/data/processed/reactions.csv`: `a72e629292451ecf49b4d2e6bdd071c2bcb507d7dbb7da7c77d4dfa8ba275cd6`
+- sha256 of `baseline/data/processed/reactions.csv`: `67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271`
 
 ## Coverage
 
@@ -46,6 +46,7 @@ Coverage note: each reaction has one reactant and at most three products, so bim
 | 4_duplicate_groups | 11926 | 11926 | - |
 | 5_reverse_rows | 11926 | 23852 | - |
 | 6_family_table | 11926 | 11926 | - |
+| 7_reaction_types | 11926 | 11926 | - |
 
 Step 5 doubles the rows: every reaction appears once per direction (`row_id` ending in `_f` or `_r`)
 
@@ -109,6 +110,50 @@ Label hygiene (raw field): 10445 empty, 0 with leading or trailing whitespace (s
 | 1,3_Insertion_CO2 | 4 | 0.0003 |
 | 6_membered_central_C-C_shift | 4 | 0.0003 |
 | Diels_alder_addition | 3 | 0.0003 |
+
+## Reaction types
+
+The bond changes of a reaction are read from its atom maps: a bond (identified by the map numbers of its two atoms) counts as changed if it exists on one side only or with a different bond order on the two sides. The reaction type (`rxn_type_key`, level L3) counts the broken (b), formed (f) and order-changed (c) bonds separately in the classes XX (heavy atom - heavy atom), XH (heavy atom - hydrogen) and HH (hydrogen - hydrogen), for example `XH:b1f1 XX:b0f0c2`; element identities other than H are dropped. `rxn_change_key` (level L1) keeps the element pair and the bond orders before and after for every changed bond, for example `C-C:1>2 C-H:1>0 C-O:2>1 H-O:0>1`. Both keys are direction-invariant (the smaller of the keys of the two directions is used), so both rows of a reaction carry the same values. `rxn_type` numbers the types T01, T02, ... by decreasing number of reactions (ties broken by the key string).
+
+Bond orders are Kekule orders, and of all Kekule structures of the two sides the pair with the fewest bond changes is used (mode kekule_min, ties broken by the smallest L1 key). This makes the key independent of the Kekule structure RDKit happens to pick for each side, and an aromatic ring that is formed or destroyed counts only the bonds whose order really changes (aromatic 1.5 orders would mark every ring bond as changed).
+
+- Reaction types (L3): 92; detailed bond-change keys (L1, `rxn_change_key`): 1241.
+- Types with at least 100 reactions: 23, covering 10624 reactions (89.1 %). These are the test folds of the leave-one-type-out regime with the default `loto_min_type_size`.
+- Reactions without any bond change (key `none`): 0.
+- Duplicate groups whose reactions have different types: 0; different L1 keys: 0.
+
+Caveats:
+
+- Formal-charge resonance forms are not normalised: the same molecule drawn as a neutral and as a charge-separated structure (for example an azide or a nitrone) gives different bond orders, so the same chemistry can fall into different types.
+- L3 drops element identities and bond orders, so one type merges chemically different reactions (for example radical addition to a C=C and to a C=O bond, or hydrogen shifts between different pairs of C, N and O atoms).
+
+Types with at least 100 reactions (all types: `baseline/results/reaction_type_counts.csv`; labelled = with an RMG family label):
+
+| Type | Key | Reactions | Share | Labelled | Most common family |
+|---|---|---:|---:|---:|---|
+| T01 | `XH:b1f1 XX:b0f1c1` | 1935 | 0.1623 | 219 | 1,3_Insertion_ROR (174) |
+| T02 | `XH:b1f1 XX:b0f0c2` | 1126 | 0.0944 | 405 | ketoenol (339) |
+| T03 | `XH:b1f1 XX:b0f1` | 917 | 0.0769 | 6 | 1,2_Insertion_carbene (6) |
+| T04 | `XX:b1f1c2` | 774 | 0.0649 | 323 | ketoenol (323) |
+| T05 | `XX:b1f2c1` | 704 | 0.0590 | 17 | 1,3_Insertion_ROR (15) |
+| T06 | `XH:b1f1 XX:b0f1c3` | 538 | 0.0451 | 173 | Retroene (170) |
+| T07 | `HH:b0f1 XH:b2f0 XX:b0f0c1` | 507 | 0.0425 | 0 | - |
+| T08 | `XH:b1f1 XX:b0f2c2` | 430 | 0.0361 | 1 | 2+2_cycloaddition (1) |
+| T09 | `XX:b1f2` | 412 | 0.0345 | 2 | 1,2_Insertion_carbene (2) |
+| T10 | `XX:b0f2c2` | 404 | 0.0339 | 60 | 2+2_cycloaddition (60) |
+| T11 | `XX:b1f1` | 377 | 0.0316 | 0 | - |
+| T12 | `XH:b1f1 XX:b1f1` | 343 | 0.0288 | 0 | - |
+| T13 | `XH:b1f1 XX:b0f0c1` | 308 | 0.0258 | 85 | Singlet_Carbene_Intra_Disproportionation (85) |
+| T14 | `XH:b1f1 XX:b0f0c4` | 298 | 0.0250 | 17 | Intra_ene_reaction (14) |
+| T15 | `XH:b1f1` | 254 | 0.0213 | 3 | ketoenol (3) |
+| T16 | `HH:b0f1 XH:b2f0 XX:b1f0c2` | 222 | 0.0186 | 0 | - |
+| T17 | `XH:b1f1 XX:b0f1c2` | 215 | 0.0180 | 10 | 1,2_Insertion_CO (3) |
+| T18 | `XX:b1f2c3` | 179 | 0.0150 | 1 | 1,2_Insertion_CO (1) |
+| T19 | `XH:b1f1 XX:b1f1c2` | 163 | 0.0137 | 0 | - |
+| T20 | `XX:b1f1c1` | 160 | 0.0134 | 56 | Singlet_Carbene_Intra_Disproportionation (55) |
+| T21 | `XX:b0f1c3` | 136 | 0.0114 | 18 | Intra_2+2_cycloaddition_Cd (18) |
+| T22 | `XH:b1f1 XX:b0f0c3` | 112 | 0.0094 | 46 | Singlet_Carbene_Intra_Disproportionation (45) |
+| T23 | `XX:b0f1c1` | 110 | 0.0092 | 0 | - |
 
 ## Software
 

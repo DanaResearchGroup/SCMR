@@ -126,3 +126,64 @@ def test_mean_baseline_batch(tmp_path, tiny_data, tiny_split):
 def test_missing_glob_is_an_error(tmp_path, tiny_data):
     res = _batch(tmp_path / "runs", tiny_data, str(tmp_path / "none_*.json"), "--mean-baseline")
     assert res.returncode != 0 and "no split file matches" in res.stderr
+
+
+def _running_dir(runs, name, **meta):
+    d = runs / name
+    d.mkdir(parents=True)
+    (d / "meta.json").write_text(json.dumps({"status": "running",
+                                             "start_utc": "2026-01-01T00:00:00+00:00", **meta}))
+    return d
+
+
+def test_stale_running_dir_is_retried(tmp_path, tiny_data, tiny_split):
+    """A 'running' directory whose process is gone (dead PID on this host, or another host) is
+    handled like a failed run: skipped without --retry-failed, renamed and rerun with it."""
+    import socket
+
+    splits = _split_copies(tmp_path, tiny_split, seeds=(0, 1))
+    runs = tmp_path / "runs"
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()
+    _running_dir(runs, "mean__tiny_seed0", pid=proc.pid, hostname=socket.gethostname())
+    _running_dir(runs, "mean__tiny_seed1", pid=1, hostname="another-machine")
+    args = (str(splits / "*.json"), "--mean-baseline")
+
+    res = _batch(runs, tiny_data, *args)
+    assert res.returncode == 1
+    assert res.stdout.count("running, but its process is gone; use --retry-failed") == 2
+    assert not list(runs.glob("*__failed_*"))
+
+    res = _batch(runs, tiny_data, *args, "--retry-failed")
+    assert res.returncode == 0, res.stdout + res.stderr
+    for k in (0, 1):
+        kept = list(runs.glob(f"mean__tiny_seed{k}__failed_*"))
+        assert len(kept) == 1 and json.loads((kept[0] / "meta.json").read_text())["status"] == "running"
+        assert json.loads((runs / f"mean__tiny_seed{k}" / "meta.json").read_text())["status"] == "completed"
+
+
+def test_live_running_dir_is_never_touched(tmp_path, tiny_data, tiny_split):
+    import os
+    import socket
+
+    splits = _split_copies(tmp_path, tiny_split, seeds=(0,))
+    runs = tmp_path / "runs"
+    # this test process is alive and was started before the recorded start time
+    busy = _running_dir(runs, "mean__tiny_seed0", pid=os.getpid(), hostname=socket.gethostname(),
+                        start_utc="2999-01-01T00:00:00+00:00")
+    res = _batch(runs, tiny_data, str(splits / "*.json"), "--mean-baseline", "--retry-failed")
+    assert res.returncode == 1
+    assert "status running)" in res.stdout
+    assert not list(runs.glob("*__failed_*"))
+    assert json.loads((busy / "meta.json").read_text())["status"] == "running"
+
+
+def test_meta_records_pid_and_hostname(tmp_path, tiny_data, tiny_split):
+    import socket
+
+    splits = _split_copies(tmp_path, tiny_split, seeds=(0,))
+    runs = tmp_path / "runs"
+    res = _batch(runs, tiny_data, str(splits / "*.json"), "--mean-baseline")
+    assert res.returncode == 0, res.stdout + res.stderr
+    meta = json.loads((runs / "mean__tiny_seed0" / "meta.json").read_text())
+    assert isinstance(meta["pid"], int) and meta["hostname"] == socket.gethostname()

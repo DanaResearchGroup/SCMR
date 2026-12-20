@@ -4,7 +4,9 @@ The source file is Chemprop v2.3.1 ``tests/data/regression/rxn/rxn.csv`` (MIT li
 unchanged to ``source/chemprop_v2.3.1_rxn.csv``. It holds 100 atom-mapped reactions with explicit
 hydrogens and one target column ``ea``. Everything else in the fixture (family labels, group IDs,
 reaction enthalpies, reverse rows, the split) is invented here so that the code can be tested
-before the real data exist. See README.md in this folder.
+before the real data exist. The reaction-type columns (rxn_type, rxn_type_key, rxn_change_key)
+are computed from the SMILES with the same code as baseline/data/prepare.py. See README.md in
+this folder.
 
 Run from the repository root:
     python baseline/tests/data/make_tiny_fixture.py
@@ -14,12 +16,22 @@ The output is deterministic (fixed seed).
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "data"))
+from prepare import (  # noqa: E402
+    BOND_ORDER_MODE,
+    CHANGE_KEY_LEVEL,
+    TYPE_LEVEL,
+    stored_key,
+    type_ids,
+)
+from bond_changes import reaction_keys  # noqa: E402
 SOURCE = HERE / "source" / "chemprop_v2.3.1_rxn.csv"
 FAMILIES = ["fake_family_A", "fake_family_B", "fake_family_C", "fake_family_D"]
 SEED = 12345
@@ -44,10 +56,16 @@ def main() -> None:
     dh = rng.uniform(-20.0, 20.0, size=n)
     dh = np.minimum(dh, forward_barrier - 0.5)
 
+    keys = [reaction_keys(src.loc[i, "smiles"], BOND_ORDER_MODE) for i in range(n)]
+    type_keys = [stored_key(k[TYPE_LEVEL]) for k in keys]
+    tids = type_ids(type_keys)
+
     rows = []
     for i in range(n):
         reactants, products = src.loc[i, "smiles"].split(">>")
-        common = dict(reaction_id=reaction_ids[i], group_id=group_ids[i], family=families[i])
+        common = dict(reaction_id=reaction_ids[i], group_id=group_ids[i], family=families[i],
+                      rxn_type=tids[type_keys[i]], rxn_type_key=type_keys[i],
+                      rxn_change_key=stored_key(keys[i][CHANGE_KEY_LEVEL]))
         rows.append(
             dict(
                 row_id=f"{reaction_ids[i]}_f",
@@ -69,7 +87,8 @@ def main() -> None:
             )
         )
     df = pd.DataFrame(rows)[
-        ["row_id", "reaction_id", "group_id", "direction", "family", "rxn_smiles", "barrier", "dh"]
+        ["row_id", "reaction_id", "group_id", "direction", "family", "rxn_type", "rxn_type_key",
+         "rxn_change_key", "rxn_smiles", "barrier", "dh"]
     ]
     df.to_csv(HERE / "tiny_reactions.csv", index=False)
 

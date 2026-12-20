@@ -11,6 +11,7 @@ import json
 import os
 import platform
 import random
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -33,12 +34,15 @@ REACTION_COLUMNS = [
     "group_id",
     "direction",
     "family",
+    "rxn_type",
+    "rxn_type_key",
+    "rxn_change_key",
     "rxn_smiles",
     "barrier",
     "dh",
 ]
 SPLIT_PARTS = ("train", "val", "test")
-REGIMES = ("random", "random_ungrouped", "scaffold", "lofo")
+REGIMES = ("random", "random_ungrouped", "scaffold", "lofo", "loto")
 METRIC_KEYS = (
     "n",
     "mae",
@@ -99,7 +103,8 @@ def load_reactions(path: str | Path) -> pd.DataFrame:
     """Read the processed reactions CSV and check its schema."""
     df = pd.read_csv(
         path,
-        dtype={"row_id": str, "reaction_id": str, "direction": str, "family": str},
+        dtype={"row_id": str, "reaction_id": str, "direction": str, "family": str,
+               "rxn_type": str, "rxn_type_key": str, "rxn_change_key": str},
         keep_default_na=False,
         na_values=[""],
     )
@@ -116,10 +121,14 @@ def load_reactions(path: str | Path) -> pd.DataFrame:
     df["dh"] = df["dh"].astype(float)
     if df["barrier"].isna().any():
         raise ValueError(f"{path}: missing barrier values")
-    # Both directions of one reaction must share group and family.
-    per_rxn = df.groupby("reaction_id").agg(g=("group_id", "nunique"), f=("family", "nunique"))
-    if (per_rxn["g"] > 1).any() or (per_rxn["f"] > 1).any():
-        raise ValueError(f"{path}: a reaction_id maps to more than one group_id or family")
+    for col in ("family", "rxn_type", "rxn_type_key", "rxn_change_key"):
+        if df[col].isna().any():
+            raise ValueError(f"{path}: missing values in '{col}'")
+    # Both directions of one reaction must share group, family and reaction type.
+    per_rxn = df.groupby("reaction_id").agg(g=("group_id", "nunique"), f=("family", "nunique"),
+                                            t=("rxn_type", "nunique"))
+    if (per_rxn[["g", "f", "t"]] > 1).any().any():
+        raise ValueError(f"{path}: a reaction_id maps to more than one group_id, family or rxn_type")
     return df
 
 
@@ -334,6 +343,9 @@ def start_meta(
         "seed": seed,
         "split_name": split["name"],
         "split_regime": split["regime"],
+        "test_family": split.get("test_family"),
+        "test_type": split.get("test_type"),
+        "test_type_key": split.get("test_type_key"),
         "split_file": repo_rel(split_path),
         "split_sha256": sha256_file(split_path),
         "data_file": repo_rel(data_path),
@@ -347,6 +359,9 @@ def start_meta(
         "argv": portable_argv(sys.argv),
         "status": "running",
         "start_utc": utc_now(),
+        # Process that runs the job: lets run_batch.py tell a live run from one whose process died.
+        "pid": os.getpid(),
+        "hostname": socket.gethostname(),
     }
     meta["_t0"] = _dt.datetime.now(_dt.timezone.utc).timestamp()
     return meta
@@ -380,6 +395,52 @@ def read_status(run_dir: str | Path) -> str | None:
         return json.loads(path.read_text()).get("status") or "unknown"
     except (OSError, ValueError):
         return "unknown"
+
+
+def process_alive(pid: int, started_utc: str | None = None) -> bool:
+    """True if a process with this PID exists on this machine (and, when psutil is available and
+    ``started_utc`` is given, it was started no later than ``started_utc``, so a PID reused by a
+    later process does not count). When in doubt, True."""
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass  # exists, owned by another user
+    except (OverflowError, ValueError, TypeError, OSError):
+        return True
+    if started_utc:
+        try:
+            import psutil
+
+            created = psutil.Process(int(pid)).create_time()
+            start = _dt.datetime.fromisoformat(started_utc).timestamp()
+            if created > start + 5.0:  # started after the run began: the PID was reused
+                return False
+        except ImportError:
+            pass
+        except Exception:  # psutil.NoSuchProcess and friends: the process is gone
+            try:
+                os.kill(int(pid), 0)
+            except ProcessLookupError:
+                return False
+            except OSError:
+                pass
+    return True
+
+
+def run_is_stale(meta: dict[str, Any], hostname: str | None = None) -> bool:
+    """True when meta.json says 'running' but its process is gone: recorded on another host, or
+    on this host with a PID that is no longer alive. Without a recorded PID and hostname the
+    answer is False (the run may be live)."""
+    if meta.get("status") != "running":
+        return False
+    pid, host = meta.get("pid"), meta.get("hostname")
+    if pid is None or not host:
+        return False
+    if host != (hostname or socket.gethostname()):
+        return True
+    return not process_alive(pid, meta.get("start_utc"))
 
 
 def write_json(path: str | Path, obj: Any) -> None:
@@ -417,6 +478,7 @@ PREDICTION_COLUMNS = [
     "row_id",
     "reaction_id",
     "family",
+    "rxn_type",
     "direction",
     "true",
     "predicted",

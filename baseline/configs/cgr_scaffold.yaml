@@ -1,5 +1,5 @@
 # Chemprop CGR model for reaction barrier heights, scaffold-split regime.
-# The three configs cgr_random.yaml, cgr_scaffold.yaml and cgr_lofo.yaml are identical except for
+# The configs cgr_random.yaml, cgr_scaffold.yaml, cgr_lofo.yaml and cgr_loto.yaml are identical except for
 # `regime` and `description`: same model, same training budget everywhere.
 regime: scaffold
 description: >-

@@ -14,10 +14,15 @@ baseline_mean.py use by default: ``<config stem>__<split name>__seed<k>`` and
 Before a job starts, its run directory is inspected:
   * meta.json with status "completed": skipped;
   * any other existing run directory (status "failed", "running", no meta.json, ...):
-    reported and skipped. With --retry-failed, a directory whose status is "failed", or that
-    has no meta.json, is renamed to ``<name>__failed_<UTC timestamp>`` (kept, never deleted)
-    and the job runs again. A directory with status "running" is never touched: it may
-    belong to a live process; if its process is dead, rename it by hand.
+    reported and skipped. With --retry-failed, a directory whose status is "failed", that
+    has no meta.json, or that is a stale "running" directory is renamed to
+    ``<name>__failed_<UTC timestamp>`` (kept, never deleted) and the job runs again.
+  * "running" is stale when its process is gone: meta.json records the PID and hostname of
+    the process that runs the job; the directory is stale when the hostname differs from this
+    machine's, or when it matches and no process with that PID is alive (with psutil, a
+    process started after the run began does not count). A "running" directory whose
+    process is alive, or whose meta.json records no PID and hostname, is never touched.
+    This lets a batch resume after the machine restarted.
 Nothing is ever overwritten or deleted.
 
 Each job runs as ``python train.py ... --torch-threads T`` with OMP_NUM_THREADS and
@@ -44,7 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import DEFAULT_DATA, DEFAULT_RUNS_DIR, read_status  # noqa: E402
+from common import DEFAULT_DATA, DEFAULT_RUNS_DIR, read_status, run_is_stale  # noqa: E402
 
 SRC_DIR = Path(__file__).resolve().parent
 LOG_HEADER = "end_utc\trun_name\tstatus\ttest_mae_kcal_mol\trun_time_s\texit_code\n"
@@ -129,6 +134,21 @@ def append_log(path: Path, name: str, status: str, mae, seconds, code) -> None:
                  f"{status}\t{mae_s}\t{sec_s}\t{code_s}\n")
 
 
+def read_meta(run_dir: Path) -> dict:
+    try:
+        return json.loads((run_dir / "meta.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def dir_state(run_dir: Path) -> str | None:
+    """Status from meta.json, with 'running' split into 'running' and 'stale'."""
+    status = read_status(run_dir)
+    if status == "running" and run_is_stale(read_meta(run_dir)):
+        return "stale"
+    return status
+
+
 def triage(jobs: list[Job], runs_dir: Path, retry_failed: bool, say) -> tuple[list[Job], int, int]:
     """Return (jobs to run, number already completed, number skipped as incomplete)."""
     todo, n_done, n_incomplete = [], 0, 0
@@ -137,18 +157,19 @@ def triage(jobs: list[Job], runs_dir: Path, retry_failed: bool, say) -> tuple[li
         if not run_dir.exists():
             todo.append(job)
             continue
-        status = read_status(run_dir)
+        status = dir_state(run_dir)
+        label = {None: "no meta.json", "stale": "running, but its process is gone"}.get(status, status)
         if status == "completed":
             say(f"skip (completed): {job.name}")
             n_done += 1
-        elif retry_failed and status in (None, "failed"):
+        elif retry_failed and status in (None, "failed", "stale"):
             target = run_dir.with_name(f"{job.name}__failed_{utc_stamp()}")
             run_dir.rename(target)
-            say(f"retry: moved {run_dir} ({status or 'no meta.json'}) to {target.name}")
+            say(f"retry: moved {run_dir} ({label}) to {target.name}")
             todo.append(job)
         else:
             hint = ("" if status == "running" else "; use --retry-failed to keep it aside and rerun")
-            say(f"skip (run directory exists, status {status or 'no meta.json'}{hint}): {job.name}")
+            say(f"skip (run directory exists, status {label}{hint}): {job.name}")
             n_incomplete += 1
     return todo, n_done, n_incomplete
 
@@ -206,7 +227,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS_DIR)
     ap.add_argument("--epochs", type=int, default=None, help="override chemprop.epochs (train.py only)")
     ap.add_argument("--retry-failed", action="store_true",
-                    help="rename failed run dirs to <name>__failed_<UTC> and rerun them")
+                    help="rename failed, meta-less and stale running run dirs to "
+                         "<name>__failed_<UTC> and rerun them")
     ap.add_argument("--batch-log", type=Path, default=None, help="default: <runs-dir>/batch_log.tsv")
     ap.add_argument("--dry-run", action="store_true", help="list the jobs and their state only")
     args = ap.parse_args(argv)
@@ -221,7 +243,8 @@ def main(argv: list[str] | None = None) -> int:
     jobs = make_jobs(args)
     if args.dry_run:
         for job in jobs:
-            status = read_status(Path(args.runs_dir) / job.name) if (Path(args.runs_dir) / job.name).exists() else "new"
+            d = Path(args.runs_dir) / job.name
+            status = dir_state(d) if d.exists() else "new"
             print(f"{job.name}\t{status or 'no meta.json'}")
         return 0
     todo, n_done, n_incomplete = triage(jobs, Path(args.runs_dir), args.retry_failed, say)
