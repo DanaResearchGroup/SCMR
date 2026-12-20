@@ -623,3 +623,65 @@ the forward error. Not investigated in this entry.
 
 `per_fold_error_loto.png`: five bars (T05, T04, T02, T01, T03 from worst to best) with seed s.d.
 error bars, mean-barrier diamonds and the random-split line at 5.37; values match the table.
+
+## 2026-12-20 (23:02 UTC): fourth CGR batch (LOTO types T06 to T11 × 3 seeds)
+
+### What ran
+
+18 Chemprop CGR runs with `cgr_loto.yaml` on `loto_T06..T11_seed0..2` (leave-one-reaction-type-out),
+committed config and splits unchanged, commit a990cf6, model seed = split seed, run with
+`run_batch.py --jobs 4 --threads-per-job 1` (50 epochs, best-validation-loss checkpoint; dry run
+checked first: exactly these 18 jobs, all new; no other training process was running). Batch wall
+time 21:06:47 to 22:59:50 UTC (113 min, 5 rounds, the last with 2 jobs). 18 completed, 0 failed,
+no retries. Run time per run 1,246 to 1,413 s (mean epoch 24.6 to 27.9 s). All 18 run folders have
+`meta.json` (status completed, `git_dirty: false`), `predictions.csv`, `metrics.json` and
+`learning_curve.csv` (50 epochs); MAE, RMSE and forward/reverse MAE recomputed from
+`predictions.csv` agree with `metrics.json` (to 1e-6); test rows contain only the left-out type.
+`make_figures.py` rerun afterwards (results/ regenerated; note: 36 of 69 LOTO CGR runs missing,
+T12 to T23, as expected).
+
+### Per run (test rows, kcal/mol; best epoch 0-based)
+
+| run | test rows | MAE | RMSE | fwd MAE | rev MAE | best epoch | run time (s) |
+|---|---|---|---|---|---|---|---|
+| loto_T06_seed0 | 1076 | 13.274 | 16.070 | 12.512 | 14.036 | 46 | 1413 |
+| loto_T06_seed1 | 1076 | 13.103 | 16.058 | 13.107 | 13.098 | 48 | 1386 |
+| loto_T06_seed2 | 1076 | 12.577 | 15.031 | 11.771 | 13.383 | 38 | 1383 |
+| loto_T07_seed0 | 1014 | 11.003 | 13.581 | 9.884 | 12.122 | 47 | 1389 |
+| loto_T07_seed1 | 1014 | 10.131 | 12.906 | 9.167 | 11.094 | 40 | 1341 |
+| loto_T07_seed2 | 1014 | 9.588 | 12.060 | 9.228 | 9.949 | 45 | 1317 |
+| loto_T08_seed0 | 860 | 10.348 | 13.905 | 11.303 | 9.392 | 44 | 1354 |
+| loto_T08_seed1 | 860 | 10.379 | 13.686 | 11.328 | 9.430 | 36 | 1342 |
+| loto_T08_seed2 | 860 | 10.166 | 13.362 | 11.083 | 9.249 | 49 | 1317 |
+| loto_T09_seed0 | 824 | 13.501 | 19.183 | 11.383 | 15.619 | 40 | 1375 |
+| loto_T09_seed1 | 824 | 12.195 | 18.376 | 9.885 | 14.505 | 41 | 1388 |
+| loto_T09_seed2 | 824 | 14.729 | 19.747 | 13.830 | 15.629 | 48 | 1363 |
+| loto_T10_seed0 | 808 | 17.154 | 21.461 | 20.004 | 14.304 | 48 | 1362 |
+| loto_T10_seed1 | 808 | 14.256 | 18.290 | 15.930 | 12.582 | 37 | 1374 |
+| loto_T10_seed2 | 808 | 16.110 | 20.257 | 17.703 | 14.517 | 45 | 1379 |
+| loto_T11_seed0 | 754 | 18.103 | 22.475 | 18.745 | 17.462 | 41 | 1342 |
+| loto_T11_seed1 | 754 | 18.252 | 23.310 | 18.230 | 18.273 | 42 | 1246 |
+| loto_T11_seed2 | 754 | 20.183 | 25.714 | 21.765 | 18.601 | 40 | 1283 |
+
+### LOTO per type (from `results/loto_per_type.csv`)
+
+| type | bond-change key | test reactions (rows) | CGR MAE mean ± s.d. (3 seeds) | fwd / rev MAE | mean-barrier MAE | ratio to random CGR (5.37) |
+|---|---|---|---|---|---|---|
+| T06 | XH:b1f1 XX:b0f1c3 | 538 (1076) | 12.98 ± 0.36 | 12.46 / 13.51 | 20.00 | 2.42 |
+| T07 | HH:b0f1 XH:b2f0 XX:b0f0c1 | 507 (1014) | 10.24 ± 0.71 | 9.43 / 11.06 | 30.79 | 1.91 |
+| T08 | XH:b1f1 XX:b0f2c2 | 430 (860) | 10.30 ± 0.11 | 11.24 / 9.36 | 19.32 | 1.92 |
+| T09 | XX:b1f2 | 412 (824) | 13.48 ± 1.27 | 11.70 / 15.25 | 37.32 | 2.51 |
+| T10 | XX:b0f2c2 | 404 (808) | 15.84 ± 1.47 | 17.88 / 13.80 | 24.67 | 2.95 |
+| T11 | XX:b1f1 | 377 (754) | 18.85 ± 1.16 | 19.58 / 18.11 | 26.78 | 3.51 |
+
+Observations: on all six types the CGR model is below the mean-barrier baseline (about 33 % of it
+for T07, 36 % for T09, 53 % for T08, 64 to 70 % for T06, T10 and T11) and 1.9 to 3.5 times the
+random-split MAE. T11 (18.85) is the worst type so far (11 of 23 types done). The seed spread for
+T09, T10 and T11 (s.d. 1.2 to 1.5) is larger than for T01 to T08 (0.11 to 0.71). Not investigated
+in this entry.
+
+### Figure looked at
+
+`per_fold_error_loto.png`: eleven bars (T11, T10, T09, T06, T05, T04, T02, T08, T07, T01, T03 from
+worst to best) with seed s.d. error bars, mean-barrier diamonds and the random-split line at 5.37;
+values match the table.
