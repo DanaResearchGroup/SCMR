@@ -1,0 +1,5 @@
+end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
+2026-12-20T17:41:49+00:00	cgr_scaffold_v1defaults__scaffold_seed1__seed1	completed	8.2794	768.4	0
+2026-12-20T17:42:14+00:00	cgr_scaffold_v1defaults__scaffold_seed0__seed0	completed	6.8871	793.2	0
+2026-12-20T17:54:21+00:00	cgr_scaffold_v1defaults__scaffold_seed3__seed3	completed	8.3000	703.4	0
+2026-12-20T17:54:46+00:00	cgr_scaffold_v1defaults__scaffold_seed2__seed2	completed	8.0746	728.8	0

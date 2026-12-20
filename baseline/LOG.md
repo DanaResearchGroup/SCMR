@@ -449,3 +449,43 @@ the first four jobs finished. No source, config or split file was modified (chec
 `git status` after the batch: only `runs/batch_log.tsv` and the regenerated `results/` files).
 
 - `git_dirty` was true for 8 of the 12 runs of the first CGR batch only because `runs/batch_log.tsv` (tracked) had been appended to; no source, config or split file was modified (all 12 ran at commit e8797b1). From the next batch on, the flag ignores `baseline/runs`, `baseline/results` and `LOG.md`.
+
+## 2026-12-20 (18:00 UTC): diagnostics of the scaffold reproduction gap
+
+The scaffold criterion (MAE ≤ 5.57) was missed (8.04 ± 0.59). As the plan requires, the cause was
+looked for before going on. Everything is in `baseline/diagnostics/` (scripts, split files, one
+diagnostic config, run folders, `REPORT.md`); the headline configs, splits, code and runs are
+unchanged, and no diagnostic number enters `baseline/results/`.
+
+Runs (8 in total, frozen code, 1 torch thread each, 2 at a time, 17:06 to 17:55 UTC, all
+completed): `scaffold_only_seed0/1` with `cgr_scaffold.yaml`; the Chemprop benchmark RDB7 split
+(model seeds 0, 1) with `cgr_random.yaml`; `scaffold_seed0..3` with the diagnostic config
+`cgr_scaffold_v1defaults.yaml` (mean aggregation, V1 atom features, batch 50, 30 epochs; the
+hypothesis and the 0.5 criterion were written down before these runs).
+
+Results (test MAE, kcal/mol):
+
+| test | result | headline on the same seeds |
+|---|---|---|
+| scaffold-only units, seeds 0, 1 | 7.82, 8.15 | 7.31, 8.36 |
+| Chemprop benchmark RDB7 split, model seeds 0, 1 | 5.57, 5.33 | random split 5.37 ± 0.10 |
+| Chemprop v1 defaults, scaffold seeds 0-3 | 6.89, 8.28, 8.07, 8.30 (mean 7.89) | 7.31, 8.36, 8.17, 8.79 (mean 8.16) |
+
+Findings without training: the scaffold test sets never contain acyclic reactants (that unit
+is always in training) and their reactions are harder in distribution (random-split error on
+the same reactions 6.35 on average, 5.42 to 7.06 per fold, against 5.37 overall); the scaffold
+penalty on top is 1.3 to 2.2 (mean 1.7) and the fold spread follows the in-distribution
+difficulty. Validation and test errors agree (8.15 and 8.04). Featurisation with explicit H,
+target scaling, reverse rows and checkpoint selection were checked; no bug found.
+
+The benchmark archive (Zenodo 10078142, `data.tar.gz`, 1.63 GB, md5 verified) holds data only,
+no results; its `barriers_rdb7` folder has our 23,852 rows with identical barriers and a random
+80:10:10 split by reaction (both directions together, every test scaffold also in training),
+not a scaffold split. Its published test MAE could not be obtained from the record.
+
+Conclusion (details and what is measured versus inferred in `diagnostics/REPORT.md`): no sign
+of a pipeline bug; unit definition no effect; v1 defaults about -0.3. The remaining gap to 5.07
+is most likely pretraining (not tested) plus the choice of a single fold. The scaffold criterion
+stays not met; the headline numbers are unchanged.
+
+Test suite: `176 passed`.

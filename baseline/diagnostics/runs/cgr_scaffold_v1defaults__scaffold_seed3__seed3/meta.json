@@ -1,0 +1,128 @@
+{
+  "git_commit": "2d76b0a31e40733287c99b9203a050c8149bf603",
+  "git_dirty": false,
+  "seed": 3,
+  "split_name": "scaffold_seed3",
+  "split_regime": "scaffold",
+  "test_family": null,
+  "test_type": null,
+  "test_type_key": null,
+  "split_file": "baseline/splits/scaffold_seed3.json",
+  "split_sha256": "8d39501e2eae980019915633a676e90b87c12abac4a46c9dc2410985b2d28e2a",
+  "data_file": "baseline/data/processed/reactions.csv",
+  "data_sha256": "67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271",
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu_count": 4,
+  "torch_threads": 1,
+  "device": "cpu",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "versions": {
+    "python": "3.12.13",
+    "chemprop": "2.3.1",
+    "rdkit": "2026.9.2",
+    "torch": "2.16.0",
+    "lightning": "2.6.6",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "argv": [
+    "baseline/src/train.py",
+    "--config",
+    "baseline/diagnostics/configs/cgr_scaffold_v1defaults.yaml",
+    "--split",
+    "baseline/splits/scaffold_seed3.json",
+    "--seed",
+    "3",
+    "--data",
+    "baseline/data/processed/reactions.csv",
+    "--runs-dir",
+    "baseline/diagnostics/runs",
+    "--torch-threads",
+    "1"
+  ],
+  "status": "completed",
+  "start_utc": "2026-12-20T17:42:35+00:00",
+  "pid": 10633,
+  "hostname": "vm",
+  "run_name": "cgr_scaffold_v1defaults__scaffold_seed3__seed3",
+  "config_file": "baseline/diagnostics/configs/cgr_scaffold_v1defaults.yaml",
+  "split_check": {
+    "n_reactions": {
+      "train": 10137,
+      "val": 595,
+      "test": 1194
+    },
+    "n_reactions_unassigned": 0,
+    "group_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "n_rows": {
+      "train": 20274,
+      "val": 1190,
+      "test": 2388
+    }
+  },
+  "hardware": {
+    "num_workers": 0,
+    "torch_threads": 1
+  },
+  "sanity": {},
+  "n_parameters": 378301,
+  "timing": {
+    "featurisation_s": 9.636,
+    "fit_s": 689.327,
+    "epochs_run": 30,
+    "epoch_time_s": [
+      21.743,
+      20.998,
+      23.267,
+      23.183,
+      21.58,
+      22.047,
+      22.217,
+      23.996,
+      22.565,
+      21.939,
+      22.625,
+      22.656,
+      22.487,
+      25.004,
+      22.99,
+      23.179,
+      23.257,
+      23.513,
+      23.64,
+      23.149,
+      23.02,
+      22.779,
+      22.465,
+      22.368,
+      22.743,
+      21.976,
+      22.742,
+      25.104,
+      24.011,
+      25.773
+    ],
+    "mean_epoch_time_s": 22.967,
+    "mean_epoch_time_after_first_s": 23.009
+  },
+  "checkpoint": {
+    "selection": "best_val_loss",
+    "path": "checkpoints/best-epoch=25-val_loss=0.1395.ckpt",
+    "best_val_loss_scaled_mse": 0.13947461545467377
+  },
+  "target_scaler": {
+    "mean_kcal_mol": 62.317032061260726,
+    "std_kcal_mol": 30.0779974613698
+  },
+  "n_rows": {
+    "train": 20274,
+    "val": 1190,
+    "test": 2388
+  },
+  "end_utc": "2026-12-20T17:54:19+00:00",
+  "run_time_s": 703.365
+}

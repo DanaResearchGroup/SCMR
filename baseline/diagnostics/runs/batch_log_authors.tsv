@@ -1,0 +1,3 @@
+end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
+2026-12-20T17:36:50+00:00	cgr_random__authors_rdb7_seed0__seed0	completed	5.5686	1229.8	0
+2026-12-20T17:36:59+00:00	cgr_random__authors_rdb7_seed1__seed1	completed	5.3258	1237.8	0
