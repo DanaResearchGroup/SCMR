@@ -51,6 +51,11 @@ RAW_COLUMNS: dict[str, tuple[str, ...]] = {
 }
 REQUIRED_FIELDS = ("barrier", "dh", "family")  # plus (rsmi and psmi) or rxn_smiles
 
+# Reactions with an empty family field are kept and get this label. In RDB7 most
+# reactions have no RMG family (RMG templates did not match them); they are valid
+# barrier data for the random and scaffold regimes and are never a LOFO test fold.
+NO_FAMILY_LABEL = "unlabelled"
+
 DEFAULT_RAW = Path("baseline/data/raw/ccsdtf12_dz.csv")
 DEFAULT_PROCESSED_DIR = Path("baseline/data/processed")
 DEFAULT_REPORT = Path("baseline/data/prep_report.json")
@@ -60,8 +65,8 @@ DEFAULT_CHECKSUMS = Path("baseline/data/checksums.json")
 
 SOURCE = {
     "name": "RDB7",
-    "zenodo_record": "13328872",
-    "url": "https://zenodo.org/record/13328872",
+    "zenodo_record": "6618262",
+    "url": "https://zenodo.org/records/6618262",
     "license": "CC BY 4.0",
     "citation": (
         "K. Spiekermann, L. Pattanaik, W. H. Green, High accuracy barrier heights, "
@@ -71,6 +76,32 @@ SOURCE = {
     "units": "kcal/mol",
     "scope": "gas-phase reactions of H, C, N and O with up to 7 heavy atoms",
 }
+# What the source says about the two energy columns, and what follows from it.
+# The Zenodo record description (v1.0.1) only says: "Atom-mapped SMILES, barrier
+# heights, reaction enthalpies, and Reaction Mechanism Generator (RMG) reaction
+# family for each reaction are listed in the comma-separated values files ..." and
+# "The values in all of these files are in kcal/mol" (the latter in v1.1.0). It does
+# not state the zero-point or temperature basis; the column names carry it.
+COLUMN_DEFINITIONS = [
+    ("dE0", "forward barrier height in kcal/mol. The Zenodo description calls it a barrier "
+            "height and gives no further definition. The name indicates the 0 K energy "
+            "difference E0(TS) - E0(reactant), E0 being the electronic energy plus zero-point "
+            "energy; this reading is not confirmed by the record text."),
+    ("dHrxn298", "reaction enthalpy at 298 K in kcal/mol (from the name; the Zenodo text says "
+                 "only 'reaction enthalpies'). The v1.1.0 notes call it Delta H_rxn."),
+    ("rmg_family", "RMG reaction family. Empty for most reactions; the record does not say "
+                   "why (presumably no RMG family template matched). Empty values are kept with "
+                   f"the label '{NO_FAMILY_LABEL}'."),
+    ("rinchi, pinchi", "InChI of reactant and product (added in v1.0.1); not used."),
+]
+ENERGY_BASIS_NOTE = (
+    "Read this way, the barrier (0 K, zero-point corrected) and the reaction enthalpy (298 K) "
+    "are not on the same basis, so barrier_reverse = dE0 - dHrxn298 is an approximation: it differs from the "
+    "0 K reverse barrier by the thermal enthalpy change of the reaction between 0 and 298 K "
+    "(of the order of 1 kcal/mol, a few kcal/mol when the number of molecules changes). The "
+    "record also describes bond additivity corrections fitted for enthalpies; whether dHrxn298 "
+    "includes them is not stated. The reverse rows carry these approximations."
+)
 COVERAGE_NOTE = (
     "each reaction has one reactant and at most three products, so bimolecular "
     "radical reactions are almost absent"
@@ -191,6 +222,23 @@ def make_reaction_ids(raw: pd.DataFrame, index_col: str | None) -> tuple[list[st
         source = f"raw column '{index_col}'"
     width = max(6, len(str(max(values) if values else 0)))
     return [f"rxn{v:0{width}d}" for v in values], source
+
+
+def family_label_hygiene(labels: list[str]) -> dict:
+    """Counts of empty labels, labels with surrounding whitespace, and labels that differ
+    only in case, whitespace, '-' or '_' (possible spelling variants of one family)."""
+    stripped = [lab.strip() for lab in labels]
+    distinct = sorted(set(x for x in stripped if x))
+    by_norm: dict[str, list[str]] = defaultdict(list)
+    for lab in distinct:
+        by_norm[lab.lower().replace("-", "_").replace(" ", "_")].append(lab)
+    return {
+        "n_empty": int(sum(not x for x in stripped)),
+        "empty_label": NO_FAMILY_LABEL,
+        "n_with_surrounding_whitespace": int(sum(a != b for a, b in zip(labels, stripped) if b)),
+        "n_distinct_labels": len(distinct),
+        "possible_variants": [v for v in by_norm.values() if len(v) > 1],
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -332,6 +380,16 @@ def duplicate_stats(df: pd.DataFrame, rkeys, pkeys, rkeys_ns, pkeys_ns) -> dict:
         if key[0] != key[1] and (key[1], key[0]) in exact:
             reverse_pairs.add(tuple(sorted([key, (key[1], key[0])])))
     groups_with_reverse = {df["group_id"].iat[exact[pair[0]][0]] for pair in reverse_pairs}
+    # Independent check of the reverse-barrier formula: when a reaction was also computed in the
+    # opposite direction, its barrier should equal barrier - dh of the other one.
+    dh = df["dh"].to_numpy()
+    formula_dev, dh_sum = [], []
+    for a_key, b_key in sorted(reverse_pairs):
+        for i in exact[a_key]:
+            for j in exact[b_key]:
+                formula_dev += [barrier[j] - (barrier[i] - dh[i]), barrier[i] - (barrier[j] - dh[j])]
+                dh_sum.append(dh[i] + dh[j])
+    abs_dev = np.abs(formula_dev)
 
     fam_by_group = df.groupby("group_id")["family"].nunique()
     mixed = sorted(int(g) for g in fam_by_group[fam_by_group > 1].index)
@@ -367,6 +425,14 @@ def duplicate_stats(df: pd.DataFrame, rkeys, pkeys, rkeys_ns, pkeys_ns) -> dict:
         "reverse_pairs": {
             "n_pairs": len(reverse_pairs),
             "n_groups_containing_a_reverse_pair": len(groups_with_reverse),
+            "formula_check": {
+                "note": ("for each reaction A with a reverse partner B: barrier_B - (barrier_A - dh_A), "
+                         "kcal/mol, both orientations"),
+                "deviation": describe(formula_dev),
+                "abs_deviation": describe(abs_dev),
+                "n_abs_deviation_above_1": int((abs_dev > 1.0).sum()),
+                "dh_A_plus_dh_B": describe(dh_sum),
+            },
         },
         "groups_with_more_than_one_family": {
             "count": len(mixed),
@@ -413,7 +479,9 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
         psmi = raw[cols["psmi"]].tolist()
     barrier = pd.to_numeric(raw[cols["barrier"]].replace("", np.nan), errors="coerce").to_numpy(float)
     dh = pd.to_numeric(raw[cols["dh"]].replace("", np.nan), errors="coerce").to_numpy(float)
-    family = raw[cols["family"]].fillna("").str.strip().tolist()
+    family_raw = raw[cols["family"]].fillna("").tolist()
+    family_hygiene = family_label_hygiene(family_raw)
+    family = [f.strip() or NO_FAMILY_LABEL for f in family_raw]
     steps.append({"step": "1_load", "rows_in": len(raw), "rows_out": len(raw), "dropped": {}})
 
     def drop(i: int, step: str, reason: str, detail: str = "") -> None:
@@ -432,8 +500,6 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
             problems.append("nonfinite_barrier")
         if not math.isfinite(dh[i]):
             problems.append("nonfinite_dh")
-        if not family[i]:
-            problems.append("missing_family")
         rmol = pmol = None
         if "missing_smiles" not in problems:
             rmol, pmol = parse_smiles(rsmi[i]), parse_smiles(psmi[i])
@@ -444,7 +510,7 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
         if problems:
             # Parse failures are listed first so they are never hidden by value problems.
             order = ["missing_smiles", "unparsable_reactant_smiles", "unparsable_product_smiles",
-                     "nonfinite_barrier", "nonfinite_dh", "missing_family"]
+                     "nonfinite_barrier", "nonfinite_dh"]
             problems.sort(key=order.index)
             reasons[problems[0]] += 1
             drop(i, "2_parse_and_values", problems[0], ";".join(problems))
@@ -500,6 +566,7 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
 
     # ---- step 5: reverse rows -------------------------------------------------
     rev_barrier = fwd["barrier"] - fwd["dh"]
+    n_products = fwd["psmi"].str.count(r"\.") + 1
     neg = fwd.loc[rev_barrier < 0, "reaction_id"].tolist()
     low = fwd.loc[rev_barrier < LOW_REVERSE_BARRIER, "reaction_id"].tolist()
     reverse_stats = {
@@ -512,6 +579,11 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
         "below_0.5_reaction_ids": sorted(low),
         "forward_barrier_kcal_mol": describe(fwd["barrier"]),
         "n_forward_negative": int((fwd["barrier"] < 0).sum()),
+        "n_products_all": {str(k): int(v) for k, v in sorted(n_products.value_counts().items())},
+        "n_products_negative": {str(k): int(v) for k, v in
+                                sorted(n_products[rev_barrier < 0].value_counts().items())},
+        "families_negative": {str(k): int(v) for k, v in
+                              sorted(fwd.loc[rev_barrier < 0, "family"].value_counts().items())},
         "note": "reverse barriers are computed and reported even with --no-reverse; nothing is dropped",
     }
     f_rows = pd.DataFrame({
@@ -586,8 +658,13 @@ def prepare(raw_path: Path, processed_dir: Path, report_path: Path, card_path: P
         "dropped_rows": sorted(dropped, key=lambda d: d["reaction_id"]),
         "duplicates": dup,
         "reverse": reverse_stats,
+        "column_definitions": [{"column": c, "definition": d} for c, d in COLUMN_DEFINITIONS],
+        "energy_basis_note": ENERGY_BASIS_NOTE,
         "families": {
             "n_families": int(len(fc)),
+            "n_labelled_families": int((fc["family"] != NO_FAMILY_LABEL).sum()),
+            "n_unlabelled_reactions": int((fwd["family"] == NO_FAMILY_LABEL).sum()),
+            "label_hygiene": family_hygiene,
             "counts": [{"family": f, "n_reactions": int(n), "share": float(s)}
                        for f, n, s in fc.itertuples(index=False)],
         },
@@ -647,6 +724,14 @@ def render_data_card(report: dict) -> str:
     L.append("- Raw columns used: " + ", ".join(f"{k} = `{v}`" for k, v in m.items() if v))
     L.append(f"- Reaction IDs (`rxnNNNNNN`) come from the {inp['reaction_id_source']}.")
     L.append("")
+    L.append("## Column definitions")
+    L.append("")
+    for c in report.get("column_definitions", []):
+        L.append(f"- `{c['column']}`: {c['definition']}")
+    L.append("")
+    if report.get("energy_basis_note"):
+        L.append(report["energy_basis_note"])
+        L.append("")
     L.append("## Checksums")
     L.append("")
     L.append(f"- sha256 of the raw file used: `{inp['sha256']}`")
@@ -681,7 +766,6 @@ def render_data_card(report: dict) -> str:
     L.append("- `missing_smiles`, `unparsable_reactant_smiles`, `unparsable_product_smiles`: the SMILES is "
              "empty or RDKit cannot parse and sanitise it (parsed with hydrogens kept).")
     L.append("- `nonfinite_barrier`, `nonfinite_dh`: the barrier or enthalpy is missing or not a finite number.")
-    L.append("- `missing_family`: no RMG family label.")
     L.append("- `unmapped_heavy_atom`: a heavy atom has no atom-map number.")
     L.append("- `duplicate_map_number`: a map number is used twice on one side.")
     L.append("- `unbalanced_atoms`: the (map number, element) pairs or the element counts differ "
@@ -728,6 +812,13 @@ def render_data_card(report: dict) -> str:
                  f"median {sp['median']}, max {sp['max']}; sets with spread above 1 kcal/mol: "
                  f"{ex['n_sets_spread_above_1_kcal_mol']}")
     L.append(f"- Reverse pairs (one reaction written in both directions): {dup['reverse_pairs']['n_pairs']}")
+    fc_ = dup["reverse_pairs"].get("formula_check")
+    if fc_ and fc_["deviation"].get("count"):
+        dv, adv = fc_["deviation"], fc_["abs_deviation"]
+        L.append(f"  - Check of the reverse formula on these pairs (barrier of B minus (barrier - dh) of A, "
+                 f"{dv['count']} comparisons): median {dv['median']}, median absolute {adv['median']}, "
+                 f"max absolute {adv['max']} kcal/mol; {fc_['n_abs_deviation_above_1']} above 1 kcal/mol. "
+                 f"dh_A + dh_B: median {fc_['dh_A_plus_dh_B']['median']}, max {fc_['dh_A_plus_dh_B']['max']}.")
     mf = dup["groups_with_more_than_one_family"]
     L.append(f"- Groups with more than one family label: {mf['count']}")
     for g in mf["groups"][:LIST_LIMIT_CARD]:
@@ -750,14 +841,27 @@ def render_data_card(report: dict) -> str:
     L.append(f"- Reverse barriers below {LOW_REVERSE_BARRIER} kcal/mol: {rev['n_below_0.5']}: "
              f"{_ids(rev['below_0.5_reaction_ids'])}")
     L.append(f"- Negative forward barriers: {rev['n_forward_negative']}")
-    L.append("- These rows are kept. Negative reverse barriers would suggest that the barrier and the "
-             "enthalpy are not on the same energy basis (for example electronic energy versus enthalpy).")
+    L.append("- Number of products (all reactions; reactions with a negative reverse barrier): "
+             + ", ".join(f"{k}: {v}" for k, v in rev["n_products_all"].items()) + "; "
+             + (", ".join(f"{k}: {v}" for k, v in rev["n_products_negative"].items()) or "none"))
+    L.append("- Families of the reactions with a negative reverse barrier: "
+             + (", ".join(f"{k}: {v}" for k, v in rev["families_negative"].items()) or "none"))
+    L.append("- These rows are kept. See 'Column definitions' for the energy basis of the formula.")
     L.append("")
     L.append("## Families")
     L.append("")
     fams = report["families"]
-    L.append(f"{fams['n_families']} RMG family labels, counted on forward reactions "
-             f"(full table: `{report['output']['family_counts_csv']}`).")
+    L.append(f"{fams['n_labelled_families']} RMG family labels plus `{NO_FAMILY_LABEL}` "
+             f"({fams['n_unlabelled_reactions']} reactions with an empty family field), counted on "
+             f"forward reactions (full table: `{report['output']['family_counts_csv']}`). "
+             f"`{NO_FAMILY_LABEL}` is not a family: those reactions are used for training in every "
+             "regime and are never a LOFO test fold.")
+    hy = fams["label_hygiene"]
+    L.append("")
+    L.append(f"Label hygiene (raw field): {hy['n_empty']} empty, {hy['n_with_surrounding_whitespace']} "
+             f"with leading or trailing whitespace (stripped), {hy['n_distinct_labels']} distinct "
+             "non-empty labels, labels differing only in case, '-', '_' or spaces: "
+             + ("; ".join(" / ".join(v) for v in hy["possible_variants"]) or "none") + ".")
     L.append("")
     L.append("| Family | Reactions | Share |")
     L.append("|---|---:|---:|")

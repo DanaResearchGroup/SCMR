@@ -107,3 +107,53 @@ def test_regime_mismatch_rejected(tmp_path, tiny_data, tiny_split):
     res = _train(tmp_path, tiny_data, tiny_split, config="cgr_lofo.yaml", extra=("--epochs", "1"))
     assert res.returncode != 0
     assert "does not match" in res.stderr
+
+
+def test_meta_status_and_portable_paths(smoke_run):
+    from conftest import REPO_ROOT
+
+    runs, run_dir = smoke_run
+    meta = json.loads((run_dir / "meta.json").read_text())
+    assert meta["status"] == "completed" and "error" not in meta
+    # fixture files lie inside the repository: stored relative to its root
+    assert meta["data_file"] == "baseline/tests/data/tiny_reactions.csv"
+    assert meta["split_file"] == "baseline/tests/data/tiny_split.json"
+    assert meta["config_file"] == "baseline/configs/cgr_random.yaml"
+    assert meta["argv"][0] == "baseline/src/train.py"
+    assert "baseline/configs/cgr_random.yaml" in meta["argv"]
+    cfg = yaml.safe_load((run_dir / "config.yaml").read_text())
+    assert cfg["run"]["data_file"] == "baseline/tests/data/tiny_reactions.csv"
+    assert cfg["run"]["config_file"] == "baseline/configs/cgr_random.yaml"
+    assert cfg["run"]["split_file"] == "baseline/tests/data/tiny_split.json"
+    # outside the repository: absolute
+    assert Path(cfg["run"]["run_dir"]).is_absolute()
+    text = (run_dir / "meta.json").read_text() + (run_dir / "config.yaml").read_text()
+    assert str(REPO_ROOT) not in text
+
+
+def test_failed_run_records_status(tmp_path, tiny_data, tiny_split):
+    cfg = yaml.safe_load((CONFIGS / "sanity_overfit50.yaml").read_text())
+    cfg["sanity"]["train_subset_n"] = 100000  # more than the training set: raises inside the run
+    bad = tmp_path / "bad.yaml"
+    bad.write_text(yaml.safe_dump(cfg))
+    cmd = [sys.executable, str(SRC / "train.py"), "--config", str(bad), "--split", str(tiny_split),
+           "--data", str(tiny_data), "--seed", "0", "--runs-dir", str(tmp_path / "runs"),
+           "--run-name", "broken", "--epochs", "1"]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    assert res.returncode != 0
+    meta = json.loads((tmp_path / "runs" / "broken" / "meta.json").read_text())
+    assert meta["status"] == "failed"
+    assert meta["error"].startswith("ValueError: train_subset_n=100000")
+    assert "end_utc" in meta and "run_time_s" in meta
+
+
+def test_portable_argv_and_repo_rel(tmp_path):
+    from common import REPO_ROOT, portable_argv, repo_rel
+
+    assert repo_rel(REPO_ROOT / "baseline" / "README.md") == "baseline/README.md"
+    assert repo_rel(tmp_path) == str(tmp_path.resolve())
+    assert repo_rel(None) is None
+    argv = [str(REPO_ROOT / "baseline/src/train.py"), "--seed", "0",
+            "--config", str(REPO_ROOT / "baseline/configs/cgr_random.yaml")]
+    assert portable_argv(argv) == ["baseline/src/train.py", "--seed", "0",
+                                   "--config", "baseline/configs/cgr_random.yaml"]

@@ -1,10 +1,16 @@
 {
-  "record_id": "13328872",
-  "version": "v1.1.0",
-  "doi": "10.5281/zenodo.13328872",
-  "title": "RDB7",
-  "url": "https://zenodo.org/record/13328872",
+  "record_id": "6618262",
+  "version": "v1.0.1",
+  "doi": "10.5281/zenodo.6618262",
+  "title": "High Accuracy Barrier Heights, Enthalpies, and Rate Coefficients for Chemical Reactions",
+  "url": "https://zenodo.org/records/6618262",
   "license": "CC-BY-4.0",
   "note": "md5 is the value published by Zenodo; sha256 and size_bytes are computed locally. Written by 'python baseline/data/download.py --pin'.",
-  "files": {}
+  "files": {
+    "ccsdtf12_dz.csv": {
+      "md5": "17844413d85ef28dbd55e51a164cb357",
+      "sha256": "d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141",
+      "size_bytes": 3809846
+    }
+  }
 }

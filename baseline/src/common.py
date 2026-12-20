@@ -229,6 +229,29 @@ def exit_if_run_dir_exists(runs_dir: str | Path, name: str) -> Path:
         raise SystemExit(2)
 
 
+def repo_rel(path: str | Path | None) -> str | None:
+    """Path as a string relative to the repository root when it lies inside the repository,
+    otherwise absolute. Keeps committed run folders free of machine-specific paths."""
+    if path is None:
+        return None
+    p = Path(path).expanduser()
+    absolute = (p if p.is_absolute() else Path.cwd() / p).resolve()
+    try:
+        return absolute.relative_to(REPO_ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(absolute)
+
+
+def portable_argv(argv: list[str]) -> list[str]:
+    """sys.argv with every argument that names an existing file or directory inside the
+    repository (or the script itself) made relative to the repository root."""
+    out = []
+    for i, arg in enumerate(argv):
+        is_path = arg and not arg.startswith("-") and (i == 0 or os.path.exists(arg))
+        out.append(repo_rel(arg) if is_path else arg)
+    return out
+
+
 def sha256_file(path: str | Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -311,9 +334,9 @@ def start_meta(
         "seed": seed,
         "split_name": split["name"],
         "split_regime": split["regime"],
-        "split_file": str(split_path),
+        "split_file": repo_rel(split_path),
         "split_sha256": sha256_file(split_path),
-        "data_file": str(data_path),
+        "data_file": repo_rel(data_path),
         "data_sha256": sha256_file(data_path),
         "cpu_model": cpu_model(),
         "cpu_count": os.cpu_count(),
@@ -321,18 +344,42 @@ def start_meta(
         "device": device,
         "platform": platform.platform(),
         "versions": package_versions(),
-        "argv": sys.argv,
+        "argv": portable_argv(sys.argv),
+        "status": "running",
         "start_utc": utc_now(),
     }
     meta["_t0"] = _dt.datetime.now(_dt.timezone.utc).timestamp()
     return meta
 
 
-def finish_meta(meta: dict[str, Any]) -> dict[str, Any]:
-    t0 = meta.pop("_t0")
-    meta["end_utc"] = utc_now()
-    meta["run_time_s"] = round(_dt.datetime.now(_dt.timezone.utc).timestamp() - t0, 3)
-    return meta
+def finish_meta(meta: dict[str, Any], status: str = "completed",
+                error: BaseException | None = None) -> dict[str, Any]:
+    """Close the metadata: status ('completed' or 'failed'), end time, run time, and the error
+    (type and message) of a failed run. Returns a copy; the input keeps its start time."""
+    out = {k: v for k, v in meta.items() if k != "_t0"}
+    out["status"] = status
+    if error is not None:
+        out["error"] = f"{type(error).__name__}: {error}"
+    out["end_utc"] = utc_now()
+    out["run_time_s"] = round(_dt.datetime.now(_dt.timezone.utc).timestamp() - meta["_t0"], 3)
+    return out
+
+
+def public_meta(meta: dict[str, Any]) -> dict[str, Any]:
+    """Metadata as written while a run is in progress (no private keys)."""
+    return {k: v for k, v in meta.items() if not k.startswith("_")}
+
+
+def read_status(run_dir: str | Path) -> str | None:
+    """Status recorded in run_dir/meta.json: 'running', 'completed', 'failed', 'unknown'
+    (meta.json without a status or unreadable), or None when there is no meta.json."""
+    path = Path(run_dir) / "meta.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text()).get("status") or "unknown"
+    except (OSError, ValueError):
+        return "unknown"
 
 
 def write_json(path: str | Path, obj: Any) -> None:

@@ -1,0 +1,16 @@
+family,n_reactions,share
+unlabelled,10445,0.875818
+ketoenol,687,0.057605
+Singlet_Carbene_Intra_Disproportionation,256,0.021466
+"1,3_Insertion_ROR",195,0.016351
+Retroene,173,0.014506
+2+2_cycloaddition,61,0.005115
+"1,2_Insertion_CO",39,0.00327
+Intra_2+2_cycloaddition_Cd,18,0.001509
+Intra_ene_reaction,14,0.001174
+"1,3_NH3_elimination",12,0.001006
+"1,2_Insertion_carbene",8,0.000671
+1+2_Cycloaddition,7,0.000587
+"1,3_Insertion_CO2",4,0.000335
+6_membered_central_C-C_shift,4,0.000335
+Diels_alder_addition,3,0.000252

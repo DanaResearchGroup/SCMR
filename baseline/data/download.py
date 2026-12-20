@@ -7,7 +7,8 @@ Run from the repository root:
     python baseline/data/download.py --pin           # first download only: pin checksums
 
 The file list, download links, sizes and md5 checksums are read from the Zenodo
-REST API (https://zenodo.org/api/records/<record>). Files are streamed to
+REST API (https://zenodo.org/api/records/<record>). The default record is RDB7
+v1.0.1 (6618262), the latest version that contains ccsdtf12_dz.csv. Files are streamed to
 ``baseline/data/raw/<name>.part`` and renamed once their md5 matches Zenodo's.
 
 Verification:
@@ -27,13 +28,18 @@ import json
 import sys
 from pathlib import Path
 
-RECORD_ID = "13328872"
+# RDB7 Zenodo record v1.0.1 (DOI 10.5281/zenodo.6618262). The latest version, v1.1.0
+# (record 13328872, 2024), holds only ccsdtf12_dz_individual_heats_of_formation.csv; the
+# barrier files such as ccsdtf12_dz.csv are published in v1.0.1 and are not carried over.
+RECORD_ID = "6618262"
 API_URL = "https://zenodo.org/api/records/{record_id}"
 DEFAULT_FILES = ["ccsdtf12_dz.csv"]
 DEFAULT_RAW_DIR = Path("baseline/data/raw")
 DEFAULT_CHECKSUMS = Path("baseline/data/checksums.json")
 CHUNK = 1 << 20
 TIMEOUT = 60  # seconds, per request
+# Zenodo answers 403 to the default "python-requests/<version>" User-Agent.
+USER_AGENT = "rdb7-baseline-download/1.0"
 
 
 class DownloadError(RuntimeError):
@@ -115,8 +121,10 @@ def record_files(record: dict) -> dict[str, dict]:
 
 def record_meta(record: dict) -> dict:
     meta = record.get("metadata", {})
+    record_id = str(record.get("id", RECORD_ID))
     return {
-        "record_id": str(record.get("id", RECORD_ID)),
+        "record_id": record_id,
+        "url": record.get("links", {}).get("self_html") or f"https://zenodo.org/records/{record_id}",
         "version": meta.get("version"),
         "doi": record.get("doi") or meta.get("doi"),
         "title": meta.get("title"),
@@ -237,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     import requests  # imported here so the helpers above can be used without it
 
     with requests.Session() as session:
+        session.headers["User-Agent"] = USER_AGENT
         return run(args.files, args.raw_dir, args.checksums, args.pin, session, args.record_id)
 
 

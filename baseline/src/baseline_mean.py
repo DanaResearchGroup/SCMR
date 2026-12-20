@@ -23,6 +23,8 @@ from common import (  # noqa: E402
     exit_if_run_dir_exists,
     finish_meta,
     load_reactions_with_split,
+    public_meta,
+    repo_rel,
     start_meta,
     write_json,
     write_yaml,
@@ -34,8 +36,19 @@ def run(split_path: Path, data_path: Path, runs_dir: Path) -> Path:
     df, split, summary = load_reactions_with_split(data_path, split_path)
     run_dir = exit_if_run_dir_exists(runs_dir, f"mean__{split['name']}")
     meta = start_meta(seed=split.get("seed"), split_path=split_path, split=split, data_path=data_path)
+    meta["run_name"] = run_dir.name
     meta["split_check"] = summary
+    write_json(run_dir / "meta.json", public_meta(meta))
+    try:
+        _fit_predict(df, split, split_path, data_path, runs_dir, run_dir)
+    except BaseException as exc:
+        write_json(run_dir / "meta.json", finish_meta(meta, status="failed", error=exc))
+        raise
+    write_json(run_dir / "meta.json", finish_meta(meta, status="completed"))
+    return run_dir
 
+
+def _fit_predict(df, split, split_path, data_path, runs_dir, run_dir) -> None:
     train = df[df["split"] == "train"]
     if train.empty:
         raise ValueError("training set is empty")
@@ -54,16 +67,14 @@ def run(split_path: Path, data_path: Path, runs_dir: Path) -> Path:
         {
             "model": "mean_barrier",
             "description": "Predicts the mean training barrier (both directions) for every row.",
-            "split": str(split_path),
-            "data": str(data_path),
-            "runs_dir": str(runs_dir),
+            "split": repo_rel(split_path),
+            "data": repo_rel(data_path),
+            "runs_dir": repo_rel(runs_dir),
             "train_mean_barrier_kcal_mol": mean_barrier,
             "n_train_rows": int(len(train)),
         },
     )
     evaluate_file(run_dir)
-    write_json(run_dir / "meta.json", finish_meta(meta))
-    return run_dir
 
 
 def main(argv: list[str] | None = None) -> int:

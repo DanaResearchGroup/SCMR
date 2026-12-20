@@ -44,6 +44,8 @@ from common import (  # noqa: E402
     exit_if_run_dir_exists,
     finish_meta,
     load_reactions_with_split,
+    public_meta,
+    repo_rel,
     set_seed,
     start_meta,
     write_json,
@@ -266,19 +268,38 @@ def run(
     logging.captureWarnings(True)
     import lightning.pytorch  # noqa: F401  (adds its own console handler on import)
 
-    for name in ("lightning", "lightning.pytorch"):
+    for logger_name in ("lightning", "lightning.pytorch"):
         # Let Lightning messages reach the root handlers (stderr and train.log) exactly once.
-        logging.getLogger(name).handlers.clear()
-        logging.getLogger(name).propagate = True
+        logging.getLogger(logger_name).handlers.clear()
+        logging.getLogger(logger_name).propagate = True
 
+    # meta.json is written now with status "running" and finalised as "completed" or "failed",
+    # so that a crashed run leaves a trace.
+    hw = cfg["hardware"]
+    threads = hw["torch_threads"] or os.cpu_count()
+    torch.set_num_threads(threads)
+    meta = start_meta(seed=seed, split_path=split_path, split=split, data_path=data_path,
+                      device=hw["accelerator"])
+    meta["run_name"] = name
+    meta["config_file"] = repo_rel(config_path)
+    meta["split_check"] = split_summary
+    meta["hardware"] = {"num_workers": hw["num_workers"], "torch_threads": threads}
+    write_json(run_dir / "meta.json", public_meta(meta))
     try:
-        return _run(cfg, config_path, split_path, split, split_summary, df, seed, data_path, runs_dir, run_dir, torch)
+        _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run_dir, torch, meta)
+        write_json(run_dir / "meta.json", finish_meta(meta, status="completed"))
+        logger.info("done: %s", run_dir)
+    except BaseException as exc:
+        logger.exception("run failed: %s", run_dir)
+        write_json(run_dir / "meta.json", finish_meta(meta, status="failed", error=exc))
+        raise
     finally:
         root.removeHandler(log_fh)
         log_fh.close()
+    return run_dir
 
 
-def _run(cfg, config_path, split_path, split, split_summary, df, seed, data_path, runs_dir, run_dir, torch):
+def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run_dir, torch, meta):
     import lightning.pytorch as pl
     from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
     from lightning.pytorch.loggers import CSVLogger
@@ -287,15 +308,10 @@ def _run(cfg, config_path, split_path, split, split_summary, df, seed, data_path
     from chemprop.data import build_dataloader
     from chemprop.nn.transforms import UnscaleTransform
 
-    hw = cfg["hardware"]
-    threads = hw["torch_threads"] or os.cpu_count()
-    torch.set_num_threads(threads)
+    threads = meta["hardware"]["torch_threads"]
     set_seed(seed)
 
     args = build_chemprop_args(cfg, seed)
-    meta = start_meta(seed=seed, split_path=split_path, split=split, data_path=data_path, device=hw["accelerator"])
-    meta["split_check"] = split_summary
-    meta["hardware"] = {"num_workers": hw["num_workers"], "torch_threads": threads}
 
     df, sanity_info = apply_sanity_options(df, cfg, seed)
     meta["sanity"] = {k: v for k, v in sanity_info.items() if k != "train_subset_reaction_ids"}
@@ -311,11 +327,11 @@ def _run(cfg, config_path, split_path, split, split_summary, df, seed, data_path
     # Resolved config (written before training so a crashed run still records it).
     resolved = copy.deepcopy(cfg)
     resolved["run"] = {
-        "config_file": str(config_path),
-        "split_file": str(split_path),
-        "data_file": str(data_path),
-        "runs_dir": str(runs_dir),
-        "run_dir": str(run_dir),
+        "config_file": repo_rel(config_path),
+        "split_file": repo_rel(split_path),
+        "data_file": repo_rel(data_path),
+        "runs_dir": repo_rel(runs_dir),
+        "run_dir": repo_rel(run_dir),
         "seed": seed,
         "data_seed": args.data_seed,
         "pytorch_seed": args.pytorch_seed,
@@ -450,9 +466,6 @@ def _run(cfg, config_path, split_path, split, split_summary, df, seed, data_path
     }
     meta["target_scaler"] = {"mean_kcal_mol": y_mean, "std_kcal_mol": y_std}
     meta["n_rows"] = {p: int(len(v)) for p, v in parts.items()}
-    write_json(run_dir / "meta.json", finish_meta(meta))
-    logger.info("done: %s", run_dir)
-    return run_dir
 
 
 def main(argv: list[str] | None = None) -> int:

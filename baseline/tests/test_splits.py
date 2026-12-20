@@ -72,7 +72,8 @@ def test_expected_files(made):
     assert set(splits) == expected
     folds = (res / "lofo_folds.csv").read_text().splitlines()
     assert folds[0] == "family,n_reactions,tested,reason"
-    assert folds[-1].startswith("Intra_Disproportionation,2,False,below")
+    assert folds[-2].startswith("Intra_Disproportionation,2,False,below")
+    assert folds[-1].startswith("unlabelled,1,False,no RMG family label")
 
 
 def test_contract_fields(made):
@@ -123,8 +124,8 @@ def test_invariants(made, reactions):
 
 def test_random_sizes(made):
     _, _, splits = made
-    # 35 reactions, ratios 0.6/0.2/0.2: ungrouped fill gives exactly 21/7/7
-    assert splits["random_ungrouped_seed0"]["n"] == {"train": 21, "val": 7, "test": 7, "excluded": 0}
+    # 36 reactions, ratios 0.6/0.2/0.2: ungrouped fill gives 21 (<= 21.6) / 7 (<= 7.2) / 8
+    assert splits["random_ungrouped_seed0"]["n"] == {"train": 21, "val": 7, "test": 8, "excluded": 0}
     assert splits["random_seed0"]["ratios"] == [0.6, 0.2, 0.2]
 
 
@@ -151,7 +152,7 @@ def test_scaffold_stats(made):
     _, _, splits = made
     st = splits["scaffold_seed0"]["stats"]
     assert st["largest_unit_scaffold"] == ""
-    assert st["n_acyclic_reactions"] == 23
+    assert st["n_acyclic_reactions"] == 24
     assert sum(st["achieved_ratios"]) == pytest.approx(1.0, abs=1e-5)
 
 
@@ -236,6 +237,25 @@ def test_lofo_val_family_scheme(tmp_path, reactions):
     folds = (res / "lofo_folds.csv").read_text()
     assert "R_Addition_MultipleBond,10,False,not in lofo_test_families" in folds
     assert not (out / "lofo_R_Addition_MultipleBond_seed0.json").exists()
+
+
+def test_unlabelled_is_never_a_test_fold(tmp_path, reactions):
+    assert ms.NO_FAMILY_LABEL == prep.NO_FAMILY_LABEL
+    cfg = dict(CONFIG, lofo_min_family_size=1, lofo_seeds=[0])
+    code, out, res = make(tmp_path, reactions, cfg, extra=["--regimes", "lofo"])
+    assert code == 0
+    assert not list(out.glob("lofo_unlabelled_*.json"))
+    assert (out / "lofo_Intra_Disproportionation_seed0.json").exists()
+    _, family = _groups(reactions)
+    unl = {r for r in family if family[r] == ms.NO_FAMILY_LABEL}
+    assert unl
+    for f in out.glob("lofo_*.json"):
+        s = json.loads(f.read_text())
+        assert unl <= set(s["train"]) | set(s["val"])
+    (tmp_path / "x").mkdir()
+    with pytest.raises(SystemExit):
+        make(tmp_path / "x", reactions, dict(cfg, lofo_test_families=["unlabelled"]),
+             extra=["--regimes", "lofo"])
 
 
 def test_committed_config_defaults():

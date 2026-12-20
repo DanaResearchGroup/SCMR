@@ -16,6 +16,8 @@ baseline/runs/**/checkpoints/
 # Training logs written by Lightning
 lightning_logs/
 baseline/runs/**/trainer_logs/
+# Console output of run_batch.py jobs (may contain machine-specific paths)
+baseline/runs/batch_logs/
 
 # OS files
 .DS_Store

@@ -1,0 +1,1113 @@
+{
+  "data": "baseline/data/processed/reactions.csv",
+  "n_reactions": 11926,
+  "n_labelled": 1481,
+  "default_mode": "kekule_min",
+  "default_mode_reason": "Kekule bond orders, so a formed or destroyed aromatic ring shows only the bonds that actually change order between Kekule structures; the Kekule structure of each side is chosen to minimise the number of changes (ties broken by the smallest L1 key), which makes the choice deterministic and removes spurious changes in unchanged rings.",
+  "levels": {
+    "aromatic": {
+      "L1": {
+        "n_keys": 1537,
+        "max": 698,
+        "median": 2.0,
+        "n_singletons": 764,
+        "singleton_share": 0.06406171390239812,
+        "n_keys_ge_50": 48,
+        "share_in_keys_ge_50": 0.5226396109340936,
+        "n_keys_ge_100": 21,
+        "share_in_keys_ge_100": 0.36491698809324163,
+        "n_keys_ge_200": 8,
+        "share_in_keys_ge_200": 0.21876572195203756,
+        "n_keys_ge_500": 1,
+        "share_in_keys_ge_500": 0.05852758678517525
+      },
+      "L2": {
+        "n_keys": 1333,
+        "max": 698,
+        "median": 2.0,
+        "n_singletons": 636,
+        "singleton_share": 0.05332886131142043,
+        "n_keys_ge_50": 48,
+        "share_in_keys_ge_50": 0.5558443736374308,
+        "n_keys_ge_100": 23,
+        "share_in_keys_ge_100": 0.4031527754485997,
+        "n_keys_ge_200": 8,
+        "share_in_keys_ge_200": 0.22513835317793057,
+        "n_keys_ge_500": 1,
+        "share_in_keys_ge_500": 0.05852758678517525
+      },
+      "L3": {
+        "n_keys": 111,
+        "max": 1908,
+        "median": 22.0,
+        "n_singletons": 20,
+        "singleton_share": 0.001677008217340265,
+        "n_keys_ge_50": 40,
+        "share_in_keys_ge_50": 0.9386214992453463,
+        "n_keys_ge_100": 24,
+        "share_in_keys_ge_100": 0.8450444407177595,
+        "n_keys_ge_200": 19,
+        "share_in_keys_ge_200": 0.7866007043434513,
+        "n_keys_ge_500": 5,
+        "share_in_keys_ge_500": 0.40155961764212644
+      }
+    },
+    "kekule": {
+      "L1": {
+        "n_keys": 1262,
+        "max": 701,
+        "median": 2.0,
+        "n_singletons": 554,
+        "singleton_share": 0.04645312762032534,
+        "n_keys_ge_50": 49,
+        "share_in_keys_ge_50": 0.5500586952876069,
+        "n_keys_ge_100": 24,
+        "share_in_keys_ge_100": 0.4002180110682542,
+        "n_keys_ge_200": 8,
+        "share_in_keys_ge_200": 0.22203588797585108,
+        "n_keys_ge_500": 1,
+        "share_in_keys_ge_500": 0.05877913801777629
+      },
+      "L2": {
+        "n_keys": 1020,
+        "max": 701,
+        "median": 2.0,
+        "n_singletons": 423,
+        "singleton_share": 0.03546872379674661,
+        "n_keys_ge_50": 50,
+        "share_in_keys_ge_50": 0.5975180278383364,
+        "n_keys_ge_100": 28,
+        "share_in_keys_ge_100": 0.46998155290960925,
+        "n_keys_ge_200": 9,
+        "share_in_keys_ge_200": 0.24761026329029012,
+        "n_keys_ge_500": 1,
+        "share_in_keys_ge_500": 0.05877913801777629
+      },
+      "L3": {
+        "n_keys": 93,
+        "max": 1931,
+        "median": 12.0,
+        "n_singletons": 16,
+        "singleton_share": 0.001341606573872212,
+        "n_keys_ge_50": 34,
+        "share_in_keys_ge_50": 0.9561462351165521,
+        "n_keys_ge_100": 23,
+        "share_in_keys_ge_100": 0.8883112527251383,
+        "n_keys_ge_200": 17,
+        "share_in_keys_ge_200": 0.816535301022975,
+        "n_keys_ge_500": 7,
+        "share_in_keys_ge_500": 0.5423444574878417
+      }
+    },
+    "kekule_min": {
+      "L1": {
+        "n_keys": 1241,
+        "max": 701,
+        "median": 2.0,
+        "n_singletons": 533,
+        "singleton_share": 0.04469226899211806,
+        "n_keys_ge_50": 48,
+        "share_in_keys_ge_50": 0.5468723796746604,
+        "n_keys_ge_100": 24,
+        "share_in_keys_ge_100": 0.40088881435519036,
+        "n_keys_ge_200": 8,
+        "share_in_keys_ge_200": 0.22203588797585108,
+        "n_keys_ge_500": 1,
+        "share_in_keys_ge_500": 0.05877913801777629
+      },
+      "L2": {
+        "n_keys": 999,
+        "max": 701,
+        "median": 2.0,
+        "n_singletons": 406,
+        "singleton_share": 0.03404326681200738,
+        "n_keys_ge_50": 50,
+        "share_in_keys_ge_50": 0.5984403823578736,
+        "n_keys_ge_100": 28,
+        "share_in_keys_ge_100": 0.4707362066074124,
+        "n_keys_ge_200": 9,
+        "share_in_keys_ge_200": 0.24769411370115713,
+        "n_keys_ge_500": 1,
+        "share_in_keys_ge_500": 0.05877913801777629
+      },
+      "L3": {
+        "n_keys": 92,
+        "max": 1935,
+        "median": 11.0,
+        "n_singletons": 17,
+        "singleton_share": 0.0014254569847392251,
+        "n_keys_ge_50": 34,
+        "share_in_keys_ge_50": 0.9583263457990944,
+        "n_keys_ge_100": 23,
+        "share_in_keys_ge_100": 0.8908267650511488,
+        "n_keys_ge_200": 17,
+        "share_in_keys_ge_200": 0.8187154117055173,
+        "n_keys_ge_500": 7,
+        "share_in_keys_ge_500": 0.5451115210464531
+      }
+    }
+  },
+  "mode_comparison": {
+    "n_different_key": {
+      "aromatic_vs_kekule": {
+        "L1": 1974,
+        "L2": 1889,
+        "L3": 1887
+      },
+      "aromatic_vs_kekule_min": {
+        "L1": 1974,
+        "L2": 1898,
+        "L3": 1897
+      },
+      "kekule_vs_kekule_min": {
+        "L1": 63,
+        "L2": 57,
+        "L3": 49
+      }
+    },
+    "n_with_aromatic_bond": 2026,
+    "n_aromatic_reactant_only": 1732,
+    "n_aromatic_product_only": 42,
+    "n_aromatic_both": 252,
+    "n_one_sided_with_several_forms": 140,
+    "aromatic_both_sides_order_differs": {
+      "kekule": {
+        "n_reactions": 188,
+        "n_bonds": 437
+      },
+      "kekule_min": {
+        "n_reactions": 188,
+        "n_bonds": 433
+      }
+    },
+    "kekule_extra_changes": {
+      "n_reactions": 49,
+      "n_bonds": 122
+    }
+  },
+  "charges": {
+    "n_any_charge": 3484,
+    "n_charged_reactant": 10,
+    "n_charged_product": 3483,
+    "n_charged_both": 9,
+    "n_charge_changes": 3481
+  },
+  "family_agreement": {
+    "L1": [
+      {
+        "family": "ketoenol",
+        "n": 687,
+        "n_keys": 20,
+        "largest_key": "C-C:1>2 C-H:1>0 C-O:2>1 H-O:0>1",
+        "share_in_largest_key": 0.3231441048034934,
+        "n_unlabelled_sharing_any_key": 21,
+        "n_unlabelled_in_largest_key": 3,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 708
+      },
+      {
+        "family": "Singlet_Carbene_Intra_Disproportionation",
+        "n": 256,
+        "n_keys": 16,
+        "largest_key": "C-C:1>2 C-H:0>1 C-H:1>0",
+        "share_in_largest_key": 0.3046875,
+        "n_unlabelled_sharing_any_key": 174,
+        "n_unlabelled_in_largest_key": 31,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 430
+      },
+      {
+        "family": "1,3_Insertion_ROR",
+        "n": 195,
+        "n_keys": 5,
+        "largest_key": "C-C:1>2 C-H:1>0 C-O:1>0 H-O:0>1",
+        "share_in_largest_key": 0.8666666666666667,
+        "n_unlabelled_sharing_any_key": 295,
+        "n_unlabelled_in_largest_key": 174,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 490
+      },
+      {
+        "family": "Retroene",
+        "n": 173,
+        "n_keys": 23,
+        "largest_key": "C-C:1>2 C-H:1>0 C-N:1>0 C-N:1>2 C-O:2>1 H-O:0>1",
+        "share_in_largest_key": 0.12716763005780346,
+        "n_unlabelled_sharing_any_key": 50,
+        "n_unlabelled_in_largest_key": 14,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 223
+      },
+      {
+        "family": "2+2_cycloaddition",
+        "n": 61,
+        "n_keys": 2,
+        "largest_key": "C-C:0>1 C-C:2>1 C-O:0>1 C-O:2>1",
+        "share_in_largest_key": 0.9836065573770492,
+        "n_unlabelled_sharing_any_key": 64,
+        "n_unlabelled_in_largest_key": 44,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 125
+      },
+      {
+        "family": "1,2_Insertion_CO",
+        "n": 39,
+        "n_keys": 8,
+        "largest_key": "C-C:0>1 C-H:0>1 C-H:1>0 C-O:3>2",
+        "share_in_largest_key": 0.38461538461538464,
+        "n_unlabelled_sharing_any_key": 3,
+        "n_unlabelled_in_largest_key": 1,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 42
+      },
+      {
+        "family": "Intra_2+2_cycloaddition_Cd",
+        "n": 18,
+        "n_keys": 1,
+        "largest_key": "C-C:0>1 C-C:1>2 C-C:2>1 C-C:2>1",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 0,
+        "n_unlabelled_in_largest_key": 0,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 18
+      },
+      {
+        "family": "Intra_ene_reaction",
+        "n": 14,
+        "n_keys": 3,
+        "largest_key": "C-C:1>2 C-C:1>2 C-C:2>1 C-C:2>1 C-H:0>1 C-H:1>0",
+        "share_in_largest_key": 0.5714285714285714,
+        "n_unlabelled_sharing_any_key": 0,
+        "n_unlabelled_in_largest_key": 0,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 14
+      },
+      {
+        "family": "1,3_NH3_elimination",
+        "n": 12,
+        "n_keys": 2,
+        "largest_key": "C-C:1>2 C-H:1>0 C-N:1>0 H-N:0>1",
+        "share_in_largest_key": 0.9166666666666666,
+        "n_unlabelled_sharing_any_key": 21,
+        "n_unlabelled_in_largest_key": 16,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 33
+      },
+      {
+        "family": "1,2_Insertion_carbene",
+        "n": 8,
+        "n_keys": 2,
+        "largest_key": "C-C:0>1 C-H:0>1 C-H:1>0",
+        "share_in_largest_key": 0.75,
+        "n_unlabelled_sharing_any_key": 930,
+        "n_unlabelled_in_largest_key": 695,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 938
+      },
+      {
+        "family": "1+2_Cycloaddition",
+        "n": 7,
+        "n_keys": 1,
+        "largest_key": "C-C:0>1 C-C:0>1 C-C:2>1",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 30,
+        "n_unlabelled_in_largest_key": 30,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 37
+      },
+      {
+        "family": "1,3_Insertion_CO2",
+        "n": 4,
+        "n_keys": 2,
+        "largest_key": "C-H:0>1 C-H:1>0 C-O:0>1 C-O:2>1",
+        "share_in_largest_key": 0.75,
+        "n_unlabelled_sharing_any_key": 110,
+        "n_unlabelled_in_largest_key": 95,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 114
+      },
+      {
+        "family": "6_membered_central_C-C_shift",
+        "n": 4,
+        "n_keys": 1,
+        "largest_key": "C-C:0>1 C-C:1>0 C-C:1>2 C-C:1>2 C-C:3>2 C-C:3>2",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 0,
+        "n_unlabelled_in_largest_key": 0,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 4
+      },
+      {
+        "family": "Diels_alder_addition",
+        "n": 3,
+        "n_keys": 2,
+        "largest_key": "C-C:0>1 C-C:0>1 C-C:1>2 C-C:2>1 C-C:2>1 C-C:2>1",
+        "share_in_largest_key": 0.6666666666666666,
+        "n_unlabelled_sharing_any_key": 5,
+        "n_unlabelled_in_largest_key": 3,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 8
+      }
+    ],
+    "L2": [
+      {
+        "family": "ketoenol",
+        "n": 687,
+        "n_keys": 19,
+        "largest_key": "C-C:down C-H:formed C-O:up H-O:broken",
+        "share_in_largest_key": 0.3231441048034934,
+        "n_unlabelled_sharing_any_key": 21,
+        "n_unlabelled_in_largest_key": 3,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 708
+      },
+      {
+        "family": "Singlet_Carbene_Intra_Disproportionation",
+        "n": 256,
+        "n_keys": 14,
+        "largest_key": "C-C:down C-H:broken C-H:formed",
+        "share_in_largest_key": 0.32421875,
+        "n_unlabelled_sharing_any_key": 187,
+        "n_unlabelled_in_largest_key": 57,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 443
+      },
+      {
+        "family": "1,3_Insertion_ROR",
+        "n": 195,
+        "n_keys": 5,
+        "largest_key": "C-C:down C-H:formed C-O:formed H-O:broken",
+        "share_in_largest_key": 0.8666666666666667,
+        "n_unlabelled_sharing_any_key": 366,
+        "n_unlabelled_in_largest_key": 189,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 561
+      },
+      {
+        "family": "Retroene",
+        "n": 173,
+        "n_keys": 21,
+        "largest_key": "C-C:down C-H:formed C-N:down C-N:formed C-O:up H-O:broken",
+        "share_in_largest_key": 0.12716763005780346,
+        "n_unlabelled_sharing_any_key": 150,
+        "n_unlabelled_in_largest_key": 14,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 323
+      },
+      {
+        "family": "2+2_cycloaddition",
+        "n": 61,
+        "n_keys": 2,
+        "largest_key": "C-C:broken C-C:up C-O:broken C-O:up",
+        "share_in_largest_key": 0.9836065573770492,
+        "n_unlabelled_sharing_any_key": 71,
+        "n_unlabelled_in_largest_key": 50,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 132
+      },
+      {
+        "family": "1,2_Insertion_CO",
+        "n": 39,
+        "n_keys": 8,
+        "largest_key": "C-C:broken C-H:broken C-H:formed C-O:up",
+        "share_in_largest_key": 0.38461538461538464,
+        "n_unlabelled_sharing_any_key": 405,
+        "n_unlabelled_in_largest_key": 392,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 444
+      },
+      {
+        "family": "Intra_2+2_cycloaddition_Cd",
+        "n": 18,
+        "n_keys": 1,
+        "largest_key": "C-C:broken C-C:down C-C:up C-C:up",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 0,
+        "n_unlabelled_in_largest_key": 0,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 18
+      },
+      {
+        "family": "Intra_ene_reaction",
+        "n": 14,
+        "n_keys": 1,
+        "largest_key": "C-C:down C-C:down C-C:up C-C:up C-H:broken C-H:formed",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 2,
+        "n_unlabelled_in_largest_key": 2,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 16
+      },
+      {
+        "family": "1,3_NH3_elimination",
+        "n": 12,
+        "n_keys": 2,
+        "largest_key": "C-C:down C-H:formed C-N:formed H-N:broken",
+        "share_in_largest_key": 0.9166666666666666,
+        "n_unlabelled_sharing_any_key": 27,
+        "n_unlabelled_in_largest_key": 16,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 39
+      },
+      {
+        "family": "1,2_Insertion_carbene",
+        "n": 8,
+        "n_keys": 2,
+        "largest_key": "C-C:broken C-H:broken C-H:formed",
+        "share_in_largest_key": 0.75,
+        "n_unlabelled_sharing_any_key": 930,
+        "n_unlabelled_in_largest_key": 695,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 938
+      },
+      {
+        "family": "1+2_Cycloaddition",
+        "n": 7,
+        "n_keys": 1,
+        "largest_key": "C-C:broken C-C:broken C-C:up",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 30,
+        "n_unlabelled_in_largest_key": 30,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 37
+      },
+      {
+        "family": "1,3_Insertion_CO2",
+        "n": 4,
+        "n_keys": 2,
+        "largest_key": "C-H:broken C-H:formed C-O:broken C-O:up",
+        "share_in_largest_key": 0.75,
+        "n_unlabelled_sharing_any_key": 110,
+        "n_unlabelled_in_largest_key": 95,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 114
+      },
+      {
+        "family": "6_membered_central_C-C_shift",
+        "n": 4,
+        "n_keys": 1,
+        "largest_key": "C-C:broken C-C:down C-C:down C-C:formed C-C:up C-C:up",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 0,
+        "n_unlabelled_in_largest_key": 0,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 4
+      },
+      {
+        "family": "Diels_alder_addition",
+        "n": 3,
+        "n_keys": 2,
+        "largest_key": "C-C:broken C-C:broken C-C:down C-C:up C-C:up C-C:up",
+        "share_in_largest_key": 0.6666666666666666,
+        "n_unlabelled_sharing_any_key": 5,
+        "n_unlabelled_in_largest_key": 3,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 8
+      }
+    ],
+    "L3": [
+      {
+        "family": "ketoenol",
+        "n": 687,
+        "n_keys": 9,
+        "largest_key": "XH:b1f1 XX:b0f0c2",
+        "share_in_largest_key": 0.49344978165938863,
+        "n_unlabelled_sharing_any_key": 2027,
+        "n_unlabelled_in_largest_key": 721,
+        "n_other_labelled_sharing_any_key": 185,
+        "n_total_in_its_keys": 2899
+      },
+      {
+        "family": "Singlet_Carbene_Intra_Disproportionation",
+        "n": 256,
+        "n_keys": 7,
+        "largest_key": "XH:b1f1 XX:b0f0c1",
+        "share_in_largest_key": 0.33203125,
+        "n_unlabelled_sharing_any_key": 1603,
+        "n_unlabelled_in_largest_key": 223,
+        "n_other_labelled_sharing_any_key": 366,
+        "n_total_in_its_keys": 2225
+      },
+      {
+        "family": "1,3_Insertion_ROR",
+        "n": 195,
+        "n_keys": 4,
+        "largest_key": "XH:b1f1 XX:b0f1c1",
+        "share_in_largest_key": 0.8923076923076924,
+        "n_unlabelled_sharing_any_key": 2973,
+        "n_unlabelled_in_largest_key": 1716,
+        "n_other_labelled_sharing_any_key": 224,
+        "n_total_in_its_keys": 3392
+      },
+      {
+        "family": "Retroene",
+        "n": 173,
+        "n_keys": 2,
+        "largest_key": "XH:b1f1 XX:b0f1c3",
+        "share_in_largest_key": 0.9826589595375722,
+        "n_unlabelled_sharing_any_key": 570,
+        "n_unlabelled_in_largest_key": 365,
+        "n_other_labelled_sharing_any_key": 10,
+        "n_total_in_its_keys": 753
+      },
+      {
+        "family": "2+2_cycloaddition",
+        "n": 61,
+        "n_keys": 2,
+        "largest_key": "XX:b0f2c2",
+        "share_in_largest_key": 0.9836065573770492,
+        "n_unlabelled_sharing_any_key": 773,
+        "n_unlabelled_in_largest_key": 344,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 834
+      },
+      {
+        "family": "1,2_Insertion_CO",
+        "n": 39,
+        "n_keys": 6,
+        "largest_key": "XH:b1f1 XX:b0f1c1",
+        "share_in_largest_key": 0.7692307692307693,
+        "n_unlabelled_sharing_any_key": 2871,
+        "n_unlabelled_in_largest_key": 1716,
+        "n_other_labelled_sharing_any_key": 212,
+        "n_total_in_its_keys": 3122
+      },
+      {
+        "family": "Intra_2+2_cycloaddition_Cd",
+        "n": 18,
+        "n_keys": 1,
+        "largest_key": "XX:b0f1c3",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 118,
+        "n_unlabelled_in_largest_key": 118,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 136
+      },
+      {
+        "family": "Intra_ene_reaction",
+        "n": 14,
+        "n_keys": 1,
+        "largest_key": "XH:b1f1 XX:b0f0c4",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 281,
+        "n_unlabelled_in_largest_key": 281,
+        "n_other_labelled_sharing_any_key": 3,
+        "n_total_in_its_keys": 298
+      },
+      {
+        "family": "1,3_NH3_elimination",
+        "n": 12,
+        "n_keys": 1,
+        "largest_key": "XH:b1f1 XX:b0f1c1",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 1716,
+        "n_unlabelled_in_largest_key": 1716,
+        "n_other_labelled_sharing_any_key": 207,
+        "n_total_in_its_keys": 1935
+      },
+      {
+        "family": "1,2_Insertion_carbene",
+        "n": 8,
+        "n_keys": 2,
+        "largest_key": "XH:b1f1 XX:b0f1",
+        "share_in_largest_key": 0.75,
+        "n_unlabelled_sharing_any_key": 1321,
+        "n_unlabelled_in_largest_key": 911,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 1329
+      },
+      {
+        "family": "1+2_Cycloaddition",
+        "n": 7,
+        "n_keys": 1,
+        "largest_key": "XX:b0f2c1",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 58,
+        "n_unlabelled_in_largest_key": 58,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 65
+      },
+      {
+        "family": "1,3_Insertion_CO2",
+        "n": 4,
+        "n_keys": 2,
+        "largest_key": "XH:b1f1 XX:b0f1c1",
+        "share_in_largest_key": 0.75,
+        "n_unlabelled_sharing_any_key": 2403,
+        "n_unlabelled_in_largest_key": 1716,
+        "n_other_labelled_sharing_any_key": 232,
+        "n_total_in_its_keys": 2639
+      },
+      {
+        "family": "6_membered_central_C-C_shift",
+        "n": 4,
+        "n_keys": 1,
+        "largest_key": "XX:b1f1c4",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 71,
+        "n_unlabelled_in_largest_key": 71,
+        "n_other_labelled_sharing_any_key": 1,
+        "n_total_in_its_keys": 76
+      },
+      {
+        "family": "Diels_alder_addition",
+        "n": 3,
+        "n_keys": 1,
+        "largest_key": "XX:b0f2c4",
+        "share_in_largest_key": 1.0,
+        "n_unlabelled_sharing_any_key": 31,
+        "n_unlabelled_in_largest_key": 31,
+        "n_other_labelled_sharing_any_key": 0,
+        "n_total_in_its_keys": 34
+      }
+    ]
+  },
+  "unlabelled": {
+    "L1": {
+      "n": 10445,
+      "n_keys": 1201,
+      "n_keys_unlabelled_only": 1153,
+      "n_in_keys_with_a_labelled_reaction": 1703,
+      "share_in_keys_with_a_labelled_reaction": 0.1630445189085687
+    },
+    "L2": {
+      "n": 10445,
+      "n_keys": 967,
+      "n_keys_unlabelled_only": 918,
+      "n_in_keys_with_a_labelled_reaction": 2304,
+      "share_in_keys_with_a_labelled_reaction": 0.2205840114887506
+    },
+    "L3": {
+      "n": 10445,
+      "n_keys": 92,
+      "n_keys_unlabelled_only": 67,
+      "n_in_keys_with_a_labelled_reaction": 7790,
+      "share_in_keys_with_a_labelled_reaction": 0.7458113930110101
+    }
+  },
+  "barrier_all": {
+    "mean": 80.06089384034881,
+    "std": 21.849568548157954
+  },
+  "groups": {
+    "L1": {
+      "reactions_with_forward_reverse_mismatch": 0,
+      "groups_with_multiple_reactions": 59,
+      "groups_with_different_keys": 0,
+      "groups_with_different_keys_ids": []
+    },
+    "L2": {
+      "reactions_with_forward_reverse_mismatch": 0,
+      "groups_with_multiple_reactions": 59,
+      "groups_with_different_keys": 0,
+      "groups_with_different_keys_ids": []
+    },
+    "L3": {
+      "reactions_with_forward_reverse_mismatch": 0,
+      "groups_with_multiple_reactions": 59,
+      "groups_with_different_keys": 0,
+      "groups_with_different_keys_ids": []
+    }
+  },
+  "folds": {
+    "L1": {
+      "min_size": 100,
+      "n_folds": 24,
+      "tested_share": 0.40088881435519036,
+      "never_tested_share": 0.5991111856448097,
+      "folds": [
+        {
+          "key": "C-C:0>1 C-H:0>1 C-H:1>0",
+          "n": 701,
+          "share": 0.05877913801777629
+        },
+        {
+          "key": "C-C:0>1 C-H:0>1 C-H:1>0 C-O:2>1",
+          "n": 391,
+          "share": 0.03278551064900218
+        },
+        {
+          "key": "C-C:1>2 C-H:1>0 C-O:1>0 H-O:0>1",
+          "n": 343,
+          "share": 0.028760690927385545
+        },
+        {
+          "key": "C-C:0>1 C-C:2>1 C-H:0>1 C-H:1>0",
+          "n": 308,
+          "share": 0.02582592654704008
+        },
+        {
+          "key": "C-H:0>1 H-N:1>0",
+          "n": 239,
+          "share": 0.020040248197216167
+        },
+        {
+          "key": "C-C:0>1 C-O:0>1 C-O:1>0",
+          "n": 237,
+          "share": 0.01987254737548214
+        },
+        {
+          "key": "C-C:1>2 C-H:1>0 C-O:2>1 H-O:0>1",
+          "n": 225,
+          "share": 0.01886634244507798
+        },
+        {
+          "key": "C-C:0>1 C-N:1>0",
+          "n": 204,
+          "share": 0.017105483816870704
+        },
+        {
+          "key": "C-C:0>1 C-H:1>0 C-O:2>1 H-O:0>1",
+          "n": 195,
+          "share": 0.016350830119067582
+        },
+        {
+          "key": "C-C:1>2 C-H:1>0 C-H:1>0 H-H:0>1",
+          "n": 175,
+          "share": 0.014673821901727318
+        },
+        {
+          "key": "C-H:0>1 C-O:0>1 H-O:1>0",
+          "n": 175,
+          "share": 0.014673821901727318
+        },
+        {
+          "key": "C-C:0>1 C-C:0>1 C-C:1>0",
+          "n": 160,
+          "share": 0.01341606573872212
+        },
+        {
+          "key": "C-C:0>1 C-C:2>1 C-O:1>0 C-O:1>2",
+          "n": 146,
+          "share": 0.012242159986583935
+        },
+        {
+          "key": "C-C:0>1 C-O:1>0",
+          "n": 145,
+          "share": 0.012158309575716921
+        },
+        {
+          "key": "C-H:0>1 C-H:0>1 C-O:2>1 H-H:1>0",
+          "n": 132,
+          "share": 0.011068254234445749
+        },
+        {
+          "key": "C-C:1>2 C-H:1>0 C-N:2>1 H-N:0>1",
+          "n": 124,
+          "share": 0.010397450947509643
+        },
+        {
+          "key": "C-N:0>1 C-N:2>1 C-O:1>0 C-O:1>2",
+          "n": 124,
+          "share": 0.010397450947509643
+        },
+        {
+          "key": "C-C:0>1 C-C:2>1 C-O:0>1 C-O:1>0",
+          "n": 113,
+          "share": 0.009475096427972497
+        },
+        {
+          "key": "C-N:1>2 C-O:2>1 H-N:1>0 H-O:0>1",
+          "n": 111,
+          "share": 0.00930739560623847
+        },
+        {
+          "key": "C-C:0>1 C-C:0>1 C-C:2>1 C-C:2>1 C-H:0>1 C-H:1>0",
+          "n": 109,
+          "share": 0.009139694784504444
+        },
+        {
+          "key": "C-C:1>2 C-H:0>1 C-H:1>0",
+          "n": 109,
+          "share": 0.009139694784504444
+        },
+        {
+          "key": "C-C:0>1 C-C:1>0 C-H:0>1 C-H:1>0",
+          "n": 107,
+          "share": 0.008971993962770418
+        },
+        {
+          "key": "C-C:0>1 C-C:1>0 C-C:2>3",
+          "n": 104,
+          "share": 0.008720442730169378
+        },
+        {
+          "key": "C-C:0>1 C-C:2>1 C-O:0>1 C-O:2>1",
+          "n": 104,
+          "share": 0.008720442730169378
+        }
+      ]
+    },
+    "L2": {
+      "min_size": 100,
+      "n_folds": 28,
+      "tested_share": 0.4707362066074124,
+      "never_tested_share": 0.5292637933925877,
+      "folds": [
+        {
+          "key": "C-C:broken C-H:broken C-H:formed",
+          "n": 701,
+          "share": 0.05877913801777629
+        },
+        {
+          "key": "C-C:broken C-H:broken C-H:formed C-O:up",
+          "n": 407,
+          "share": 0.03412711722287439
+        },
+        {
+          "key": "C-C:down C-H:formed C-O:formed H-O:broken",
+          "n": 358,
+          "share": 0.030018447090390744
+        },
+        {
+          "key": "C-C:broken C-C:up C-H:broken C-H:formed",
+          "n": 355,
+          "share": 0.029766895857789702
+        },
+        {
+          "key": "C-H:broken H-N:formed",
+          "n": 239,
+          "share": 0.020040248197216167
+        },
+        {
+          "key": "C-C:broken C-O:broken C-O:formed",
+          "n": 237,
+          "share": 0.01987254737548214
+        },
+        {
+          "key": "C-C:down C-C:up C-H:broken C-H:formed",
+          "n": 228,
+          "share": 0.01911789367767902
+        },
+        {
+          "key": "C-C:down C-H:formed C-O:up H-O:broken",
+          "n": 225,
+          "share": 0.01886634244507798
+        },
+        {
+          "key": "C-C:broken C-N:formed",
+          "n": 204,
+          "share": 0.017105483816870704
+        },
+        {
+          "key": "C-C:broken C-H:formed C-O:up H-O:broken",
+          "n": 195,
+          "share": 0.016350830119067582
+        },
+        {
+          "key": "C-C:down C-H:formed C-H:formed H-H:broken",
+          "n": 184,
+          "share": 0.015428475599530438
+        },
+        {
+          "key": "C-C:down C-H:formed C-N:up H-N:broken",
+          "n": 182,
+          "share": 0.015260774777796412
+        },
+        {
+          "key": "C-H:broken C-O:broken H-O:formed",
+          "n": 175,
+          "share": 0.014673821901727318
+        },
+        {
+          "key": "C-C:broken C-C:broken C-C:formed",
+          "n": 160,
+          "share": 0.01341606573872212
+        },
+        {
+          "key": "C-C:broken C-H:formed C-N:up H-N:broken",
+          "n": 156,
+          "share": 0.013080664095254067
+        },
+        {
+          "key": "C-C:broken C-C:up C-O:down C-O:formed",
+          "n": 146,
+          "share": 0.012242159986583935
+        },
+        {
+          "key": "C-C:broken C-O:formed",
+          "n": 145,
+          "share": 0.012158309575716921
+        },
+        {
+          "key": "C-C:down C-H:broken C-H:formed",
+          "n": 140,
+          "share": 0.011739057521381855
+        },
+        {
+          "key": "C-H:broken C-H:broken C-O:up H-H:formed",
+          "n": 140,
+          "share": 0.011739057521381855
+        },
+        {
+          "key": "C-C:broken C-C:up C-O:broken C-O:formed",
+          "n": 138,
+          "share": 0.011571356699647829
+        },
+        {
+          "key": "C-N:broken C-N:up C-O:down C-O:formed",
+          "n": 124,
+          "share": 0.010397450947509643
+        },
+        {
+          "key": "C-C:broken C-C:down C-C:formed",
+          "n": 122,
+          "share": 0.010229750125775617
+        },
+        {
+          "key": "C-C:broken C-C:broken C-C:up C-C:up C-H:broken C-H:formed",
+          "n": 112,
+          "share": 0.009391246017105484
+        },
+        {
+          "key": "C-N:down C-O:up H-N:formed H-O:broken",
+          "n": 111,
+          "share": 0.00930739560623847
+        },
+        {
+          "key": "C-C:broken C-C:down C-C:formed C-C:up",
+          "n": 110,
+          "share": 0.009223545195371457
+        },
+        {
+          "key": "C-C:broken C-C:up C-O:broken C-O:up",
+          "n": 110,
+          "share": 0.009223545195371457
+        },
+        {
+          "key": "C-C:broken C-C:formed C-H:broken C-H:formed",
+          "n": 107,
+          "share": 0.008971993962770418
+        },
+        {
+          "key": "C-C:broken C-C:up C-H:broken C-H:formed C-O:broken C-O:up",
+          "n": 103,
+          "share": 0.008636592319302364
+        }
+      ]
+    },
+    "L3": {
+      "min_size": 100,
+      "n_folds": 23,
+      "tested_share": 0.8908267650511488,
+      "never_tested_share": 0.10917323494885123,
+      "folds": [
+        {
+          "key": "XH:b1f1 XX:b0f1c1",
+          "n": 1935,
+          "share": 0.16225054502767064
+        },
+        {
+          "key": "XH:b1f1 XX:b0f0c2",
+          "n": 1126,
+          "share": 0.09441556263625692
+        },
+        {
+          "key": "XH:b1f1 XX:b0f1",
+          "n": 917,
+          "share": 0.07689082676505114
+        },
+        {
+          "key": "XX:b1f1c2",
+          "n": 774,
+          "share": 0.06490021801106825
+        },
+        {
+          "key": "XX:b1f2c1",
+          "n": 704,
+          "share": 0.05903068925037733
+        },
+        {
+          "key": "XH:b1f1 XX:b0f1c3",
+          "n": 538,
+          "share": 0.04511152104645313
+        },
+        {
+          "key": "HH:b0f1 XH:b2f0 XX:b0f0c1",
+          "n": 507,
+          "share": 0.042512158309575714
+        },
+        {
+          "key": "XH:b1f1 XX:b0f2c2",
+          "n": 430,
+          "share": 0.036055676672815694
+        },
+        {
+          "key": "XX:b1f2",
+          "n": 412,
+          "share": 0.03454636927720946
+        },
+        {
+          "key": "XX:b0f2c2",
+          "n": 404,
+          "share": 0.03387556599027335
+        },
+        {
+          "key": "XX:b1f1",
+          "n": 377,
+          "share": 0.031611604896863994
+        },
+        {
+          "key": "XH:b1f1 XX:b1f1",
+          "n": 343,
+          "share": 0.028760690927385545
+        },
+        {
+          "key": "XH:b1f1 XX:b0f0c1",
+          "n": 308,
+          "share": 0.02582592654704008
+        },
+        {
+          "key": "XH:b1f1 XX:b0f0c4",
+          "n": 298,
+          "share": 0.024987422438369947
+        },
+        {
+          "key": "XH:b1f1",
+          "n": 254,
+          "share": 0.021298004360221365
+        },
+        {
+          "key": "HH:b0f1 XH:b2f0 XX:b1f0c2",
+          "n": 222,
+          "share": 0.01861479121247694
+        },
+        {
+          "key": "XH:b1f1 XX:b0f1c2",
+          "n": 215,
+          "share": 0.018027838336407847
+        },
+        {
+          "key": "XX:b1f2c3",
+          "n": 179,
+          "share": 0.015009223545195372
+        },
+        {
+          "key": "XH:b1f1 XX:b1f1c2",
+          "n": 163,
+          "share": 0.01366761697132316
+        },
+        {
+          "key": "XX:b1f1c1",
+          "n": 160,
+          "share": 0.01341606573872212
+        },
+        {
+          "key": "XX:b0f1c3",
+          "n": 136,
+          "share": 0.011403655877913801
+        },
+        {
+          "key": "XH:b1f1 XX:b0f0c3",
+          "n": 112,
+          "share": 0.009391246017105484
+        },
+        {
+          "key": "XX:b0f1c1",
+          "n": 110,
+          "share": 0.009223545195371457
+        }
+      ]
+    }
+  }
+}

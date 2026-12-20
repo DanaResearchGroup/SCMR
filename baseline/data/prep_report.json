@@ -1,0 +1,489 @@
+{
+  "source": {
+    "name": "RDB7",
+    "zenodo_record": "6618262",
+    "url": "https://zenodo.org/records/6618262",
+    "license": "CC BY 4.0",
+    "citation": "K. Spiekermann, L. Pattanaik, W. H. Green, High accuracy barrier heights, enthalpies, and rate coefficients for chemical reactions, Sci. Data 9, 417 (2022).",
+    "level_of_theory": "CCSD(T)-F12/cc-pVDZ-F12",
+    "units": "kcal/mol",
+    "scope": "gas-phase reactions of H, C, N and O with up to 7 heavy atoms",
+    "version": "v1.0.1",
+    "doi": "10.5281/zenodo.6618262",
+    "raw_file": "ccsdtf12_dz.csv"
+  },
+  "input": {
+    "path": "baseline/data/raw/ccsdtf12_dz.csv",
+    "sha256": "d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141",
+    "pinned": {
+      "md5": "17844413d85ef28dbd55e51a164cb357",
+      "sha256": "d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141",
+      "size_bytes": 3809846
+    },
+    "sha256_matches_pin": true,
+    "n_rows": 11926,
+    "columns_found": [
+      "idx",
+      "rsmi",
+      "psmi",
+      "rinchi",
+      "pinchi",
+      "dE0",
+      "dHrxn298",
+      "rmg_family"
+    ],
+    "column_mapping": {
+      "index": "idx",
+      "rsmi": "rsmi",
+      "psmi": "psmi",
+      "rxn_smiles": null,
+      "barrier": "dE0",
+      "dh": "dHrxn298",
+      "family": "rmg_family"
+    },
+    "reaction_id_source": "raw column 'idx'"
+  },
+  "options": {
+    "build_reverse": true
+  },
+  "steps": [
+    {
+      "step": "1_load",
+      "rows_in": 11926,
+      "rows_out": 11926,
+      "dropped": {}
+    },
+    {
+      "step": "2_parse_and_values",
+      "rows_in": 11926,
+      "rows_out": 11926,
+      "dropped": {}
+    },
+    {
+      "step": "3_atom_map",
+      "rows_in": 11926,
+      "rows_out": 11926,
+      "dropped": {}
+    },
+    {
+      "step": "4_duplicate_groups",
+      "rows_in": 11926,
+      "rows_out": 11926,
+      "dropped": {}
+    },
+    {
+      "step": "5_reverse_rows",
+      "rows_in": 11926,
+      "rows_out": 23852,
+      "dropped": {},
+      "note": "rows_out counts reaction directions"
+    },
+    {
+      "step": "6_family_table",
+      "rows_in": 11926,
+      "rows_out": 11926,
+      "dropped": {},
+      "n_families": 15
+    }
+  ],
+  "hydrogen_mapping": {
+    "rows_checked": 11926,
+    "rows_with_all_hydrogens_mapped": 11926,
+    "rows_with_unmapped_hydrogens": 0,
+    "note": "rows whose heavy atoms are mapped but whose hydrogens are not (or are implicit) are dropped under the reason 'unmapped_hydrogen', because the CGR needs explicit mapped hydrogens"
+  },
+  "dropped_rows": [],
+  "duplicates": {
+    "n_reactions": 11926,
+    "n_groups": 11867,
+    "n_groups_with_more_than_one_reaction": 59,
+    "n_reactions_in_multi_reaction_groups": 118,
+    "group_size_histogram": {
+      "2": 59
+    },
+    "exact_duplicates": {
+      "n_sets": 0,
+      "n_reactions": 0,
+      "n_extra_reactions": 0,
+      "barrier_spread_kcal_mol": {
+        "count": 0
+      },
+      "n_sets_spread_above_1_kcal_mol": 0
+    },
+    "reverse_pairs": {
+      "n_pairs": 59,
+      "n_groups_containing_a_reverse_pair": 59,
+      "formula_check": {
+        "note": "for each reaction A with a reverse partner B: barrier_B - (barrier_A - dh_A), kcal/mol, both orientations",
+        "deviation": {
+          "count": 118,
+          "min": -4.7454,
+          "median": 0.0986,
+          "mean": 0.4076,
+          "max": 7.485
+        },
+        "abs_deviation": {
+          "count": 118,
+          "min": 0.0012,
+          "median": 0.5571,
+          "mean": 1.0829,
+          "max": 7.485
+        },
+        "n_abs_deviation_above_1": 41,
+        "dh_A_plus_dh_B": {
+          "count": 59,
+          "min": -0.7475,
+          "median": 0.0491,
+          "mean": 0.8153,
+          "max": 6.5115
+        }
+      }
+    },
+    "groups_with_more_than_one_family": {
+      "count": 0,
+      "groups": []
+    },
+    "identity_reactions": {
+      "note": "reactant key equals product key after removing atom maps and H; kept",
+      "count": 0,
+      "reaction_ids": []
+    },
+    "ignoring_stereo": {
+      "n_groups": 11825,
+      "extra_merged_groups": 42,
+      "n_exact_duplicate_extra_reactions": 0,
+      "note": "groups are built with stereochemistry; these numbers show what ignoring it would change"
+    }
+  },
+  "reverse": {
+    "built": true,
+    "formula": "barrier_reverse = barrier_forward - dh_forward; dh_reverse = -dh_forward",
+    "reverse_barrier_kcal_mol": {
+      "count": 11926,
+      "min": -9.6981,
+      "median": 42.3539,
+      "mean": 44.6443,
+      "max": 157.3037
+    },
+    "n_negative": 69,
+    "n_below_0.5": 98,
+    "negative_reaction_ids": [
+      "rxn000188",
+      "rxn000236",
+      "rxn000335",
+      "rxn000714",
+      "rxn000911",
+      "rxn001072",
+      "rxn001102",
+      "rxn001260",
+      "rxn001372",
+      "rxn001805",
+      "rxn002075",
+      "rxn002099",
+      "rxn002129",
+      "rxn002178",
+      "rxn002197",
+      "rxn002227",
+      "rxn002565",
+      "rxn002856",
+      "rxn003189",
+      "rxn003373",
+      "rxn003401",
+      "rxn003527",
+      "rxn003713",
+      "rxn004457",
+      "rxn004474",
+      "rxn004647",
+      "rxn004652",
+      "rxn004818",
+      "rxn004947",
+      "rxn004999",
+      "rxn005097",
+      "rxn005171",
+      "rxn005324",
+      "rxn005490",
+      "rxn005496",
+      "rxn005559",
+      "rxn006220",
+      "rxn006614",
+      "rxn006729",
+      "rxn006886",
+      "rxn007182",
+      "rxn007322",
+      "rxn007453",
+      "rxn007743",
+      "rxn007812",
+      "rxn007832",
+      "rxn007977",
+      "rxn008632",
+      "rxn008659",
+      "rxn008710",
+      "rxn009235",
+      "rxn009550",
+      "rxn009811",
+      "rxn009882",
+      "rxn010077",
+      "rxn010312",
+      "rxn010399",
+      "rxn010452",
+      "rxn010502",
+      "rxn010724",
+      "rxn010789",
+      "rxn011177",
+      "rxn011272",
+      "rxn011513",
+      "rxn011548",
+      "rxn011713",
+      "rxn011751",
+      "rxn011793",
+      "rxn011956"
+    ],
+    "below_0.5_reaction_ids": [
+      "rxn000188",
+      "rxn000236",
+      "rxn000335",
+      "rxn000714",
+      "rxn000895",
+      "rxn000911",
+      "rxn001072",
+      "rxn001102",
+      "rxn001253",
+      "rxn001260",
+      "rxn001372",
+      "rxn001805",
+      "rxn002075",
+      "rxn002099",
+      "rxn002129",
+      "rxn002178",
+      "rxn002197",
+      "rxn002227",
+      "rxn002325",
+      "rxn002361",
+      "rxn002565",
+      "rxn002856",
+      "rxn002873",
+      "rxn003189",
+      "rxn003373",
+      "rxn003401",
+      "rxn003527",
+      "rxn003713",
+      "rxn004042",
+      "rxn004344",
+      "rxn004368",
+      "rxn004399",
+      "rxn004457",
+      "rxn004474",
+      "rxn004647",
+      "rxn004652",
+      "rxn004818",
+      "rxn004894",
+      "rxn004947",
+      "rxn004999",
+      "rxn005097",
+      "rxn005134",
+      "rxn005171",
+      "rxn005324",
+      "rxn005385",
+      "rxn005490",
+      "rxn005496",
+      "rxn005559",
+      "rxn005655",
+      "rxn005714",
+      "rxn006220",
+      "rxn006614",
+      "rxn006729",
+      "rxn006886",
+      "rxn007142",
+      "rxn007182",
+      "rxn007322",
+      "rxn007453",
+      "rxn007505",
+      "rxn007726",
+      "rxn007743",
+      "rxn007812",
+      "rxn007832",
+      "rxn007948",
+      "rxn007977",
+      "rxn008130",
+      "rxn008214",
+      "rxn008364",
+      "rxn008632",
+      "rxn008659",
+      "rxn008683",
+      "rxn008710",
+      "rxn008980",
+      "rxn009235",
+      "rxn009272",
+      "rxn009286",
+      "rxn009367",
+      "rxn009550",
+      "rxn009811",
+      "rxn009882",
+      "rxn010077",
+      "rxn010312",
+      "rxn010399",
+      "rxn010452",
+      "rxn010502",
+      "rxn010724",
+      "rxn010789",
+      "rxn011177",
+      "rxn011260",
+      "rxn011272",
+      "rxn011513",
+      "rxn011548",
+      "rxn011617",
+      "rxn011713",
+      "rxn011751",
+      "rxn011793",
+      "rxn011895",
+      "rxn011956"
+    ],
+    "forward_barrier_kcal_mol": {
+      "count": 11926,
+      "min": 9.4188,
+      "median": 78.6703,
+      "mean": 80.0609,
+      "max": 195.5982
+    },
+    "n_forward_negative": 0,
+    "n_products_all": {
+      "1": 8392,
+      "2": 3305,
+      "3": 229
+    },
+    "n_products_negative": {
+      "1": 26,
+      "2": 43
+    },
+    "families_negative": {
+      "1+2_Cycloaddition": 6,
+      "1,2_Insertion_carbene": 6,
+      "Singlet_Carbene_Intra_Disproportionation": 5,
+      "ketoenol": 1,
+      "unlabelled": 51
+    },
+    "note": "reverse barriers are computed and reported even with --no-reverse; nothing is dropped"
+  },
+  "column_definitions": [
+    {
+      "column": "dE0",
+      "definition": "forward barrier height in kcal/mol. The Zenodo description calls it a barrier height and gives no further definition. The name indicates the 0 K energy difference E0(TS) - E0(reactant), E0 being the electronic energy plus zero-point energy; this reading is not confirmed by the record text."
+    },
+    {
+      "column": "dHrxn298",
+      "definition": "reaction enthalpy at 298 K in kcal/mol (from the name; the Zenodo text says only 'reaction enthalpies'). The v1.1.0 notes call it Delta H_rxn."
+    },
+    {
+      "column": "rmg_family",
+      "definition": "RMG reaction family. Empty for most reactions; the record does not say why (presumably no RMG family template matched). Empty values are kept with the label 'unlabelled'."
+    },
+    {
+      "column": "rinchi, pinchi",
+      "definition": "InChI of reactant and product (added in v1.0.1); not used."
+    }
+  ],
+  "energy_basis_note": "Read this way, the barrier (0 K, zero-point corrected) and the reaction enthalpy (298 K) are not on the same basis, so barrier_reverse = dE0 - dHrxn298 is an approximation: it differs from the 0 K reverse barrier by the thermal enthalpy change of the reaction between 0 and 298 K (of the order of 1 kcal/mol, a few kcal/mol when the number of molecules changes). The record also describes bond additivity corrections fitted for enthalpies; whether dHrxn298 includes them is not stated. The reverse rows carry these approximations.",
+  "families": {
+    "n_families": 15,
+    "n_labelled_families": 14,
+    "n_unlabelled_reactions": 10445,
+    "label_hygiene": {
+      "n_empty": 10445,
+      "empty_label": "unlabelled",
+      "n_with_surrounding_whitespace": 0,
+      "n_distinct_labels": 14,
+      "possible_variants": []
+    },
+    "counts": [
+      {
+        "family": "unlabelled",
+        "n_reactions": 10445,
+        "share": 0.875818
+      },
+      {
+        "family": "ketoenol",
+        "n_reactions": 687,
+        "share": 0.057605
+      },
+      {
+        "family": "Singlet_Carbene_Intra_Disproportionation",
+        "n_reactions": 256,
+        "share": 0.021466
+      },
+      {
+        "family": "1,3_Insertion_ROR",
+        "n_reactions": 195,
+        "share": 0.016351
+      },
+      {
+        "family": "Retroene",
+        "n_reactions": 173,
+        "share": 0.014506
+      },
+      {
+        "family": "2+2_cycloaddition",
+        "n_reactions": 61,
+        "share": 0.005115
+      },
+      {
+        "family": "1,2_Insertion_CO",
+        "n_reactions": 39,
+        "share": 0.00327
+      },
+      {
+        "family": "Intra_2+2_cycloaddition_Cd",
+        "n_reactions": 18,
+        "share": 0.001509
+      },
+      {
+        "family": "Intra_ene_reaction",
+        "n_reactions": 14,
+        "share": 0.001174
+      },
+      {
+        "family": "1,3_NH3_elimination",
+        "n_reactions": 12,
+        "share": 0.001006
+      },
+      {
+        "family": "1,2_Insertion_carbene",
+        "n_reactions": 8,
+        "share": 0.000671
+      },
+      {
+        "family": "1+2_Cycloaddition",
+        "n_reactions": 7,
+        "share": 0.000587
+      },
+      {
+        "family": "1,3_Insertion_CO2",
+        "n_reactions": 4,
+        "share": 0.000335
+      },
+      {
+        "family": "6_membered_central_C-C_shift",
+        "n_reactions": 4,
+        "share": 0.000335
+      },
+      {
+        "family": "Diels_alder_addition",
+        "n_reactions": 3,
+        "share": 0.000252
+      }
+    ]
+  },
+  "output": {
+    "reactions_csv": "baseline/data/processed/reactions.csv",
+    "reactions_sha256": "a72e629292451ecf49b4d2e6bdd071c2bcb507d7dbb7da7c77d4dfa8ba275cd6",
+    "n_rows": 23852,
+    "n_reactions": 11926,
+    "dropped_rows_csv": "baseline/data/processed/dropped_rows.csv",
+    "family_counts_csv": "baseline/results/family_counts.csv"
+  },
+  "versions": {
+    "python": "3.12.13",
+    "rdkit": "2026.09.2",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  }
+}

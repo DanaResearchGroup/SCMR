@@ -57,6 +57,7 @@ class FakeResponse:
 class FakeSession:
     def __init__(self, record, contents):
         self.record, self.contents, self.calls = record, contents, []
+        self.headers = {}
 
     def get(self, url, **kwargs):
         self.calls.append(url)
@@ -80,7 +81,7 @@ def make_record(published_md5=None, size=None):
     return {
         "id": int(dl.RECORD_ID),
         "doi": f"10.5281/zenodo.{dl.RECORD_ID}",
-        "metadata": {"version": "v1.1.0", "title": "RDB7"},
+        "metadata": {"version": "v1.0.1", "title": "RDB7"},
         "files": [
             {"key": NAME, "size": len(CONTENT) if size is None else size,
              "checksum": "md5:" + (published_md5 or md5(CONTENT)),
@@ -95,8 +96,8 @@ def make_record(published_md5=None, size=None):
 def paths(tmp_path):
     raw = tmp_path / "raw"
     ck = tmp_path / "checksums.json"
-    ck.write_text(json.dumps({"record_id": dl.RECORD_ID, "version": "v1.1.0",
-                              "doi": "10.5281/zenodo.13328872", "files": {}}))
+    ck.write_text(json.dumps({"record_id": dl.RECORD_ID, "version": "v1.0.1",
+                              "doi": f"10.5281/zenodo.{dl.RECORD_ID}", "files": {}}))
     return raw, ck
 
 
@@ -114,7 +115,7 @@ def test_record_files_list_and_entries_forms():
                                                "links": {"content": "https://x/content"}}}})
     assert dl.record_files(rec2)[NAME] == {"url": "https://x/content", "size": 5, "md5": "ff"}
     meta = dl.record_meta(rec)
-    assert meta["version"] == "v1.1.0" and meta["doi"].endswith(dl.RECORD_ID)
+    assert meta["version"] == "v1.0.1" and meta["doi"].endswith(dl.RECORD_ID)
 
 
 def test_pin_mode_downloads_and_pins(paths):
@@ -128,7 +129,7 @@ def test_pin_mode_downloads_and_pins(paths):
     assert pins["files"][NAME] == {"md5": md5(CONTENT),
                                    "sha256": hashlib.sha256(CONTENT).hexdigest(),
                                    "size_bytes": len(CONTENT)}
-    assert pins["version"] == "v1.1.0" and pins["record_id"] == dl.RECORD_ID
+    assert pins["version"] == "v1.0.1" and pins["record_id"] == dl.RECORD_ID
 
 
 def test_normal_mode_without_pin_says_run_with_pin(paths):
@@ -214,6 +215,30 @@ def test_main_uses_requests_session(paths, monkeypatch):
     monkeypatch.setattr(requests, "Session", lambda: FakeSession(make_record(), {FILE_URL: CONTENT}))
     assert dl.main(["--pin", "--raw-dir", str(raw), "--checksums", str(ck)]) == 0
     assert dl.main(["--raw-dir", str(raw), "--checksums", str(ck)]) == 0
+
+
+def test_main_sets_user_agent(paths, monkeypatch):
+    """Zenodo answers 403 to the default python-requests User-Agent."""
+    raw, ck = paths
+    import requests
+
+    sessions = []
+
+    def make():
+        sessions.append(FakeSession(make_record(), {FILE_URL: CONTENT}))
+        return sessions[-1]
+
+    monkeypatch.setattr(requests, "Session", make)
+    assert dl.main(["--pin", "--raw-dir", str(raw), "--checksums", str(ck)]) == 0
+    assert sessions[0].headers["User-Agent"] == dl.USER_AGENT
+    assert "python-requests" not in dl.USER_AGENT
+
+
+def test_committed_checksums_pin_the_barrier_file():
+    data = json.loads((ROOT / "baseline/data/checksums.json").read_text())
+    pin = data["files"]["ccsdtf12_dz.csv"]
+    assert pin["md5"] == "17844413d85ef28dbd55e51a164cb357"
+    assert len(pin["sha256"]) == 64 and pin["size_bytes"] == 3809846
 
 
 def test_committed_checksum_file_is_valid():

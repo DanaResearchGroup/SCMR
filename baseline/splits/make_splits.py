@@ -48,6 +48,9 @@ DEFAULT_CONFIG = Path("baseline/splits/split_config.yaml")
 DEFAULT_OUT_DIR = Path("baseline/splits")
 DEFAULT_RESULTS_DIR = Path("baseline/results")
 REGIMES = ("random", "random_ungrouped", "scaffold", "lofo")
+# Label given by baseline/data/prepare.py to reactions without an RMG family. It is not a
+# family: such reactions are never a LOFO test fold (they stay in the training pool).
+NO_FAMILY_LABEL = "unlabelled"
 PARTS = ("train", "val", "test")
 
 CONFIG_DEFAULTS = {
@@ -349,9 +352,13 @@ def lofo_folds(data: Data, cfg: dict) -> pd.DataFrame:
         unknown = sorted(set(wanted) - set(counts))
         if unknown:
             raise SystemExit(f"make_splits.py: lofo_test_families not in the data: {unknown}")
+        if NO_FAMILY_LABEL in wanted:
+            raise SystemExit(f"make_splits.py: '{NO_FAMILY_LABEL}' is not a family and cannot be a test fold")
     rows = []
     for fam, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
-        if n < cfg["lofo_min_family_size"]:
+        if fam == NO_FAMILY_LABEL:
+            tested, reason = False, "no RMG family label; always in the training pool"
+        elif n < cfg["lofo_min_family_size"]:
             tested, reason = False, f"below lofo_min_family_size ({cfg['lofo_min_family_size']})"
         elif wanted is not None and fam not in wanted:
             tested, reason = False, "not in lofo_test_families"

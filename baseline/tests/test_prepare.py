@@ -64,16 +64,16 @@ def test_step_counts(result):
     report, _, _ = result
     assert step(report, "1_load")["rows_in"] == 41
     s2 = step(report, "2_parse_and_values")
-    assert (s2["rows_in"], s2["rows_out"]) == (41, 38)
-    assert s2["dropped"] == {"missing_family": 1, "nonfinite_barrier": 1,
-                             "unparsable_reactant_smiles": 1}
+    assert (s2["rows_in"], s2["rows_out"]) == (41, 39)
+    # an empty family field is not a reason to drop a row (row 40 is kept as 'unlabelled')
+    assert s2["dropped"] == {"nonfinite_barrier": 1, "unparsable_reactant_smiles": 1}
     s3 = step(report, "3_atom_map")
-    assert (s3["rows_in"], s3["rows_out"]) == (38, 35)
+    assert (s3["rows_in"], s3["rows_out"]) == (39, 36)
     assert s3["dropped"] == {"unbalanced_atoms": 1, "unmapped_heavy_atom": 1, "unmapped_hydrogen": 1}
-    assert step(report, "4_duplicate_groups")["rows_out"] == 35
-    assert step(report, "5_reverse_rows")["rows_out"] == 70
+    assert step(report, "4_duplicate_groups")["rows_out"] == 36
+    assert step(report, "5_reverse_rows")["rows_out"] == 72
     assert report["hydrogen_mapping"]["rows_with_unmapped_hydrogens"] == 1
-    assert report["hydrogen_mapping"]["rows_with_all_hydrogens_mapped"] == 37
+    assert report["hydrogen_mapping"]["rows_with_all_hydrogens_mapped"] == 38
 
 
 def test_dropped_rows_listed(result):
@@ -82,21 +82,30 @@ def test_dropped_rows_listed(result):
     got = dict(zip(dropped["raw_index"], dropped["reason"]))
     assert got == {"35": "unparsable_reactant_smiles", "36": "unmapped_heavy_atom",
                    "37": "unmapped_hydrogen", "38": "unbalanced_atoms",
-                   "39": "nonfinite_barrier", "40": "missing_family"}
-    assert len(report["dropped_rows"]) == 6
+                   "39": "nonfinite_barrier"}
+    assert len(report["dropped_rows"]) == 5
+
+
+def test_missing_family_kept_as_unlabelled(result):
+    report, _, df = result
+    rows = df[df["reaction_id"] == rid(40)]
+    assert len(rows) == 2 and set(rows["family"]) == {prep.NO_FAMILY_LABEL}
+    fam = report["families"]
+    assert fam["n_unlabelled_reactions"] == 1 and fam["n_labelled_families"] == 4
+    assert fam["label_hygiene"]["n_empty"] == 1
 
 
 # --- output contract -----------------------------------------------------------
 def test_output_columns_and_ids(result):
     _, _, df = result
     assert list(df.columns) == prep.OUTPUT_COLUMNS
-    assert len(df) == 70 and df["reaction_id"].nunique() == 35
+    assert len(df) == 72 and df["reaction_id"].nunique() == 36
     assert set(df["direction"]) == {"forward", "reverse"}
     assert (df["row_id"] == df["reaction_id"] + df["direction"].map({"forward": "_f", "reverse": "_r"})).all()
     assert df["reaction_id"].str.fullmatch(r"rxn\d{6}").all()
     per = df.groupby("reaction_id").agg({"family": "nunique", "group_id": "nunique"})
     assert (per == 1).all().all()
-    assert not set(df["reaction_id"]) & {rid(i) for i in range(35, 41)}
+    assert not set(df["reaction_id"]) & {rid(i) for i in range(35, 40)}
 
 
 def test_reverse_arithmetic(result):
@@ -120,7 +129,7 @@ def test_reverse_stats(result):
 def test_no_reverse_flag(tmp_path):
     report, out = run_prepare(tmp_path, reverse=False)
     df = pd.read_csv(out["processed"] / "reactions.csv")
-    assert len(df) == 35 and set(df["direction"]) == {"forward"}
+    assert len(df) == 36 and set(df["direction"]) == {"forward"}
     assert report["options"]["build_reverse"] is False
     assert "--no-reverse" in out["card"].read_text()
 
@@ -139,12 +148,14 @@ def test_groups(result):
     # E/Z isomers stay apart (stereo kept in the key)
     assert g[rid(10)] != g[rid(11)]
     dup = report["duplicates"]
-    assert dup["n_groups"] == 30 == g.nunique()
+    assert dup["n_groups"] == 31 == g.nunique()
     assert dup["n_groups_with_more_than_one_reaction"] == 5
     assert dup["group_size_histogram"] == {"2": 5}
     assert dup["exact_duplicates"]["n_sets"] == 2
     assert dup["exact_duplicates"]["barrier_spread_kcal_mol"]["min"] == pytest.approx(1.3)
     assert dup["reverse_pairs"]["n_pairs"] == 3
+    fc = dup["reverse_pairs"]["formula_check"]
+    assert fc["deviation"]["count"] == 6 and fc["dh_A_plus_dh_B"]["count"] == 3
     mixed = dup["groups_with_more_than_one_family"]
     assert mixed["count"] == 1
     assert mixed["groups"][0]["reaction_ids"] == [rid(15), rid(31)]
@@ -192,8 +203,9 @@ def test_family_counts(result):
     fc = pd.read_csv(out["fc"])
     assert list(fc.columns) == ["family", "n_reactions", "share"]
     assert fc["family"].tolist() == ["intra_H_migration", "R_Addition_MultipleBond",
-                                     "Intra_R_Add_Endocyclic", "Intra_Disproportionation"]
-    assert fc["n_reactions"].tolist() == [16, 10, 7, 2]
+                                     "Intra_R_Add_Endocyclic", "Intra_Disproportionation",
+                                     "unlabelled"]
+    assert fc["n_reactions"].tolist() == [16, 10, 7, 2, 1]
     assert fc["share"].sum() == pytest.approx(1.0, abs=1e-5)
 
 
@@ -211,7 +223,8 @@ def test_data_card_generated_and_regenerable(result):
     _, out, _ = result
     card = out["card"].read_text()
     for text in ["CC BY 4.0", "Sci. Data 9, 417 (2022)", "CCSD(T)-F12/cc-pVDZ-F12", "kcal/mol",
-                 "| 3_atom_map | 38 | 35 |", "unmapped_hydrogen",
+                 "| 3_atom_map | 39 | 36 |", "unmapped_hydrogen", "dHrxn298", "Column definitions",
+                 "not on the same basis",
                  "each reaction has one reactant and at most three products, so bimolecular "
                  "radical reactions are almost absent",
                  "Negative reverse barriers: 1", "| intra_H_migration | 16 |"]:
@@ -236,7 +249,7 @@ def test_alternative_column_names_and_no_index(tmp_path):
     assert report["input"]["column_mapping"]["barrier"] == "Ea"
     assert report["input"]["column_mapping"]["index"] is None
     assert "row number" in report["input"]["reaction_id_source"]
-    assert step(report, "3_atom_map")["rows_out"] == 35
+    assert step(report, "3_atom_map")["rows_out"] == 36
 
 
 def test_combined_reaction_smiles_column(tmp_path):
@@ -246,7 +259,7 @@ def test_combined_reaction_smiles_column(tmp_path):
     path = tmp_path / "combined.csv"
     raw.to_csv(path, index=False)
     report, _ = run_prepare(tmp_path / "o", raw=path)
-    assert step(report, "3_atom_map")["rows_out"] == 35
+    assert step(report, "3_atom_map")["rows_out"] == 36
 
 
 def test_missing_column_message_lists_columns(tmp_path):
@@ -287,3 +300,22 @@ def test_fixture_smiles_are_explicit_h():
     m = Chem.MolFromSmiles(raw.loc[0, "rsmi"], prep.PARSER_PARAMS)
     assert all(a.GetAtomMapNum() > 0 for a in m.GetAtoms())
     assert any(a.GetAtomicNum() == 1 for a in m.GetAtoms())
+
+
+def test_family_label_hygiene_unit():
+    h = prep.family_label_hygiene(["ketoenol", " ketoenol", "", "Ketoenol", "Retro-ene", "Retro_ene", "x"])
+    assert h["n_empty"] == 1
+    assert h["n_with_surrounding_whitespace"] == 1
+    assert h["n_distinct_labels"] == 5
+    assert sorted(map(sorted, h["possible_variants"])) == [["Ketoenol", "ketoenol"], ["Retro-ene", "Retro_ene"]]
+
+
+def test_reverse_pair_formula_check_unit():
+    import pandas as pd
+    df = pd.DataFrame({"reaction_id": ["a", "b"], "group_id": [0, 0], "family": ["f", "f"],
+                       "barrier": [50.0, 30.5], "dh": [20.0, -20.0]})
+    stats = prep.duplicate_stats(df, ["R", "P"], ["P", "R"], ["R", "P"], ["P", "R"])
+    fc = stats["reverse_pairs"]["formula_check"]
+    # b: 30.5 vs 50 - 20 = 30 -> +0.5; a: 50 vs 30.5 + 20 = 50.5 -> -0.5
+    assert fc["deviation"]["min"] == -0.5 and fc["deviation"]["max"] == 0.5
+    assert fc["dh_A_plus_dh_B"]["max"] == 0.0
