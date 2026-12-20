@@ -33,7 +33,8 @@ How to read the numbers (all energies in kcal/mol, all metrics on test rows only
 | lofo | Chemprop CGR | folds | 12/12 | 2622 | 11.61 ± 0.82 | 14.13 ± 1.07 | 0.04 / 0.09 / 0.24 | 2.88e+08 | 345 | 10.22–14.57 | 3 seeds |
 | lofo | mean barrier | reactions | 12/12 | 2622 | 19.06 ± 0.01 | 25.64 ± 0.01 | 0.03 / 0.07 / 0.21 | 7.62e+13 | 1.46e+04 | 9.79–30.55 | 3 seeds |
 | lofo | mean barrier | folds | 12/12 | 2622 | 20.11 ± 0.00 | 25.47 ± 0.00 | 0.03 / 0.07 / 0.22 | 4.45e+14 | 2.48e+04 | 9.79–30.55 | 3 seeds |
-| loto | Chemprop CGR | reactions | 0/69 | not available yet |  |  |  |  |  |  |  |
+| loto | Chemprop CGR | reactions | 15/69 | 10912 | 10.30 ± 0.08 | 13.52 ± 0.10 | 0.06 / 0.13 / 0.32 | 3.19e+07 | 178 | 8.23–12.82 | 3 seeds |
+| loto | Chemprop CGR | folds | 15/69 | 10912 | 10.71 ± 0.10 | 13.91 ± 0.10 | 0.06 / 0.12 / 0.31 | 6.33e+07 | 219 | 8.23–12.82 | 3 seeds |
 | loto | mean barrier | reactions | 69/69 | 21248 | 24.42 ± 0.00 | 30.17 ± 0.01 | 0.02 / 0.05 / 0.13 | 6.11e+17 | 2.17e+05 | 19.27–37.32 | 3 seeds |
 | loto | mean barrier | folds | 69/69 | 21248 | 26.34 ± 0.01 | 31.55 ± 0.01 | 0.02 / 0.04 / 0.11 | 1.54e+19 | 5.71e+05 | 19.27–37.32 | 3 seeds |
 
@@ -61,6 +62,10 @@ By direction (forward rows are the barriers as published; reverse rows are deriv
 | lofo | mean barrier | folds | forward | 1311 | 10.89 ± 0.03 | 14.43 ± 0.03 |
 | lofo | mean barrier | reactions | reverse | 1311 | 25.86 ± 0.03 | 32.34 ± 0.03 |
 | lofo | mean barrier | folds | reverse | 1311 | 29.33 ± 0.02 | 31.56 ± 0.02 |
+| loto | Chemprop CGR | reactions | forward | 5456 | 9.94 ± 0.30 | 12.92 ± 0.31 |
+| loto | Chemprop CGR | folds | forward | 5456 | 10.36 ± 0.38 | 13.15 ± 0.41 |
+| loto | Chemprop CGR | reactions | reverse | 5456 | 10.66 ± 0.30 | 14.10 ± 0.21 |
+| loto | Chemprop CGR | folds | reverse | 5456 | 11.06 ± 0.24 | 14.52 ± 0.18 |
 | loto | mean barrier | reactions | forward | 10624 | 21.38 ± 0.02 | 27.31 ± 0.02 |
 | loto | mean barrier | folds | forward | 10624 | 22.04 ± 0.01 | 27.05 ± 0.01 |
 | loto | mean barrier | reactions | reverse | 10624 | 27.45 ± 0.01 | 32.78 ± 0.02 |

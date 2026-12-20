@@ -40,14 +40,31 @@
       "fold_mae_min": 10.220536,
       "fold_mae_max": 14.574758
     },
-    "loto": null
+    "loto": {
+      "pooled_by_reactions": {
+        "mae_mean": 10.299915,
+        "mae_std": 0.081057,
+        "std_over": "3 seeds",
+        "n_runs_found": 15,
+        "n_runs_expected": 69
+      },
+      "averaged_over_folds": {
+        "mae_mean": 10.70903,
+        "mae_std": 0.097969,
+        "std_over": "3 seeds",
+        "n_runs_found": 15,
+        "n_runs_expected": 69
+      },
+      "fold_mae_min": 8.226588,
+      "fold_mae_max": 12.822964
+    }
   },
   "3_gap_ratios": {
     "definition": "mean CGR MAE of the regime / mean CGR MAE of the random splits",
     "lofo_over_random_reactions": 2.048345,
     "lofo_over_random_folds": 2.162617,
-    "loto_over_random_reactions": null,
-    "loto_over_random_folds": null
+    "loto_over_random_reactions": 1.918276,
+    "loto_over_random_folds": 1.99447
   },
   "4_mean_baseline": {
     "random": {
@@ -137,7 +154,11 @@
       }
     },
     "loto": {
-      "cgr": null,
+      "cgr": {
+        "mae_mean": 10.299915,
+        "rate_factor_300K": 31866454.965532,
+        "rate_factor_1000K": 178.237928
+      },
       "mean": {
         "mae_mean": 24.415579,
         "rate_factor_300K": 6.114809987121033e+17,
@@ -150,10 +171,11 @@
     "random_ungrouped_mae_mean": 5.533324,
     "difference_ungrouped_minus_grouped": 0.163963
   },
-  "runs_used": 125,
+  "runs_used": 140,
   "git_commits": [
     "341c38f7ec76d121421ae10ae4906b897f9bbb1f",
     "8ed6a54c761ddddd980c848c47c5c96eb5b00184",
+    "c83942692e8afcd8a1003e2605fb6c543ad42002",
     "e8797b1efda9d48ed7d5fef644f8bc428d942e34"
   ]
 }

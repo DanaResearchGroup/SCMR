@@ -568,3 +568,58 @@ Mean +0.164, s.d. 0.182 (ddof 1). random_ungrouped over 5 splits: 5.53 ± 0.13 (
 random-split line at 5.37; values match the table. The 1,3_Insertion_ROR diamond lies inside
 its CGR bar (baseline below the CGR mean), as in the data. Nothing that looks like a plotting
 or data bug.
+
+## 2026-12-20 (21:06 UTC): third CGR batch (LOTO types T01 to T05 × 3 seeds)
+
+### What ran
+
+15 Chemprop CGR runs with `cgr_loto.yaml` on `loto_T01..T05_seed0..2` (leave-one-reaction-type-out),
+committed config and splits unchanged, commit c839426, model seed = split seed, run with
+`run_batch.py --jobs 4 --threads-per-job 1` (50 epochs, best-validation-loss checkpoint; dry run
+checked first: exactly these 15 jobs, all new). Batch wall time 19:38:46 to 21:03:37 UTC (85 min,
+4 rounds). 15 completed, 0 failed, no retries. Run time per run 1,182 to 1,345 s (mean epoch 23.3
+to 26.6 s). All 15 run folders have `meta.json` (status completed, `git_dirty: false`),
+`predictions.csv`, `metrics.json` and `learning_curve.csv`; MAE, RMSE and forward/reverse MAE
+recomputed from `predictions.csv` agree exactly with `metrics.json`; test rows contain only the
+left-out type. `make_figures.py` rerun afterwards (results/ regenerated; note: 54 of 69 LOTO CGR
+runs missing, T06 to T23, as expected).
+
+### Per run (test rows, kcal/mol; best epoch 0-based)
+
+| run | test rows | MAE | RMSE | fwd MAE | rev MAE | best epoch | run time (s) |
+|---|---|---|---|---|---|---|---|
+| loto_T01_seed0 | 3870 | 8.674 | 11.485 | 8.686 | 8.662 | 46 | 1214 |
+| loto_T01_seed1 | 3870 | 9.238 | 12.045 | 8.581 | 9.895 | 44 | 1187 |
+| loto_T01_seed2 | 3870 | 9.106 | 11.757 | 8.894 | 9.319 | 40 | 1215 |
+| loto_T02_seed0 | 2252 | 11.703 | 14.670 | 11.558 | 11.849 | 46 | 1345 |
+| loto_T02_seed1 | 2252 | 11.521 | 14.398 | 11.498 | 11.545 | 43 | 1250 |
+| loto_T02_seed2 | 2252 | 11.013 | 13.879 | 10.600 | 11.425 | 41 | 1199 |
+| loto_T03_seed0 | 1834 | 8.390 | 11.504 | 7.647 | 9.134 | 45 | 1182 |
+| loto_T03_seed1 | 1834 | 8.214 | 11.051 | 5.901 | 10.527 | 39 | 1196 |
+| loto_T03_seed2 | 1834 | 8.075 | 11.212 | 6.163 | 9.988 | 38 | 1246 |
+| loto_T04_seed0 | 1548 | 12.200 | 15.345 | 13.079 | 11.320 | 40 | 1315 |
+| loto_T04_seed1 | 1548 | 11.816 | 15.385 | 12.439 | 11.193 | 36 | 1292 |
+| loto_T04_seed2 | 1548 | 12.215 | 15.510 | 12.599 | 11.830 | 33 | 1287 |
+| loto_T05_seed0 | 1408 | 12.963 | 16.992 | 12.930 | 12.996 | 49 | 1336 |
+| loto_T05_seed1 | 1408 | 12.921 | 16.803 | 12.855 | 12.986 | 43 | 1322 |
+| loto_T05_seed2 | 1408 | 12.585 | 16.652 | 11.910 | 13.260 | 46 | 1338 |
+
+### LOTO per type (from `results/loto_per_type.csv`)
+
+| type | bond-change key | test reactions (rows) | CGR MAE mean ± s.d. (3 seeds) | fwd / rev MAE | mean-barrier MAE | ratio to random CGR (5.37) |
+|---|---|---|---|---|---|---|
+| T01 | XH:b1f1 XX:b0f1c1 | 1935 (3870) | 9.01 ± 0.29 | 8.72 / 9.29 | 19.75 | 1.68 |
+| T02 | XH:b1f1 XX:b0f0c2 | 1126 (2252) | 11.41 ± 0.36 | 11.22 / 11.61 | 19.27 | 2.13 |
+| T03 | XH:b1f1 XX:b0f1 | 917 (1834) | 8.23 ± 0.16 | 6.57 / 9.88 | 29.83 | 1.53 |
+| T04 | XX:b1f1c2 | 774 (1548) | 12.08 ± 0.23 | 12.71 / 11.45 | 22.50 | 2.25 |
+| T05 | XX:b1f2c1 | 704 (1408) | 12.82 ± 0.21 | 12.57 / 13.08 | 24.59 | 2.39 |
+
+Observations: on every one of the five types the CGR model is well below the mean-barrier
+baseline (roughly 40 to 70 % of it) and 1.5 to 2.4 times the random-split MAE. The seed spread is
+small (s.d. 0.16 to 0.36), much smaller than in LOFO. For T03 the reverse error is about 1.5 times
+the forward error. Not investigated in this entry.
+
+### Figure looked at
+
+`per_fold_error_loto.png`: five bars (T05, T04, T02, T01, T03 from worst to best) with seed s.d.
+error bars, mean-barrier diamonds and the random-split line at 5.37; values match the table.
