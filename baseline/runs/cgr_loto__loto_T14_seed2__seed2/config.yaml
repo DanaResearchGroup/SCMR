@@ -1,0 +1,172 @@
+regime: loto
+description: 'Chemprop v2.3.1 CGR (REAC_DIFF) with explicit hydrogens; all other settings
+  are the `chemprop train` CLI defaults of v2.3.1. Main out-of-distribution test:
+  leave-one-reaction-type-out split (one of the 23 bond-change types with at least
+  100 reactions held out; the type is never seen in training).'
+chemprop:
+  rxn_mode: REAC_DIFF
+  multi_hot_atom_featurizer_mode: V2
+  keep_h: true
+  add_h: false
+  ignore_stereo: false
+  reorder_atoms: false
+  message_hidden_dim: 300
+  message_bias: false
+  depth: 3
+  undirected: false
+  dropout: 0.0
+  aggregation: norm
+  aggregation_norm: 100
+  atom_messages: false
+  activation: RELU
+  ffn_hidden_dim: 300
+  ffn_num_layers: 1
+  batch_norm: false
+  task_type: regression
+  loss_function: null
+  metrics: null
+  tracking_metric: val_loss
+  batch_size: 64
+  warmup_epochs: 2
+  init_lr: 0.0001
+  max_lr: 0.001
+  final_lr: 0.0001
+  epochs: 50
+  patience: null
+  min_delta: 0.0
+  grad_clip: null
+  no_cache: false
+training:
+  checkpoint_selection: best_val_loss
+  val_check_every_n_epochs: 1
+sanity:
+  train_subset_n: null
+  shuffle_labels: false
+  predict_train: false
+hardware:
+  accelerator: cpu
+  num_workers: 0
+  torch_threads: 1
+run:
+  config_file: baseline/configs/cgr_loto.yaml
+  split_file: baseline/splits/loto_T14_seed2.json
+  data_file: baseline/data/processed/reactions.csv
+  runs_dir: baseline/runs
+  run_dir: baseline/runs/cgr_loto__loto_T14_seed2__seed2
+  seed: 2
+  data_seed: 2
+  pytorch_seed: 2
+chemprop_namespace:
+  accelerator: cpu
+  activation: RELU
+  activation_args: null
+  add_h: false
+  aggregation: norm
+  aggregation_norm: 100
+  alpha: 0.1
+  atom_constrainer_ffn_hidden_dim:
+  - 300
+  atom_constrainer_ffn_num_layers: 1
+  atom_descriptors_path: null
+  atom_features_path: null
+  atom_ffn_hidden_dim:
+  - 300
+  atom_ffn_num_layers: 1
+  atom_messages: false
+  atom_multiclass_num_classes: 3
+  atom_target_columns: null
+  atom_task_weights: null
+  batch_norm: false
+  batch_size: 64
+  bond_constrainer_ffn_hidden_dim:
+  - 300
+  bond_constrainer_ffn_num_layers: 1
+  bond_descriptors_path: null
+  bond_features_path: null
+  bond_ffn_hidden_dim:
+  - 300
+  bond_ffn_num_layers: 1
+  bond_multiclass_num_classes: 3
+  bond_target_columns: null
+  bond_task_weights: null
+  checkpoint: null
+  class_balance: false
+  config_path: null
+  constraints_path: null
+  constraints_to_targets: null
+  data_path: null
+  data_seed: 2
+  depth:
+  - 3
+  descriptors_columns: null
+  descriptors_path: null
+  devices: 1
+  dropout: 0.0
+  ensemble_size: 1
+  epochs: 50
+  eps: 1.0e-08
+  ffn_hidden_dim:
+  - 300
+  ffn_num_layers: 1
+  final_lr: 0.0001
+  freeze_encoder: false
+  from_foundation: null
+  frzn_ffn_layers: 0
+  grad_clip: null
+  ignore_columns: null
+  ignore_stereo: false
+  init_lr: 0.0001
+  keep_h: true
+  loss_function: null
+  max_lr: 0.001
+  message_bias: false
+  message_hidden_dim:
+  - 300
+  metrics: null
+  min_delta: 0.0
+  model_frzn: null
+  mol_target_columns: null
+  molecule_featurizers: null
+  mpn_shared: false
+  multi_hot_atom_featurizer_mode: V2
+  multiclass_num_classes: 3
+  no_atom_descriptor_scaling: false
+  no_atom_feature_scaling: false
+  no_bond_descriptor_scaling: false
+  no_bond_feature_scaling: false
+  no_cache: false
+  no_descriptor_scaling: false
+  no_header_row: false
+  num_folds: null
+  num_replicates: 1
+  num_workers: 0
+  output_dir: null
+  patience: null
+  pytorch_seed: 2
+  reaction_columns:
+  - rxn_smiles
+  remove_checkpoints: false
+  reorder_atoms: false
+  rxn_mode: REAC_DIFF
+  save_data_splits: false
+  save_smiles_splits: false
+  show_individual_scores: false
+  smiles_columns: null
+  split: RANDOM
+  split_key_molecule: 0
+  split_sizes:
+  - 0.8
+  - 0.1
+  - 0.1
+  splits_column: null
+  splits_file: null
+  target_columns:
+  - barrier
+  task_type: regression
+  task_weights: null
+  tracking_metric: val_loss
+  undirected: false
+  use_cuikmolmaker_featurization: false
+  v_kl: 0.0
+  warmup_epochs: 2
+  weight_column: null

@@ -1,0 +1,185 @@
+{
+  "1_reproduction": {
+    "random": {
+      "mae_mean": 5.369361,
+      "mae_std": 0.104268,
+      "std_over": "5 splits",
+      "n_runs_found": 5,
+      "n_runs_expected": 5
+    },
+    "random_note": "The published 2.6 kcal/mol is a scaffold-split result of the full model (pretraining, tuned hyperparameters, enthalpy input, 25-model ensemble); it is not comparable with this random-split value.",
+    "paper_full_model_mae": 2.6,
+    "scaffold": {
+      "mae_mean": 8.044242,
+      "mae_std": 0.593646,
+      "std_over": "5 splits",
+      "n_runs_found": 5,
+      "n_runs_expected": 5
+    },
+    "paper_default_first_fold_mae": 5.07,
+    "paper_final_no_transfer_mae": 4.07,
+    "criterion": "reproduced if the mean scaffold MAE over 5 splits is at most 5.57 kcal/mol; below 3.6 kcal/mol is a leakage warning, not a success",
+    "verdict": "not reproduced"
+  },
+  "2_out_of_distribution": {
+    "lofo": {
+      "pooled_by_reactions": {
+        "mae_mean": 10.998303,
+        "mae_std": 0.486098,
+        "std_over": "3 seeds",
+        "n_runs_found": 12,
+        "n_runs_expected": 12
+      },
+      "averaged_over_folds": {
+        "mae_mean": 11.611873,
+        "mae_std": 0.817106,
+        "std_over": "3 seeds",
+        "n_runs_found": 12,
+        "n_runs_expected": 12
+      },
+      "fold_mae_min": 10.220536,
+      "fold_mae_max": 14.574758
+    },
+    "loto": {
+      "pooled_by_reactions": {
+        "mae_mean": 11.078938,
+        "mae_std": 0.075095,
+        "std_over": "3 seeds",
+        "n_runs_found": 69,
+        "n_runs_expected": 69
+      },
+      "averaged_over_folds": {
+        "mae_mean": 11.391088,
+        "mae_std": 0.103582,
+        "std_over": "3 seeds",
+        "n_runs_found": 69,
+        "n_runs_expected": 69
+      },
+      "fold_mae_min": 7.63913,
+      "fold_mae_max": 18.845981
+    }
+  },
+  "3_gap_ratios": {
+    "definition": "mean CGR MAE of the regime / mean CGR MAE of the random splits",
+    "lofo_over_random_reactions": 2.048345,
+    "lofo_over_random_folds": 2.162617,
+    "loto_over_random_reactions": 2.063363,
+    "loto_over_random_folds": 2.121498
+  },
+  "4_mean_baseline": {
+    "random": {
+      "mae_mean": 24.689925,
+      "mae_std": 0.436054,
+      "std_over": "5 splits",
+      "n_runs_found": 5,
+      "n_runs_expected": 5
+    },
+    "random_ungrouped": {
+      "mae_mean": 24.518441,
+      "mae_std": 0.293603,
+      "std_over": "5 splits",
+      "n_runs_found": 5,
+      "n_runs_expected": 5
+    },
+    "scaffold": {
+      "mae_mean": 25.623873,
+      "mae_std": 1.438552,
+      "std_over": "5 splits",
+      "n_runs_found": 5,
+      "n_runs_expected": 5
+    },
+    "lofo": {
+      "mae_mean": 19.055957,
+      "mae_std": 0.006771,
+      "std_over": "3 seeds",
+      "n_runs_found": 12,
+      "n_runs_expected": 12
+    },
+    "loto": {
+      "mae_mean": 24.415579,
+      "mae_std": 0.004693,
+      "std_over": "3 seeds",
+      "n_runs_found": 69,
+      "n_runs_expected": 69
+    }
+  },
+  "5_rate_factors": {
+    "assumption": "exp(MAE/(R T)) of the mean MAE; assumes the pre-exponential factor is unaffected by the barrier error",
+    "random": {
+      "cgr": {
+        "mae_mean": 5.369361,
+        "rate_factor_300K": 8156.404282,
+        "rate_factor_1000K": 14.909038
+      },
+      "mean": {
+        "mae_mean": 24.689925,
+        "rate_factor_300K": 9.688123542154404e+17,
+        "rate_factor_1000K": 248812.331306
+      }
+    },
+    "random_ungrouped": {
+      "cgr": {
+        "mae_mean": 5.533324,
+        "rate_factor_300K": 10738.489001,
+        "rate_factor_1000K": 16.191346
+      },
+      "mean": {
+        "mae_mean": 24.518441,
+        "rate_factor_300K": 7.266351897301453e+17,
+        "rate_factor_1000K": 228241.665559
+      }
+    },
+    "scaffold": {
+      "cgr": {
+        "mae_mean": 8.044242,
+        "rate_factor_300K": 724618.859136,
+        "rate_factor_1000K": 57.283941
+      },
+      "mean": {
+        "mae_mean": 25.623873,
+        "rate_factor_300K": 4.640945523664374e+18,
+        "rate_factor_1000K": 398090.616821
+      }
+    },
+    "lofo": {
+      "cgr": {
+        "mae_mean": 10.998303,
+        "rate_factor_300K": 102824887.250663,
+        "rate_factor_1000K": 253.296665
+      },
+      "mean": {
+        "mae_mean": 19.055957,
+        "rate_factor_300K": 76204178357251.33,
+        "rate_factor_1000K": 14608.096713
+      }
+    },
+    "loto": {
+      "cgr": {
+        "mae_mean": 11.078938,
+        "rate_factor_300K": 117717308.370962,
+        "rate_factor_1000K": 263.786215
+      },
+      "mean": {
+        "mae_mean": 24.415579,
+        "rate_factor_300K": 6.114809987121033e+17,
+        "rate_factor_1000K": 216727.933427
+      }
+    }
+  },
+  "duplicate_leakage": {
+    "random_mae_mean": 5.369361,
+    "random_ungrouped_mae_mean": 5.533324,
+    "difference_ungrouped_minus_grouped": 0.163963
+  },
+  "runs_used": 194,
+  "git_commits": [
+    "03e0c1473b694f989e4482856b08d93696085a51",
+    "12ad947ff48941b08872f7c6a0b1c2657eb8098d",
+    "1b4eb864b135b362d75e1707fb4a27abdae12b01",
+    "341c38f7ec76d121421ae10ae4906b897f9bbb1f",
+    "8ed6a54c761ddddd980c848c47c5c96eb5b00184",
+    "a990cf6378eac1b81d4c5d004e1eb40fbc932329",
+    "c83942692e8afcd8a1003e2605fb6c543ad42002",
+    "e8797b1efda9d48ed7d5fef644f8bc428d942e34"
+  ]
+}

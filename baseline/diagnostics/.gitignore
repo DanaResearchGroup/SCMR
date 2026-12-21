@@ -1,0 +1,3 @@
+runs/**/checkpoints/
+runs/**/trainer_logs/
+runs/batch_logs/
