@@ -1057,7 +1057,7 @@ def results_markdown(a: Analysis, out_dir: Path, interpretation: Path | None) ->
         out += [f"## {title}", "",
                 "Sorted by CGR MAE, largest first; the five largest are marked. Ratio to random "
                 "= fold CGR MAE / mean random-split CGR MAE.", "",
-                per_fold_markdown(a.per_fold[regime], regime, n_rows=10), "",
+                per_fold_markdown(a.per_fold[regime], regime), "",
                 f"Full table: [{fname}]({fname}).", "",
                 f"<!-- INTERPRETATION: {regime.upper()} per-fold results -->", ""]
     out += ["## Sanity checks", ""]

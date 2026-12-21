@@ -47,3 +47,17 @@ def test_regime_colours_fixed_and_distinct():
     assert keys <= set(style.REGIME_COLORS)
     assert len({style.REGIME_COLORS[k] for k in keys}) == 5
     assert set(style.REGIME_LABELS) >= keys
+
+
+def test_count_label_moved_off_reference_line():
+    """A count label that would touch the minimum-size line is moved inside its bar."""
+    fig, ax = style.figure(style.SINGLE_COLUMN_CM, 4)
+    ax.set_xscale("log")
+    ax.set_xlim(1, 2000)
+    ax.set_ylim(-0.6, 2.5)
+    labels = [(v, ax.text(v * 1.1, i, f"{v}", va="center", ha="left"))
+              for i, v in enumerate([80, 687, 8])]
+    moved = mf._clear_count_labels_from_line(fig, ax, labels, 100)
+    assert moved == [labels[0][1]]
+    assert labels[0][1].get_horizontalalignment() == "right"
+    assert labels[1][1].get_horizontalalignment() == "left"

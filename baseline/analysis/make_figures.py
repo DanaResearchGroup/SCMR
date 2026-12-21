@@ -83,6 +83,30 @@ def _wrap_family(name: str, width: int = 22) -> str:
     return "\n".join(textwrap.wrap(name.replace("_", " "), width)) or name
 
 
+LABEL_LINE_GAP_PT = 2.0
+
+
+def _clear_count_labels_from_line(fig, ax, labels, x_line: float) -> list:
+    """Move count labels that would touch the vertical line at x_line inside their bar.
+
+    A label right of its bar end is kept there unless its box comes within LABEL_LINE_GAP_PT
+    of the line; such a label is drawn right-aligned just inside the bar end instead. Returns
+    the labels that were moved."""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    x_px = ax.transData.transform((x_line, 0))[0]
+    gap_px = LABEL_LINE_GAP_PT * fig.dpi / 72
+    moved = []
+    for v, txt in labels:
+        bb = txt.get_window_extent(renderer)
+        if bb.x0 - gap_px <= x_px <= bb.x1 + gap_px:
+            txt.set_x(v / 1.1)
+            txt.set_horizontalalignment("right")
+            txt.set_bbox(None)
+            moved.append(txt)
+    return moved
+
+
 def fig_family_sizes(args) -> list[Path]:
     """Horizontal bars of reactions per family (log scale) with the minimum fold size."""
     from matplotlib.patches import Patch
@@ -101,12 +125,15 @@ def fig_family_sizes(args) -> list[Path]:
     ax.set_ylim(-0.6, n + 0.5)  # one free row on top for the reference-line label
     ax.set_yticks(list(y), [_wrap_family(f) for f in fam["family"]], linespacing=0.95)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    labels = []
     for yi, v in zip(y, fam["n_reactions"]):
-        ax.text(v * 1.1, yi, f"{v}", va="center", ha="left", color=style.TEXT_PRIMARY,
-                fontsize=style.MIN_FONT_PT, zorder=4,
-                bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.0})
+        labels.append((v, ax.text(v * 1.1, yi, f"{v}", va="center", ha="left",
+                                  color=style.TEXT_PRIMARY, fontsize=style.MIN_FONT_PT,
+                                  zorder=4, bbox={"facecolor": "white", "edgecolor": "none",
+                                                  "pad": 1.0})))
     ax.axvline(min_size, ymax=(n - 0.4 + 0.6) / (n + 1.1), color=style.REFERENCE_LINE_COLOR,
                linestyle=(0, (3, 2)), linewidth=0.8, zorder=3)
+    _clear_count_labels_from_line(fig, ax, labels, min_size)
     ax.text(min_size, n - 0.1, f"minimum fold size ({min_size})", va="center", ha="center",
             color=style.TEXT_PRIMARY, fontsize=style.MIN_FONT_PT)
     ax.grid(axis="x", which="major")

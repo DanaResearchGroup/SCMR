@@ -805,3 +805,83 @@ investigated in this entry.
 `per_fold_error_loto.png`: twenty-one bars (T11, T21, T10, T20, T09, T06, T05, T04, T18, T02, T19,
 T14, T08, T07, T12, T17, T16, T01, T13, T03, T15 from worst to best) with seed s.d. error bars,
 mean-barrier diamonds and the random-split line at 5.37; values match the table.
+
+## 2026-12-21 (03:14 UTC): last CGR batch (LOTO T22, T23), analysis and write-up
+
+### What ran
+
+6 Chemprop CGR runs with `cgr_loto.yaml` on `loto_T22_seed0..2` and `loto_T23_seed0..2`,
+committed config and splits unchanged, commit 03e0c14, model seed = split seed,
+`run_batch.py --jobs 4 --threads-per-job 1` (dry run checked first: exactly these 6 jobs, all
+new; no other training process was running). Batch wall time 02:17:38 to 03:04:03 UTC (2
+rounds). 6 completed, 0 failed, no retries. Run time per run 1,331 to 1,473 s. All 6 run folders
+have `meta.json` (status completed), `predictions.csv`, `metrics.json` and `learning_curve.csv`
+(50 epochs); test MAE recomputed from `predictions.csv` equals `metrics.json`; test rows contain
+only the left-out type.
+
+`git_dirty` is `false` for the four runs that started at 02:17 and `true` for
+`loto_T23_seed1` and `loto_T23_seed2`, which started at 02:41. Cause: while the batch ran,
+tracked files under `baseline/analysis/` and `baseline/tests/` were edited (the analysis changes
+of this entry). Nothing under `baseline/src/`, `baseline/configs/`, `baseline/splits/` or
+`baseline/data/` was modified (checked with `git diff --stat` after the batch), and the split
+and data sha256 in `meta.json` match. The runs were not repeated.
+
+| run | test rows | MAE | RMSE | fwd MAE | rev MAE | best epoch | run time (s) |
+|---|---|---|---|---|---|---|---|
+| loto_T22_seed0 | 224 | 7.549 | 10.787 | 8.280 | 6.819 | 48 | 1438 |
+| loto_T22_seed1 | 224 | 7.896 | 10.570 | 7.674 | 8.117 | 24 | 1443 |
+| loto_T22_seed2 | 224 | 7.961 | 10.707 | 7.704 | 8.218 | 49 | 1473 |
+| loto_T23_seed0 | 220 | 8.390 | 11.283 | 11.333 | 5.447 | 47 | 1441 |
+| loto_T23_seed1 | 220 | 8.875 | 11.479 | 11.851 | 5.899 | 36 | 1333 |
+| loto_T23_seed2 | 220 | 8.989 | 12.315 | 12.869 | 5.110 | 33 | 1331 |
+
+Per type (`results/loto_per_type.csv`): T22 (`XH:b1f1 XX:b0f0c3`, 112 reactions) 7.80 ± 0.22,
+mean-barrier 29.58, ratio to random 1.45; T23 (`XX:b0f1c1`, 110 reactions) 8.75 ± 0.32,
+mean-barrier 32.51, ratio 1.63, forward 12.02 against reverse 5.49.
+
+### Analysis (plan action 8)
+
+- `make_figures.py` on all 194 runs (96 CGR, 96 mean baseline, 2 sanity): no missing, failed or
+  incomplete runs, no warnings (only note: `batch_logs` ignored).
+- Headline numbers recomputed by an independent throw-away script (plain csv reading, not
+  importing `make_tables.py`) from every `predictions.csv`: all MAE means, standard deviations,
+  both LOFO/LOTO poolings, ratios and rate factors agree with `summary.csv` and `headline.json`
+  to within 5e-9 (the rounding of the CSV). LOTO: 11.08 ± 0.08 pooled, 11.39 ± 0.10 averaged
+  over types, range 7.64 to 18.85; LOTO/random 2.06 and 2.12.
+- Figures: every PNG looked at. Fixed: in `family_sizes` the count label "61" touched the
+  dashed minimum-size line; a count label that would come within 2 pt of the line is now drawn
+  inside the end of its bar (`_clear_count_labels_from_line`, with a test). RESULTS.md now lists
+  all 23 types in the LOTO table (it was cut at 10); the table was already sorted by CGR MAE.
+  No other defect found (axis labels with units, regime colours, parity diagonal and MAE,
+  mean-baseline markers and random-split line all present).
+- New `analysis/worst_cases.py` (output `results/worst_cases/`, with `SUMMARY.md`; tests in
+  `tests/test_worst_cases.py`). Main observations (23 folds; weak evidence): the five worst
+  types are all heavy-atom-only (9 such types average 13.76, 14 H-transfer types 9.87;
+  Spearman rho -0.67, permutation p 0.001); they are not harder in distribution (random-split
+  MAE of the same rows 5.55 against 5.38); the fold's barrier shift from the training mean
+  does not predict the error (rho -0.06 with the mean-barrier MAE); left-out predictions are
+  pulled towards the mean (slope 0.822 against 0.942 for random splits). Concrete groups:
+  nitrile to isonitrile (T11, over-predicted in both directions), vinylidene to alkyne (reverse
+  of T20 and of part of Singlet_Carbene_Intra_Disproportionation, predicted 32.8 and 42.2 for
+  references 13.1 and 11.8), aromatic rings closing to bicyclic valence isomers (T21 forward,
+  under-predicted), and carbene insertion into C-O bonds of alcohols and ethers (15 of the 20
+  worst LOTO rows, all T09 reverse, references 88 to 104, predicted 10 to 26).
+- Qualifiers: 1,3_Insertion_ROR CGR 10.94 against mean baseline 9.79 (seeds 7.94, 13.02,
+  11.85); best epoch at or after 40 in 74 of 96 CGR runs, training loss still falling; LOTO
+  seed s.d. (root-mean-square 0.78) small against the s.d. of type means (2.91), LOFO 1.65
+  against 2.00.
+
+### Write-up (plan action 9)
+
+`results/notes/interpretation.md` (included in RESULTS.md), `results/notes/progress_report_paragraph.md`
+(draft, with the source of every number), README status, results table and definition of done.
+Not done: joining the PCCP 2025 difficulty subsets (`RDB7_refined.xlsx`) to the predictions.
+
+### Regeneration
+
+All outputs of `make_figures.py` and `worst_cases.py` deleted (kept: `notes/`, `bond_change/`,
+`family_counts.csv`, `lofo_folds.csv`, `loto_folds.csv`, `reaction_type_counts.csv`) and
+regenerated; a second run of both gives byte-identical files (46 files, md5 compared, PNG and
+PDF included).
+
+Full pytest suite at the end of the session: `183 passed` in 85 s.
