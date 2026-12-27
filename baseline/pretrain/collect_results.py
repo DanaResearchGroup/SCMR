@@ -5,22 +5,26 @@ Usage (from the repository root):
     python baseline/pretrain/collect_results.py
 
 Reads baseline/pretrain/runs/ and, as reference, baseline/runs/cgr_scaffold__* and
-baseline/runs/cgr_loto__*_seed0__seed0 (read only). Every metric is recomputed from predictions.csv
+baseline/runs/cgr_loto__* (read only). Every metric is recomputed from predictions.csv
 with compute_metrics of baseline/src/common.py. Any subset of runs may be present; missing, failed and
 incomplete ones are listed. Output in baseline/pretrain/results/:
 
   scaffold_runs.csv          (a) per split, variant and direction: metrics and paired difference
   scaffold_summary.csv       (a) mean, s.d. over splits and the verdict per variant
   stages.csv                 (b) every stage: test and validation MAE at its own level of theory
-  loto_per_type.csv          (c) per type, without pretraining and strict
-  loto_summary.csv           (c) MAE pooled over reactions and averaged over types
-  no_training_references.csv (d) raw and linearly fitted wB97X-D3 barriers against coupled cluster
-  missing_runs.csv           (e) expected runs that are not usable, and why
+  loto_runs.csv              (c) per type, seed and direction, without pretraining and strict
+  loto_per_type.csv          (c) per type: mean and s.d. over seeds
+  loto_summary.csv           (c) MAE pooled over reactions and averaged over types, per seed and mean
+  match_groups.csv           (d) test MAE of reactions with and without a B97-D3 match
+  no_training_references.csv (e) raw and linearly fitted wB97X-D3 barriers against coupled cluster
+  missing_runs.csv           (f) expected runs that are not usable, and why
   TABLES.md                  all of the above as tables (generated, no interpretation)
 
 Conventions as in baseline/analysis/make_tables.py: MAE in kcal/mol on test rows, both directions
 unless stated; "a ± b" is mean ± sample standard deviation (ddof = 1); "pooled over reactions" puts the
-test rows of all types into one set; "averaged over types" weights every type equally.
+test rows of all types into one set; "averaged over types" weights every type equally. Leave one type out has three seeds: pooling and
+averaging are done within a seed, then mean and s.d. are taken over seeds. Only (type, seed) pairs with
+both runs enter the summaries and the paired differences.
 """
 
 from __future__ import annotations
@@ -47,6 +51,7 @@ PROCESSED = REPO / "baseline" / "data" / "processed"
 OUT = REPO / "baseline" / "pretrain" / "results"
 
 SCAFFOLD_SEEDS = range(5)
+LOTO_SEEDS = (0, 1, 2)
 FULLLR_SEEDS = (0, 1)
 CRITERION = mt.PAPER["criterion_max_mae"]  # 5.57
 MATERIAL = 0.5  # kcal/mol, threshold fixed in the design section of README.md
@@ -58,8 +63,9 @@ LEVELS = {"b97d3": "B97-D3", "wb97xd3": "ωB97X-D3", "cc": "CCSD(T)-F12a", "cc_f
 # --------------------------------------------------------------------------------------------
 # Expected runs
 # --------------------------------------------------------------------------------------------
-def loto_targets(splits_dir: Path) -> list[str]:
-    return sorted(p.stem for p in splits_dir.glob("loto_T*_seed0.json"))
+def loto_targets(splits_dir: Path) -> list[tuple[str, int]]:
+    """(split name, seed) of every leave-one-type-out split."""
+    return [(p.stem, k) for k in LOTO_SEEDS for p in sorted(splits_dir.glob(f"loto_T*_seed{k}.json"))]
 
 
 def expected_runs(splits_dir: Path) -> pd.DataFrame:
@@ -71,7 +77,7 @@ def expected_runs(splits_dir: Path) -> pd.DataFrame:
                      "target": target})
 
     scaffold = [(f"scaffold_seed{k}", k) for k in SCAFFOLD_SEEDS]
-    for kind, targets in (("scaffold", scaffold), ("loto", [(t, 0) for t in loto_targets(splits_dir)])):
+    for kind, targets in (("scaffold", scaffold), ("loto", loto_targets(splits_dir))):
         for t, k in targets:
             add(f"cgr_{kind}__{t}__seed{k}", "ref", "none", "cc", t, "reference")
             for level in ("b97d3", "wb97xd3", "cc"):
@@ -201,6 +207,9 @@ def scaffold_tables(runs: dict[str, dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
         n_lower = int((s["difference_to_none"] < 0).sum())
         rec = {"variant": v, "n_splits": n, "mae_mean": mean, "mae_sd": sd, "n_pairs": n_pairs,
                "difference_mean": d_mean, "difference_sd": d_sd, "n_splits_lower": n_lower}
+        for d in ("forward", "reverse"):
+            x = per_split[(per_split["variant"] == v) & (per_split["direction"] == d)]
+            rec[f"mae_{d}_mean"], rec[f"mae_{d}_sd"] = mt._mean_std(x["mae"])
         rec["at_most_criterion"] = (("yes" if mean <= CRITERION else "no") if n == n_all
                                     else f"not available ({n} of {n_all} splits)")
         if v == "none":
@@ -250,48 +259,150 @@ def stage_table(expected: pd.DataFrame, runs: dict[str, dict]) -> pd.DataFrame:
 # --------------------------------------------------------------------------------------------
 # (c) leave one type out
 # --------------------------------------------------------------------------------------------
-def loto_tables(runs: dict[str, dict], targets: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    rows, pooled = [], {"none": [], "strict": []}
-    for t in targets:
-        ref, strict = runs.get(f"cgr_loto__{t}__seed0"), runs.get(f"pt_strict_cc__{t}__seed0")
+def test_rows(run: dict[str, Any]) -> pd.DataFrame:
+    return run["pred"][run["pred"]["split"] == "test"]
+
+
+def loto_pair(runs: dict[str, dict], target: str, k: int) -> tuple[dict | None, dict | None]:
+    return runs.get(f"cgr_loto__{target}__seed{k}"), runs.get(f"pt_strict_cc__{target}__seed{k}")
+
+
+def loto_runs_table(runs: dict[str, dict], targets: list[tuple[str, int]]) -> pd.DataFrame:
+    rows = []
+    for t, k in targets:
+        ref, strict = loto_pair(runs, t, k)
         some = ref or strict
-        rows.append({
-            "target": t, "rxn_type": t.split("_")[1],
-            "rxn_type_key": some["meta"].get("test_type_key") if some else None,
-            "n_test_rows": part_metrics(some, "test", "all")["n"] if some else np.nan,
-            **{f"mae_{v}{'' if d == 'all' else '_' + d}": mae(run, "test", d)
-               for v, run in (("none", ref), ("strict", strict)) for d in mt.DIRECTIONS},
-            "difference": mae(strict) - mae(ref)})
-        if ref and strict:  # both or neither, so the pooled numbers are paired
-            for v, run in (("none", ref), ("strict", strict)):
-                pooled[v].append(run["pred"][run["pred"]["split"] == "test"])
-    per_type = pd.DataFrame(rows)
-    n_types = len(pooled["none"])
-    summary = []
-    if n_types:
-        both = per_type[per_type["difference"].notna()]
         for d in mt.DIRECTIONS:
-            suffix = "" if d == "all" else f"_{d}"
-            rec = {"direction": d, "n_types": n_types, "n_types_expected": len(targets)}
-            for v in ("none", "strict"):
-                p = pd.concat(pooled[v])
-                p = p if d == "all" else p[p["direction"] == d]
-                rec[f"pooled_{v}"] = compute_metrics(p["true"], p["predicted"])["mae"]
-                rec[f"averaged_{v}"] = float(both[f"mae_{v}{suffix}"].mean())
-            rec["pooled_difference"] = rec["pooled_strict"] - rec["pooled_none"]
-            rec["averaged_difference"] = rec["averaged_strict"] - rec["averaged_none"]
-            rec["n_types_lower"] = int((both[f"mae_strict{suffix}"] < both[f"mae_none{suffix}"]).sum())
-            rec["narrows_error"] = (("yes" if rec["pooled_difference"] < -MATERIAL else "no")
-                                    if n_types == len(targets)
-                                    else f"not available ({n_types} of {len(targets)} types)")
-            summary.append(rec)
-    return per_type, pd.DataFrame(summary, columns=[
-        "direction", "n_types", "n_types_expected", "pooled_none", "pooled_strict", "pooled_difference",
-        "averaged_none", "averaged_strict", "averaged_difference", "n_types_lower", "narrows_error"])
+            rows.append({"target": t, "rxn_type": t.split("_")[1], "seed": k,
+                         "rxn_type_key": some["meta"].get("test_type_key") if some else None, "direction": d,
+                         "n_test_rows": part_metrics(some, "test", d)["n"] if some else np.nan,
+                         "mae_none": mae(ref, "test", d), "mae_strict": mae(strict, "test", d),
+                         "difference": mae(strict, "test", d) - mae(ref, "test", d)})
+    return pd.DataFrame(rows, columns=["target", "rxn_type", "seed", "rxn_type_key", "direction", "n_test_rows",
+                                       "mae_none", "mae_strict", "difference"])
+
+
+def loto_per_type(loto_runs: pd.DataFrame) -> pd.DataFrame:
+    """Mean and s.d. over the seeds present; the difference uses the seeds with both runs."""
+    rows = []
+    for t, g in loto_runs[loto_runs["direction"] == "all"].groupby("rxn_type", sort=True):
+        rec = {"rxn_type": t, "rxn_type_key": next((x for x in g["rxn_type_key"] if x), None),
+               "n_test_rows": g["n_test_rows"].max()}
+        for c in ("mae_none", "mae_strict", "difference"):
+            rec[f"{c}_mean"], rec[f"{c}_sd"] = mt._mean_std(g[c])
+            rec[f"n_seeds_{c.removeprefix('mae_')}"] = int(g[c].notna().sum())
+        rows.append(rec)
+    return pd.DataFrame(rows, columns=["rxn_type", "rxn_type_key", "n_test_rows", "mae_none_mean", "mae_none_sd",
+                                       "n_seeds_none", "mae_strict_mean", "mae_strict_sd", "n_seeds_strict",
+                                       "difference_mean", "difference_sd", "n_seeds_difference"])
+
+
+LOTO_VALUES = [f"{how}_{x}" for how in ("pooled", "averaged") for x in ("none", "strict", "difference")]
+
+
+def loto_summary_table(runs: dict[str, dict], targets: list[tuple[str, int]]) -> pd.DataFrame:
+    """One row per seed and direction (types with both runs), then mean and s.d. over the seeds."""
+    rows = []
+    for k in LOTO_SEEDS:
+        pairs = [loto_pair(runs, t, s) for t, s in targets if s == k]
+        both = [p for p in pairs if p[0] and p[1]]
+        if not both:
+            continue
+        for d in mt.DIRECTIONS:
+            rec = {"seed": str(k), "direction": d, "n_types": len(both), "n_types_expected": len(pairs)}
+            for i, v in enumerate(("none", "strict")):
+                pooled = mt._subset(pd.concat([test_rows(p[i]) for p in both]), d)
+                rec[f"pooled_{v}"] = compute_metrics(pooled["true"], pooled["predicted"])["mae"]
+                rec[f"averaged_{v}"] = float(np.mean([mae(p[i], "test", d) for p in both]))
+            for how in ("pooled", "averaged"):
+                rec[f"{how}_difference"] = rec[f"{how}_strict"] - rec[f"{how}_none"]
+            rec["n_types_lower"] = sum(mae(b, "test", d) < mae(a, "test", d) for a, b in both)
+            rows.append(rec)
+    per_seed = pd.DataFrame(rows, columns=["seed", "direction", "n_types", "n_types_expected", *LOTO_VALUES,
+                                           "n_types_lower"])
+    out = []
+    for d in mt.DIRECTIONS:
+        g = per_seed[per_seed["direction"] == d]
+        if len(g):
+            stats = {c: mt._mean_std(g[c]) for c in LOTO_VALUES}
+            out += [{"seed": what, "direction": d, "n_types": g["n_types"].sum(),
+                     "n_types_expected": len(targets), **{c: v[i] for c, v in stats.items()}}
+                    for i, what in enumerate(("mean", "sd"))]
+    return pd.concat([per_seed, pd.DataFrame(out)], ignore_index=True) if out else per_seed
+
+
+def loto_verdict(summary: pd.DataFrame) -> str:
+    """The design's rule on the mean over the seeds present of the pooled paired difference."""
+    s = summary[summary["direction"] == "all"].set_index("seed")
+    if s.empty:
+        return "not available yet (no chain with both runs)"
+    seeds = [x for x in s.index if x not in ("mean", "sd")]
+    m = s.loc["mean"]
+    n_full = sum(s.loc[x, "n_types"] == s.loc[x, "n_types_expected"] for x in seeds)
+    verdict = "yes" if m["pooled_difference"] < -MATERIAL else "no"
+    if m["n_types"] < m["n_types_expected"]:
+        verdict += ", provisional"
+    return (f"{verdict} (mean difference {signed(m['pooled_difference'])} over {len(seeds)} of {len(LOTO_SEEDS)} "
+            f"seeds, {n_full} of them with all types; {int(m['n_types'])} of {int(m['n_types_expected'])} chains)")
 
 
 # --------------------------------------------------------------------------------------------
-# (d) references without training
+# (d) test reactions with and without a B97-D3 match
+# --------------------------------------------------------------------------------------------
+GROUPS = {True: "with match", False: "without match"}
+
+
+def matched_cc_reactions(processed: Path) -> tuple[set[str] | None, str]:
+    """Coupled-cluster reaction IDs named in cc_match of the B97-D3 table; (None, note) without it."""
+    path = processed / "reactions_b97d3.csv"
+    if not path.is_file():
+        return None, f"{path.name} not found; run prepare_dft.py"
+    col = pd.read_csv(path, usecols=["cc_match"], dtype=str, keep_default_na=False)["cc_match"]
+    return {r for m in col.unique() if m for r in m.split(";")}, ""
+
+
+def match_table(runs: dict[str, dict], targets: list[tuple[str, int]], matched: set[str]) -> pd.DataFrame:
+    """MAE per group: scaffold per split, LOTO per seed (pooled over the types with both runs), and
+    mean and s.d. over splits or seeds. Differences are paired."""
+    rows = []
+
+    def add(set_name, replicate, frames):
+        """frames: variant -> test rows (None = run not available)."""
+        for flag, group in GROUPS.items():
+            rec = {"set": set_name, "replicate": replicate, "group": group}
+            for v, f in frames.items():
+                if f is None:
+                    continue
+                f = f[f["reaction_id"].isin(matched) == flag]
+                rec["n_rows"] = len(f)
+                m = compute_metrics(f["true"], f["predicted"])["mae"]
+                rec[v] = np.nan if m is None else m
+            for v in ("strict", "alldft"):
+                rec[f"{v}_difference"] = rec.get(v, np.nan) - rec.get("none", np.nan)
+            rows.append(rec)
+
+    for k in SCAFFOLD_SEEDS:
+        found = {v: runs.get(scaffold_run_name(v, k)) for v in ("none", "strict", "alldft")}
+        if any(found.values()):
+            add("scaffold", f"seed {k}", {v: test_rows(x) if x else None for v, x in found.items()})
+    for k in LOTO_SEEDS:
+        both = [p for p in (loto_pair(runs, t, s) for t, s in targets if s == k) if p[0] and p[1]]
+        if both:
+            add("loto", f"seed {k}", {v: pd.concat([test_rows(p[i]) for p in both])
+                                      for i, v in enumerate(("none", "strict"))})
+    values = ["none", "strict", "alldft", "strict_difference", "alldft_difference"]
+    df = pd.DataFrame(rows, columns=["set", "replicate", "group", "n_rows", *values])
+    df[values] = df[values].astype(float)
+    out = []
+    for (set_name, group), g in df.groupby(["set", "group"], sort=False):
+        stats = {c: mt._mean_std(g[c]) for c in values}
+        out += [{"set": set_name, "replicate": what, "group": group, **{c: v[i] for c, v in stats.items()}}
+                for i, what in enumerate(("mean", "sd"))]
+    return pd.concat([df, pd.DataFrame(out)], ignore_index=True) if out else df
+
+
+# --------------------------------------------------------------------------------------------
+# (e) references without training
 # --------------------------------------------------------------------------------------------
 def reference_table(splits_dir: Path, targets: list[str], processed: Path) -> tuple[pd.DataFrame, pd.DataFrame, str]:
     """(per target, pooled over LOTO targets, note). The fit is ordinary least squares of the
@@ -341,6 +452,10 @@ def signed(x) -> str:
     return "n/a" if x is None or pd.isna(x) else f"{x:+.2f}"
 
 
+def signed_pm(mean, sd) -> str:
+    return "n/a" if mean is None or pd.isna(mean) else f"{signed(mean)} ± {mt.fmt(sd)}"
+
+
 def cell(x) -> str:
     return "" if x is None or pd.isna(x) else str(int(x)) if isinstance(x, (float, np.floating)) else str(x)
 
@@ -352,7 +467,7 @@ def tables_md(t: dict[str, Any]) -> str:
            "a ± b is mean ± sample s.d. (ddof = 1); differences are with minus without pretraining, "
            "negative = lower error with pretraining; n/a = run not available.", ""]
     n_exp, n_ok = t["n_expected"], t["n_usable"]
-    out += [f"Usable runs: {n_ok} of {n_exp} expected (section e).", "",
+    out += [f"Usable runs: {n_ok} of {n_exp} expected (section f).", "",
             "## (a) Scaffold splits: test MAE against coupled cluster", ""]
     ps = t["scaffold_runs"]
     rows = []
@@ -368,10 +483,12 @@ def tables_md(t: dict[str, Any]) -> str:
     rows = [[VARIANTS[r.variant], r.n_splits, mt.fmt_pm(r.mae_mean, r.mae_sd), r.at_most_criterion,
              "" if r.variant == "none" else
              ("n/a" if pd.isna(r.difference_mean) else f"{signed(r.difference_mean)} ± {mt.fmt(r.difference_sd)}"),
-             "" if r.variant == "none" else f"{r.n_splits_lower} of {r.n_pairs}", r.helps_materially]
+             "" if r.variant == "none" else f"{r.n_splits_lower} of {r.n_pairs}",
+             mt.fmt_pm(r.mae_forward_mean, r.mae_forward_sd), mt.fmt_pm(r.mae_reverse_mean, r.mae_reverse_sd),
+             r.helps_materially]
             for r in t["scaffold_summary"].itertuples()]
     out += [mt.md_table(["variant", "splits", "MAE", f"mean at most {CRITERION}", "paired difference",
-                         "splits lower", f"helps materially (more than {MATERIAL} lower, all splits lower)"], rows),
+                         "splits lower", "MAE forward", "MAE reverse", f"helps materially (more than {MATERIAL} lower, all splits lower)"], rows),
             "", f"Reading rule of the design: {t['scaffold_reading']}", ""]
 
     out += ["## (b) Stages: MAE of every stage at its own level of theory", "",
@@ -388,27 +505,73 @@ def tables_md(t: dict[str, Any]) -> str:
         out += [mt.md_table(["run", "level", "test rows", "test MAE", "forward", "reverse", "val MAE",
                              "best epoch", "epochs", "run time (s)"], rows), ""]
 
-    out += ["## (c) Leave one type out, seed 0", ""]
+    lr = t["loto_runs"]
+    n_chains = int(lr.loc[lr["direction"] == "all", "difference"].notna().sum())
+    out += ["## (c) Leave one type out", "",
+            f"Chains with both runs (without pretraining and strict stage 3): {n_chains} of {t['n_loto']}. "
+            "Per type: mean ± s.d. over the seeds present of each model; the difference uses only seeds with both "
+            "runs, so with missing seeds it need not equal the difference of the two means.", ""]
     rows = [[r.rxn_type, f"`{r.rxn_type_key}`" if r.rxn_type_key else "", cell(r.n_test_rows),
-             mt.fmt(r.mae_none), mt.fmt(r.mae_strict), signed(r.difference)] for r in t["loto_per_type"].itertuples()]
-    out += [mt.md_table(["type", "key", "test rows", "none", "strict", "strict - none"], rows), ""]
+             mt.fmt_pm(r.mae_none_mean, r.mae_none_sd), mt.fmt_pm(r.mae_strict_mean, r.mae_strict_sd),
+             signed_pm(r.difference_mean, r.difference_sd),
+             f"{r.n_seeds_none} / {r.n_seeds_strict} / {r.n_seeds_difference}"]
+            for r in t["loto_per_type"].itertuples()]
+    out += [mt.md_table(["type", "key", "test rows", "none", "strict", "strict - none",
+                         "seeds (none / strict / both)"], rows), ""]
     ls = t["loto_summary"]
     if ls.empty:
-        out += ["Pooled values: not available yet (no type with both runs).", ""]
+        out += ["Pooled values: not available yet (no chain with both runs).", ""]
     else:
-        rows = [[r.direction, f"{r.n_types} of {r.n_types_expected}", mt.fmt(r.pooled_none), mt.fmt(r.pooled_strict),
-                 signed(r.pooled_difference), mt.fmt(r.averaged_none), mt.fmt(r.averaged_strict),
-                 signed(r.averaged_difference), r.n_types_lower] for r in ls.itertuples()]
-        verdict = ls.loc[ls["direction"] == "all", "narrows_error"].iloc[0]
-        out += ["Types with both runs only.", "",
-                mt.md_table(["rows", "types", "pooled: none", "pooled: strict", "difference", "averaged: none",
-                             "averaged: strict", "difference", "types lower"], rows), "",
-                f"Strict pretraining narrows the error on unseen types (pooled MAE lower by more than {MATERIAL}): "
-                f"{verdict}.", ""]
+        rows = []
+        for d in mt.DIRECTIONS:
+            g = ls[ls["direction"] == d].set_index("seed")
+            for seed in g.index.drop("sd"):
+                x, sd = g.loc[seed], g.loc["sd"]
+                def show(c, f=mt.fmt, f_pm=mt.fmt_pm):
+                    return f_pm(x[c], sd[c]) if seed == "mean" else f(x[c])
+                rows.append([seed if seed != "mean" else "mean ± s.d.", d,
+                             f"{int(x['n_types'])} of {int(x['n_types_expected'])}",
+                             show("pooled_none"), show("pooled_strict"), show("pooled_difference", signed, signed_pm),
+                             show("averaged_none"), show("averaged_strict"),
+                             show("averaged_difference", signed, signed_pm), cell(x["n_types_lower"])])
+        out += ["Only types with both runs in a seed enter that seed's row (chains = types, summed over seeds in "
+                "the mean rows). While types are missing, seeds may cover different types.", "",
+                mt.md_table(["seed", "rows", "chains", "pooled: none", "pooled: strict", "difference",
+                             "averaged: none", "averaged: strict", "difference", "types lower"], rows), ""]
+    out += [f"Strict pretraining narrows the error on unseen types (mean over seeds of the pooled MAE lower by more "
+            f"than {MATERIAL}, paired): {t['loto_verdict']}.", ""]
 
-    out += ["## (d) References that need no training", "",
+    out += ["## (d) Test reactions with and without a B97-D3 match", "",
+            "A coupled-cluster reaction has a match when a B97-D3 reaction has the same connectivity key, forward or "
+            "reversed (`cc_match`). LOTO: pooled over the types with both runs. Differences are paired.", ""]
+    mg = t["match_groups"]
+    if t["match_note"] or mg.empty:
+        out += [f"Not available: {t['match_note'] or 'no usable run'}.", ""]
+    for set_name, title in (("scaffold", "Scaffold splits"), ("loto", "Leave one type out")):
+        g = mg[mg["set"] == set_name]
+        if g.empty:
+            if not t["match_note"] and len(mg):
+                out += [f"{title}: not available yet.", ""]
+            continue
+        cols = ["none", "strict", "strict_difference"]
+        cols += ["alldft", "alldft_difference"] if set_name == "scaffold" else []
+        rows = []
+        for group in GROUPS.values():
+            x = g[g["group"] == group].set_index("replicate")
+            for rep in x.index.drop("sd"):
+                row = [rep if rep != "mean" else "mean ± s.d.", group, cell(x.loc[rep, "n_rows"])]
+                for c in cols:
+                    f, f_pm = (signed, signed_pm) if c.endswith("difference") else (mt.fmt, mt.fmt_pm)
+                    row.append(f_pm(x.loc[rep, c], x.loc["sd", c]) if rep == "mean" else f(x.loc[rep, c]))
+                rows.append(row)
+        heads = [c.replace("_difference", " - none") for c in cols]
+        out += [f"{title}:", "", mt.md_table(["split" if set_name == "scaffold" else "seed", "test reactions",
+                                             "test rows", *heads], rows), ""]
+
+    out += ["## (e) References that need no training", "",
             "ωB97X-D3 barrier against the coupled-cluster barrier on the test rows: raw, and after an ordinary "
-            "least-squares fit on the training rows of the split (both directions).", ""]
+            "least-squares fit on the training rows of the split (both directions). Leave one type out: seed 0 "
+            "(the test rows are the same for every seed).", ""]
     if t["references"].empty:
         out += [f"Not available: {t['references_note'] or 'no split files found'}.", ""]
     else:
@@ -424,7 +587,7 @@ def tables_md(t: dict[str, Any]) -> str:
             out.append(line)
         out.append("")
 
-    out += ["## (e) Missing, failed and incomplete runs", ""]
+    out += ["## (f) Missing, failed and incomplete runs", ""]
     miss = t["missing"]
     if miss.empty:
         out += ["None.", ""]
@@ -443,12 +606,24 @@ def collect(pt_runs: Path, ref_runs: Path, splits_dir: Path, processed: Path, ou
     t["scaffold_runs"], t["scaffold_summary"] = scaffold_tables(runs)
     t["scaffold_reading"] = scaffold_reading(t["scaffold_summary"])
     t["stages"] = stage_table(expected, runs)
-    t["loto_per_type"], t["loto_summary"] = loto_tables(runs, loto)
+    t["n_loto"] = len(loto)
+    t["loto_runs"] = loto_runs_table(runs, loto)
+    t["loto_per_type"] = loto_per_type(t["loto_runs"])
+    t["loto_summary"] = loto_summary_table(runs, loto)
+    t["loto_verdict"] = loto_verdict(t["loto_summary"])
+    matched, t["match_note"] = matched_cc_reactions(processed)
+    t["match_groups"] = match_table(runs, loto if matched is not None else [], matched or set())
+    if matched is None:
+        t["match_groups"] = t["match_groups"].iloc[:0]
     t["references"], t["references_summary"], t["references_note"] = reference_table(
-        splits_dir, [f"scaffold_seed{k}" for k in SCAFFOLD_SEEDS] + loto, processed)
-    for key, name in (("scaffold_runs", "scaffold_runs"), ("scaffold_summary", "scaffold_summary"),
-                      ("stages", "stages"), ("loto_per_type", "loto_per_type"), ("loto_summary", "loto_summary"),
-                      ("references", "no_training_references"), ("missing", "missing_runs")):
+        splits_dir, [f"scaffold_seed{k}" for k in SCAFFOLD_SEEDS] + [n for n, k in loto if k == 0], processed)
+    files = (("scaffold_runs", "scaffold_runs"), ("scaffold_summary", "scaffold_summary"),
+                      ("stages", "stages"), ("loto_runs", "loto_runs"),
+             ("loto_per_type", "loto_per_type"), ("loto_summary", "loto_summary"),
+             ("match_groups", "match_groups"),
+                      ("references", "no_training_references"), ("missing", "missing_runs"))
+    t["n_files"] = len(files)
+    for key, name in files:
         mt.write_csv(t[key], out_dir / f"{name}.csv")
     (out_dir / "TABLES.md").write_text(tables_md(t))
     return t
@@ -464,7 +639,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     t = collect(args.runs_dir, args.reference_runs_dir, args.splits_dir, args.processed_dir, args.out_dir)
     print(f"{t['n_usable']} of {t['n_expected']} expected runs usable, {len(t['missing'])} listed as missing or "
-          f"unusable; wrote {args.out_dir}/TABLES.md and 7 CSV files")
+          f"unusable; wrote {args.out_dir}/TABLES.md and {t['n_files']} CSV files")
     for n in t["notes"]:
         print(f"note: {n}")
     return 0
