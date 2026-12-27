@@ -1,1 +1,25 @@
 run,set,variant,level,target,n_test,test_mae,test_mae_forward,test_mae_reverse,val_mae,best_epoch,epochs,run_time_s,init_from
+pt_strict_b97d3__scaffold_seed0__seed0,"strict, scaffold",strict,b97d3,scaffold_seed0,3222,7.894050324,7.665383264,8.122717384,7.760409272,30,50,1638.799,
+pt_strict_wb97xd3__scaffold_seed0__seed0,"strict, scaffold",strict,wb97xd3,scaffold_seed0,2386,7.246825865,6.85787206,7.635779669,7.993777082,2,50,1294.304,pt_strict_b97d3__scaffold_seed0__seed0
+pt_strict_cc__scaffold_seed0__seed0,"strict, scaffold",strict,cc,scaffold_seed0,2386,7.094155433,6.764771402,7.423539464,7.904712705,4,50,1163.789,pt_strict_wb97xd3__scaffold_seed0__seed0
+pt_strict_b97d3__scaffold_seed1__seed1,"strict, scaffold",strict,b97d3,scaffold_seed1,3278,8.837540829,8.430288154,9.244793505,7.919709385,27,50,1622.473,
+pt_strict_wb97xd3__scaffold_seed1__seed1,"strict, scaffold",strict,wb97xd3,scaffold_seed1,2388,8.230927458,8.00703045,8.454824466,7.657567344,5,50,1268.898,pt_strict_b97d3__scaffold_seed1__seed1
+pt_strict_cc__scaffold_seed1__seed1,"strict, scaffold",strict,cc,scaffold_seed1,2388,7.946678003,7.743949745,8.149406262,7.272982353,1,50,1178.989,pt_strict_wb97xd3__scaffold_seed1__seed1
+pt_strict_b97d3__scaffold_seed2__seed2,"strict, scaffold",strict,b97d3,scaffold_seed2,3266,8.060999204,7.932928578,8.18906983,9.031123505,23,50,1639.3,
+pt_strict_wb97xd3__scaffold_seed2__seed2,"strict, scaffold",strict,wb97xd3,scaffold_seed2,2388,7.950084864,7.795918508,8.104251221,8.67157945,7,50,1255.78,pt_strict_b97d3__scaffold_seed2__seed2
+pt_strict_cc__scaffold_seed2__seed2,"strict, scaffold",strict,cc,scaffold_seed2,2388,7.59318064,7.293084899,7.893276381,8.583677311,0,50,1165.036,pt_strict_wb97xd3__scaffold_seed2__seed2
+pt_strict_b97d3__scaffold_seed3__seed3,"strict, scaffold",strict,b97d3,scaffold_seed3,3372,8.632501341,8.236779546,9.028223137,8.354597426,33,50,1617.915,
+pt_strict_wb97xd3__scaffold_seed3__seed3,"strict, scaffold",strict,wb97xd3,scaffold_seed3,2388,8.245156447,7.882755317,8.607557577,8.098785313,11,50,1227.157,pt_strict_b97d3__scaffold_seed3__seed3
+pt_strict_cc__scaffold_seed3__seed3,"strict, scaffold",strict,cc,scaffold_seed3,2388,8.190121946,7.711139866,8.669104025,7.972160417,3,50,1173.23,pt_strict_wb97xd3__scaffold_seed3__seed3
+pt_strict_b97d3__scaffold_seed4__seed4,"strict, scaffold",strict,b97d3,scaffold_seed4,3074,7.853488768,7.3883615,8.318616035,9.57094025,19,50,1741.461,
+pt_strict_wb97xd3__scaffold_seed4__seed4,"strict, scaffold",strict,wb97xd3,scaffold_seed4,2386,7.272539606,6.859848816,7.685230396,8.931528803,6,50,1201.838,pt_strict_b97d3__scaffold_seed4__seed4
+pt_strict_cc__scaffold_seed4__seed4,"strict, scaffold",strict,cc,scaffold_seed4,2386,7.158400733,6.713946579,7.602854887,8.730741576,0,50,1135.91,pt_strict_wb97xd3__scaffold_seed4__seed4
+pt_alldft_b97d3__seed0,"alldft, scaffold",alldft,b97d3,,0,,,,5.688480985,28,50,875.139,
+pt_alldft_wb97xd3__seed0,"alldft, scaffold",alldft,wb97xd3,,0,,,,3.573317439,28,50,639.536,pt_alldft_b97d3__seed0
+pt_alldft_cc__scaffold_seed0__seed0,"alldft, scaffold",alldft,cc,scaffold_seed0,2386,3.08176117,2.983771827,3.179750513,3.118978171,1,50,1192.122,pt_alldft_wb97xd3__seed0
+pt_alldft_cc__scaffold_seed1__seed1,"alldft, scaffold",alldft,cc,scaffold_seed1,2388,3.137311712,3.126218353,3.148405071,2.510977699,0,50,1231.181,pt_alldft_wb97xd3__seed0
+pt_alldft_cc__scaffold_seed2__seed2,"alldft, scaffold",alldft,cc,scaffold_seed2,2388,2.964019911,2.785510358,3.142529463,3.504412362,0,50,1236.326,pt_alldft_wb97xd3__seed0
+pt_alldft_cc__scaffold_seed3__seed3,"alldft, scaffold",alldft,cc,scaffold_seed3,2388,3.357733185,3.313676894,3.401789475,3.019902548,0,50,1257.398,pt_alldft_wb97xd3__seed0
+pt_alldft_cc__scaffold_seed4__seed4,"alldft, scaffold",alldft,cc,scaffold_seed4,2386,2.974676815,2.894832241,3.054521388,3.396338282,0,50,1274.965,pt_alldft_wb97xd3__seed0
+pt_strict_cc_fulllr__scaffold_seed0__seed0,learning-rate check,fulllr,cc_fulllr,scaffold_seed0,2386,6.771228926,6.558585782,6.98387207,7.564358451,18,50,824.043,pt_strict_wb97xd3__scaffold_seed0__seed0
+pt_strict_cc_fulllr__scaffold_seed1__seed1,learning-rate check,fulllr,cc_fulllr,scaffold_seed1,2388,7.901289181,7.720570509,8.082007853,7.304549576,18,50,854.556,pt_strict_wb97xd3__scaffold_seed1__seed1

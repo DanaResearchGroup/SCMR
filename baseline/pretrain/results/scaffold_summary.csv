@@ -1,5 +1,5 @@
 variant,n_splits,mae_mean,mae_sd,n_pairs,difference_mean,difference_sd,n_splits_lower,mae_forward_mean,mae_forward_sd,mae_reverse_mean,mae_reverse_sd,at_most_criterion,helps_materially
 none,5,8.044242182,0.5936458609,5,0,0,0,7.812273584,0.6892196831,8.276210781,0.7764159838,no,
-strict,0,,,0,,,0,,,,,not available (0 of 5 splits),not available (0 of 5 pairs)
-alldft,0,,,0,,,0,,,,,not available (0 of 5 splits),not available (0 of 5 pairs)
-fulllr,0,,,0,,,0,,,,,not available (0 of 5 splits),not available (0 of 5 pairs)
+strict,5,7.596507351,0.4794016317,5,-0.4477348314,0.1527240804,5,7.245378498,0.4952741426,7.947636204,0.4893193011,no,no
+alldft,5,3.103100558,0.1599215678,5,-4.941141624,0.5000297849,5,3.020801935,0.2058458656,3.185399182,0.1296071374,yes,yes
+fulllr,2,7.336259053,0.7990732695,2,-0.5002988032,0.05542270146,2,7.139578146,0.8216472802,7.532939961,0.7764992588,not available (2 of 5 splits),not available (2 of 5 pairs)

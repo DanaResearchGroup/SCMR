@@ -1,29 +1,14 @@
 set,run,problem
-"strict, scaffold",pt_strict_b97d3__scaffold_seed0__seed0,missing
-"strict, scaffold",pt_strict_wb97xd3__scaffold_seed0__seed0,missing
-"strict, scaffold",pt_strict_cc__scaffold_seed0__seed0,missing
-"strict, scaffold",pt_strict_b97d3__scaffold_seed1__seed1,missing
-"strict, scaffold",pt_strict_wb97xd3__scaffold_seed1__seed1,missing
-"strict, scaffold",pt_strict_cc__scaffold_seed1__seed1,missing
-"strict, scaffold",pt_strict_b97d3__scaffold_seed2__seed2,missing
-"strict, scaffold",pt_strict_wb97xd3__scaffold_seed2__seed2,missing
-"strict, scaffold",pt_strict_cc__scaffold_seed2__seed2,missing
-"strict, scaffold",pt_strict_b97d3__scaffold_seed3__seed3,missing
-"strict, scaffold",pt_strict_wb97xd3__scaffold_seed3__seed3,missing
-"strict, scaffold",pt_strict_cc__scaffold_seed3__seed3,missing
-"strict, scaffold",pt_strict_b97d3__scaffold_seed4__seed4,missing
-"strict, scaffold",pt_strict_wb97xd3__scaffold_seed4__seed4,missing
-"strict, scaffold",pt_strict_cc__scaffold_seed4__seed4,missing
-"strict, loto",pt_strict_b97d3__loto_T01_seed0__seed0,missing
+"strict, loto",pt_strict_b97d3__loto_T01_seed0__seed0,status running
 "strict, loto",pt_strict_wb97xd3__loto_T01_seed0__seed0,missing
 "strict, loto",pt_strict_cc__loto_T01_seed0__seed0,missing
-"strict, loto",pt_strict_b97d3__loto_T02_seed0__seed0,missing
+"strict, loto",pt_strict_b97d3__loto_T02_seed0__seed0,status running
 "strict, loto",pt_strict_wb97xd3__loto_T02_seed0__seed0,missing
 "strict, loto",pt_strict_cc__loto_T02_seed0__seed0,missing
-"strict, loto",pt_strict_b97d3__loto_T03_seed0__seed0,missing
+"strict, loto",pt_strict_b97d3__loto_T03_seed0__seed0,status running
 "strict, loto",pt_strict_wb97xd3__loto_T03_seed0__seed0,missing
 "strict, loto",pt_strict_cc__loto_T03_seed0__seed0,missing
-"strict, loto",pt_strict_b97d3__loto_T04_seed0__seed0,missing
+"strict, loto",pt_strict_b97d3__loto_T04_seed0__seed0,status running
 "strict, loto",pt_strict_wb97xd3__loto_T04_seed0__seed0,missing
 "strict, loto",pt_strict_cc__loto_T04_seed0__seed0,missing
 "strict, loto",pt_strict_b97d3__loto_T05_seed0__seed0,missing
@@ -221,12 +206,3 @@ set,run,problem
 "strict, loto",pt_strict_b97d3__loto_T23_seed2__seed2,missing
 "strict, loto",pt_strict_wb97xd3__loto_T23_seed2__seed2,missing
 "strict, loto",pt_strict_cc__loto_T23_seed2__seed2,missing
-"alldft, scaffold",pt_alldft_b97d3__seed0,status running
-"alldft, scaffold",pt_alldft_wb97xd3__seed0,missing
-"alldft, scaffold",pt_alldft_cc__scaffold_seed0__seed0,missing
-"alldft, scaffold",pt_alldft_cc__scaffold_seed1__seed1,missing
-"alldft, scaffold",pt_alldft_cc__scaffold_seed2__seed2,missing
-"alldft, scaffold",pt_alldft_cc__scaffold_seed3__seed3,missing
-"alldft, scaffold",pt_alldft_cc__scaffold_seed4__seed4,missing
-learning-rate check,pt_strict_cc_fulllr__scaffold_seed0__seed0,missing
-learning-rate check,pt_strict_cc_fulllr__scaffold_seed1__seed1,missing
