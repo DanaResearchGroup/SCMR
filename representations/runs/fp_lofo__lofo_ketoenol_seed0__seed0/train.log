@@ -1,0 +1,5 @@
+2026-12-27 16:55:31,313 INFO scmr.train_fp: rows: {'train': 20194, 'val': 2242, 'test': 1374}
+2026-12-27 16:55:33,416 INFO scmr.train_fp: featurisation time: 2.10 s
+2026-12-27 16:55:33,417 INFO scmr.train_fp: train target scaler: mean=62.6655 std=30.8673 kcal/mol
+2026-12-27 16:56:43,957 INFO scmr.train_fp: best epoch 48, val loss 0.2950
+2026-12-27 16:56:44,019 INFO scmr.train_fp: done: representations/runs/fp_lofo__lofo_ketoenol_seed0__seed0

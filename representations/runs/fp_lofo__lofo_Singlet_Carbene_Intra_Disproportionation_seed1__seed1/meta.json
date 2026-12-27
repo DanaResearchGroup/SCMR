@@ -1,0 +1,94 @@
+{
+  "git_commit": "068c228ba9dfa6b4d80cf70eed415bf8a303366e",
+  "git_dirty": false,
+  "seed": 1,
+  "split_name": "lofo_Singlet_Carbene_Intra_Disproportionation_seed1",
+  "split_regime": "lofo",
+  "test_family": "Singlet_Carbene_Intra_Disproportionation",
+  "test_type": null,
+  "test_type_key": null,
+  "split_file": "baseline/splits/lofo_Singlet_Carbene_Intra_Disproportionation_seed1.json",
+  "split_sha256": "771c74fef9e76a1a7cf81fe3ca1d8e696438eb0e39aa8b85b7bcc49bbc002466",
+  "data_file": "baseline/data/processed/reactions.csv",
+  "data_sha256": "67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271",
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu_count": 4,
+  "torch_threads": 1,
+  "device": "cpu",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "versions": {
+    "python": "3.12.13",
+    "chemprop": "2.3.1",
+    "rdkit": "2026.9.2",
+    "torch": "2.16.0",
+    "lightning": "2.6.6",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "argv": [
+    "representations/src/train_fp.py",
+    "--config",
+    "representations/configs/fp_lofo.yaml",
+    "--split",
+    "baseline/splits/lofo_Singlet_Carbene_Intra_Disproportionation_seed1.json",
+    "--seed",
+    "1",
+    "--data",
+    "baseline/data/processed/reactions.csv",
+    "--runs-dir",
+    "representations/runs",
+    "--torch-threads",
+    "1"
+  ],
+  "status": "completed",
+  "start_utc": "2026-12-27T16:53:48+00:00",
+  "pid": 11620,
+  "hostname": "vm",
+  "run_name": "fp_lofo__lofo_Singlet_Carbene_Intra_Disproportionation_seed1__seed1",
+  "config_file": "representations/configs/fp_lofo.yaml",
+  "split_check": {
+    "n_reactions": {
+      "train": 10347,
+      "val": 1149,
+      "test": 256
+    },
+    "n_reactions_unassigned": 174,
+    "group_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "n_rows": {
+      "train": 20694,
+      "val": 2298,
+      "test": 512
+    }
+  },
+  "hardware": {
+    "torch_threads": 1
+  },
+  "n_parameters": 615001,
+  "timing": {
+    "featurisation_s": 1.931,
+    "fit_s": 93.354,
+    "epochs_run": 50,
+    "mean_epoch_time_s": 1.845
+  },
+  "checkpoint": {
+    "selection": "best_val_loss",
+    "path": "checkpoints/best.pt",
+    "best_epoch": 30,
+    "best_val_loss_scaled_mse": 0.3017551004886627
+  },
+  "target_scaler": {
+    "mean_kcal_mol": 63.01731958683676,
+    "std_kcal_mol": 30.016925092396175
+  },
+  "n_rows": {
+    "train": 20694,
+    "val": 2298,
+    "test": 512
+  },
+  "end_utc": "2026-12-27T16:55:26+00:00",
+  "run_time_s": 98.118
+}

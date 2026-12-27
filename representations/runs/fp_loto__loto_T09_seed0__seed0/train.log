@@ -1,0 +1,5 @@
+2026-12-27 16:39:06,875 INFO scmr.train_fp: rows: {'train': 20726, 'val': 2302, 'test': 824}
+2026-12-27 16:39:08,070 INFO scmr.train_fp: featurisation time: 1.19 s
+2026-12-27 16:39:08,071 INFO scmr.train_fp: train target scaler: mean=62.0073 std=29.8619 kcal/mol
+2026-12-27 16:40:10,022 INFO scmr.train_fp: best epoch 44, val loss 0.3181
+2026-12-27 16:40:10,081 INFO scmr.train_fp: done: representations/runs/fp_loto__loto_T09_seed0__seed0

@@ -1,0 +1,34 @@
+regime: lofo
+description: 'Morgan count difference fingerprint (products minus reactants; RDKit,
+  explicit hydrogens kept, atom-map numbers removed) followed by a feed-forward network.
+  Network, loss, optimiser, learning-rate schedule, batch size, epochs and checkpoint
+  choice equal those of the Chemprop models (baseline/configs/cgr_*.yaml); only the
+  learned graph encoder is replaced by the fixed fingerprint. The radius is that of
+  the Morgan baselines of Heid and Green (J. Chem. Inf. Model. 62, 2101 (2022)); radius
+  and length are not tuned. Secondary out-of-distribution test: leave-one-RMG-family-out
+  split.'
+fingerprint:
+  kind: morgan_count_difference
+  radius: 3
+  n_bits: 2048
+  use_chirality: false
+network:
+  hidden_dim: 300
+  n_hidden_layers: 1
+  dropout: 0.0
+optimisation:
+  batch_size: 64
+  epochs: 50
+  warmup_epochs: 2
+  init_lr: 0.0001
+  max_lr: 0.001
+  final_lr: 0.0001
+hardware:
+  torch_threads: 1
+run:
+  config_file: representations/configs/fp_lofo.yaml
+  split_file: baseline/splits/lofo_ketoenol_seed2.json
+  data_file: baseline/data/processed/reactions.csv
+  runs_dir: representations/runs
+  run_dir: representations/runs/fp_lofo__lofo_ketoenol_seed2__seed2
+  seed: 2
