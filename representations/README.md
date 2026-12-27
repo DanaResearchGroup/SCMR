@@ -6,16 +6,20 @@ The CGR baseline (`baseline/`) has a test MAE of 5.37 kcal/mol on random splits 
 11.08 kcal/mol on reaction types left out of training (leave-one-type-out, LOTO), a ratio of
 2.06. Does this out-of-distribution penalty depend on how the reaction is given to the model?
 
-Three inputs are compared on the same frozen split files, with the same training budget:
+Four inputs are compared on the same frozen split files, with the same training budget:
 
-| name | input | uses the atom mapping | status |
-|---|---|---|---|
-| `cgr` | condensed graph of reaction (one graph, changed bonds marked) | yes | done (`baseline/`) |
-| `two_graph` | reactant side and product side as two separate molecular graphs, one shared encoder, pooled vectors concatenated | no | this directory |
-| `fp` | Morgan count difference fingerprint (products minus reactants) into the same feed-forward network | no | this directory |
+| name | input | uses the atom mapping | the two sides meet | status |
+|---|---|---|---|---|
+| `cgr` | condensed graph of reaction (one graph, changed bonds marked) | yes | before message passing | done (`baseline/`) |
+| `mapped_difference` | two separate molecular graphs, one shared encoder; atom embeddings subtracted atom by atom, then aggregated | yes | after message passing, per atom | this directory |
+| `two_graph` | two separate molecular graphs, one shared encoder; pooled vectors concatenated | no | after pooling | this directory |
+| `fp` | Morgan count difference fingerprint (products minus reactants) into the same feed-forward network | no | fixed, not learned | this directory |
 
-Not in this comparison (possible later additions): a mapped variant of the two-graph model
-(atom embeddings of the two sides subtracted atom by atom), reaction SMILES and 3D inputs.
+`cgr` and `two_graph` differ in two things at once (the atom mapping, and where the two sides
+are combined). `mapped_difference` separates them: it has the information of the CGR and the
+encoder of `two_graph`.
+
+Not in this comparison: reaction SMILES and 3D inputs.
 
 ## Design
 
@@ -31,6 +35,16 @@ Not in this comparison (possible later additions): a mapped variant of the two-g
   (`mpn_shared`); the two pooled 300-vectors are concatenated, reactant first, and go to the
   feed-forward network. Every other setting equals the CGR configs (tested in
   `tests/test_rep_configs.py`). 408,301 parameters against 342,901 for the CGR model.
+- `mapped_difference` (`configs/mapped_difference_*.yaml`, trained by `baseline/src/train.py`
+  with the model of `baseline/src/mapped_difference.py`): the same two graphs and shared
+  encoder as `two_graph`, but the atom-map numbers are kept and the atoms of both graphs are
+  put in map-number order. The reactant embedding of every atom is subtracted from its product
+  embedding, every difference vector goes through one dense layer (300 -> 300, ReLU), the
+  results are aggregated over the atoms (Chemprop's `norm` aggregation) and go to the
+  feed-forward network. This is the scheme of the dual-network model of Grambow, Pattanaik and
+  Green (J. Phys. Chem. Lett. 11, 2992 (2020)); the dense layer is needed, since without it the
+  sum over atoms of the differences would equal the difference of the two pooled vectors and
+  the mapping would have no effect. 408,601 parameters.
 - `fp` (`configs/fp_*.yaml`, trained by `src/train_fp.py`): RDKit Morgan count fingerprint,
   radius 3, 2048 entries, explicit hydrogens kept, computed for each side and subtracted. The
   network (one hidden layer of 300, ReLU), loss, optimiser, learning-rate schedule, batch size,
@@ -59,6 +73,26 @@ reactions": the test rows of all folds of a seed pooled, then mean over the 3 se
    reported as the consequence of a larger in-distribution error.
 4. Everything else is descriptive and carries no verdict: LOFO (4 families), the scaffold
    regime, forward and reverse rows, per-type differences, and all `fp` numbers.
+
+Added on 2026-12-27 at 17:10 UTC, when the two-graph runs had started but none had finished
+(the first results came about 37 minutes after the start at 17:00) and before any
+`mapped_difference` run:
+
+5. **Error in distribution.** Two models are said to differ on random splits only if their
+   mean random-split MAEs differ by at least 0.5 and by more than twice the standard error of
+   the difference (s.d. over the 5 splits divided by the square root of 5, for each model).
+6. Rules 1, 2, 3 and 5 are applied to three pairs: `two_graph` against `cgr`,
+   `mapped_difference` against `cgr`, and `mapped_difference` against `two_graph`.
+7. **What the mapped variant decides**, separately in distribution (rule 5) and on unseen
+   types (rule 1):
+   - `mapped_difference` does not differ from `cgr` and is better than `two_graph`: the atom
+     mapping is what matters; combining the two sides before message passing adds nothing
+     detectable.
+   - `mapped_difference` does not differ from `two_graph` and is worse than `cgr`: combining
+     the two sides before message passing is what matters; the atom mapping alone adds nothing
+     detectable.
+   - `mapped_difference` is better than `two_graph` and worse than `cgr`: both contribute.
+   - Any other pattern is reported as it is, without this reading.
 
 Known limits of the test, stated in advance:
 
@@ -100,8 +134,10 @@ python baseline/src/run_batch.py --runs-dir representations/runs --jobs 4 --thre
     --config representations/configs/fp_loto.yaml --splits 'baseline/splits/loto_*_seed*.json'
 ```
 
-and likewise for `scaffold` (`scaffold_seed*.json`) and `lofo` (`lofo_*_seed*.json`). A batch
-that was interrupted continues with the same command plus `--retry-failed`.
+and likewise for `scaffold` (`scaffold_seed*.json`) and `lofo` (`lofo_*_seed*.json`), and for
+the `mapped_difference_*.yaml` configs (same command as for `two_graph`). A batch that was
+interrupted continues with the same command plus `--retry-failed`. Tables, figures and the
+report: `python representations/analysis/compare.py`.
 
 Tests: `python -m pytest representations/tests -q` (the baseline suite is
 `python -m pytest baseline/tests -q`).

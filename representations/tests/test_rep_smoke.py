@@ -16,6 +16,7 @@ FIXTURE_DATA = REPO / "baseline" / "tests" / "data" / "tiny_reactions.csv"
 FIXTURE_SPLIT = REPO / "baseline" / "tests" / "data" / "tiny_split.json"
 TRAINERS = {
     "two_graph_random": REPO / "baseline" / "src" / "train.py",
+    "mapped_difference_random": REPO / "baseline" / "src" / "train.py",
     "fp_random": REP / "src" / "train_fp.py",
 }
 
@@ -63,6 +64,17 @@ def test_two_graph_model_shares_one_encoder(smoke_run):
     encoder = 86 * 300 + 300 * 300 + 372 * 300 + 300
     head = 600 * 300 + 300 + 300 + 1
     assert meta["n_parameters"] == encoder + head
+
+
+def test_mapped_difference_model_size(smoke_run):
+    stem, run_dir = smoke_run
+    if stem != "mapped_difference_random":
+        pytest.skip("mapped-difference model only")
+    meta = json.loads((run_dir / "meta.json").read_text())
+    encoder = 86 * 300 + 300 * 300 + 372 * 300 + 300
+    difference_layer = 300 * 300 + 300
+    head = 300 * 300 + 300 + 300 + 1
+    assert meta["n_parameters"] == encoder + difference_layer + head
 
 
 def test_run_batch_with_other_trainer(tmp_path):

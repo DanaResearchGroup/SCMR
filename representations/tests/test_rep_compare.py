@@ -45,6 +45,7 @@ def analysis(tmp_path_factory):
     _add_model_runs(root, "two_graph", lambda regime, fold: {"random": 1.5, "scaffold": 1.0,
                                                                "lofo": 0.0}.get(regime, DELTA.get(fold)))
     _add_model_runs(root, "fp", lambda regime, fold: 5.0)
+    _add_model_runs(root, "mapped_difference", lambda regime, fold: 0.25)
     mp = pytest.MonkeyPatch()
     mp.setattr(compare, "EXPECTED_RUNS", EXPECTED)
     out = compare.analyse([root / "runs", root / "new_runs"], root / "results")
@@ -55,12 +56,13 @@ def analysis(tmp_path_factory):
 def test_model_of():
     assert compare.model_of("cgr_loto") == "cgr" and compare.model_of("mean") == "mean"
     assert compare.model_of("two_graph_random") == "two_graph" and compare.model_of("fp_lofo") == "fp"
+    assert compare.model_of("mapped_difference_loto") == "mapped_difference"
     assert compare.model_of("sanity_overfit50") is None and compare.model_of("fpx") is None
 
 
 def test_summary_values(analysis):
     _, (runs, messages, summary, *_rest) = analysis
-    assert set(runs["model"]) == {"cgr", "mean", "two_graph", "fp"}
+    assert set(runs["model"]) == {"cgr", "mean", "two_graph", "mapped_difference", "fp"}
     assert "random_ungrouped" not in set(runs["regime"]) and not messages
     val = lambda *a, **k: compare._value(summary, *a, **k)  # noqa: E731
     assert val("random", "cgr") == pytest.approx(1.7)
@@ -88,6 +90,8 @@ def test_per_type_table(analysis):
         assert t.loc[name, "cgr_mae"] == pytest.approx(2 * i + 1)
         assert t.loc[name, "two_graph_minus_cgr"] == pytest.approx(DELTA[name])
         assert t.loc[name, "fp_minus_cgr"] == pytest.approx(5.0)
+        assert t.loc[name, "mapped_difference_minus_cgr"] == pytest.approx(0.25)
+        assert t.loc[name, "mapped_difference_minus_two_graph"] == pytest.approx(0.25 - DELTA[name])
         assert t.loc[name, "mean_mae"] == pytest.approx(14.0)
         assert t.loc[name, "type_key"] == synth.TYPE_KEYS[name]
         assert t.loc[name, "n_reactions"] == len(synth.TYPES[name])
@@ -99,8 +103,15 @@ def test_per_type_table(analysis):
 
 def test_decision_quantities(analysis):
     _, (*_x, dec_all) = analysis
-    dec = {d["model"]: d for d in dec_all}["two_graph"]
+    by_pair = {(d["model"], d["reference"]): d for d in dec_all}
+    assert set(by_pair) == set(compare.PAIRS)
+    pair = by_pair[("mapped_difference", "two_graph")]
+    assert pair["rule5"]["difference"] == pytest.approx(1.95 - 3.2)
+    assert pair["rule1"]["pooled_loto_mae"]["two_graph"] == pytest.approx(2400 / 520 + 1.0 + 440 / 520)
+    dec = by_pair[("two_graph", "cgr")]
     assert dec["complete"] is True
+    assert dec["rule5"]["difference"] == pytest.approx(1.5) and dec["rule5"]["differ"] is True
+    assert "worse" in dec["verdicts"]["rule5"]
     r1, r2 = dec["rule1"], dec["rule2"]
     shift = (160 * 1.0 + 140 * 1.0 - 120 * 0.5 + 100 * 2.0) / 520
     cgr = 2400 / 520 + 1.0
@@ -162,13 +173,14 @@ def test_decision_verdicts():
 
 def test_agreement_and_training_tables(analysis):
     _, (_, _, _, _, _, training, agreement, _) = analysis
-    a = agreement.set_index(["model", "regime"])
+    a = agreement.set_index(["model", "reference", "regime"])
     # Same sign pattern and a larger error: perfectly correlated, average of both in between.
-    r = a.loc[("fp", "scaffold")]  # same error size in both directions
+    r = a.loc[("fp", "cgr", "scaffold")]  # same error size in both directions
     assert r["corr_signed_error"] == pytest.approx(1.0)
-    assert r["mae_average_of_both"] == pytest.approx((r["mae_cgr"] + r["mae_new"]) / 2)
-    assert r["share_rows_new_better"] == 0.0 and r["n_rows"] == 60
-    assert a.loc[("two_graph", "loto"), "n_rows"] == 520
+    assert r["mae_average_of_both"] == pytest.approx((r["mae_reference"] + r["mae_model"]) / 2)
+    assert r["share_rows_model_better"] == 0.0 and r["n_rows"] == 60
+    assert a.loc[("two_graph", "cgr", "loto"), "n_rows"] == 520
+    assert a.loc[("mapped_difference", "two_graph", "random"), "share_rows_model_better"] == 1.0
     assert training.empty  # the synthetic learning curves have 5 epochs only
 
 
@@ -178,7 +190,8 @@ def test_report_and_figures(analysis, tmp_path):
                          "--baseline-results", str(root / "results"), "--out", str(tmp_path)])
     assert code == 0
     text = (tmp_path / "COMPARISON.md").read_text()
-    for needle in ("two graphs against CGR", "## All regimes", "Left-out reaction type",
+    for needle in ("two graphs against CGR", "mapped difference against two graphs",
+                   "## All regimes", "Left-out reaction type",
                    "Left-out family", "regime_summary.png"):
         assert needle in text, needle
     for name in ("summary.csv", "loto_per_type.csv", "lofo_per_family.csv", "decision.json",

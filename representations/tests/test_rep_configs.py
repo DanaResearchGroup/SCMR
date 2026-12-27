@@ -86,3 +86,25 @@ def test_fp_config_rejects_missing_and_unknown_keys(tmp_path):
     path.write_text(yaml.safe_dump(cfg))
     with pytest.raises(ValueError, match="unknown"):
         train_fp.load_config(path)
+
+
+@pytest.mark.parametrize("regime", REGIMES)
+def test_mapped_difference_equals_cgr_except_documented(regime):
+    cgr = yaml.safe_load((CGR / f"cgr_{regime}.yaml").read_text())
+    new = yaml.safe_load((REP / f"mapped_difference_{regime}.yaml").read_text())
+    assert new["regime"] == regime
+    assert new.pop("model") == {"representation": "mapped_difference"}
+    assert new["chemprop"].pop("mpn_shared") is True
+    assert new["chemprop"].pop("reorder_atoms") is True and cgr["chemprop"].pop("reorder_atoms") is False
+    for d in (cgr, new):
+        d.pop("description")
+    assert new == cgr
+
+
+def test_mapped_difference_needs_reorder_atoms(tmp_path):
+    cfg = yaml.safe_load((REP / "mapped_difference_random.yaml").read_text())
+    cfg["chemprop"]["reorder_atoms"] = False
+    path = tmp_path / "bad.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    with pytest.raises(ValueError, match="reorder_atoms"):
+        load_config(path)

@@ -42,3 +42,18 @@ Dated notes on set-up, runs and failures. Times are UTC.
   `--jobs 3`, and `random`, `lofo`, `scaffold` one after the other with `--jobs 1`. (A first
   start at 16:35 never ran: each batch waited for the fingerprint batch with a `pgrep` loop
   that also matched the other batch's `pgrep`; both were stopped and restarted without it.)
+
+### Mapped-difference model added
+
+- Added while the two-graph batches were running, in a separate working tree, and merged as one
+  commit so that the running batches keep a clean `git_dirty` flag.
+- `baseline/src/mapped_difference.py` and `model.representation: mapped_difference` in
+  `train.py`; configs `mapped_difference_*.yaml` (`reorder_atoms: true`). Checked on the
+  fixture: 408,601 parameters (encoder 227,700, difference layer 90,300, feed-forward network
+  90,601). Tests: atoms of both graphs in map-number order; a wrong mapping of the product
+  changes the reaction vector of this model and not that of `two_graph`; a consistent
+  renumbering changes neither.
+- Rules 5 to 7 added to the decision rule in `README.md` at 17:10, before any two-graph run
+  had finished.
+- `compare.py` now reports four models and the pairs two_graph/cgr, mapped_difference/cgr,
+  mapped_difference/two_graph (verdicts) and fp/cgr (descriptive).

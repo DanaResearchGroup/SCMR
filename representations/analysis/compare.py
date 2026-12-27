@@ -3,7 +3,7 @@
     python representations/analysis/compare.py
 
 Reads every completed run in ``baseline/runs`` (models ``cgr`` and ``mean``) and in
-``representations/runs`` (models ``two_graph`` and ``fp``), recomputes every metric from the
+``representations/runs`` (models ``two_graph``, ``mapped_difference`` and ``fp``), recomputes every metric from the
 ``predictions.csv`` files with the functions of ``baseline/analysis/make_tables.py`` (so the
 definitions are those of ``baseline/results/RESULTS.md``), and writes to
 ``representations/results``:
@@ -39,10 +39,15 @@ for _p in (REPO_ROOT / "baseline" / "src", REPO_ROOT / "baseline" / "analysis"):
         sys.path.insert(0, str(_p))
 import make_tables as mt  # noqa: E402
 
-MODELS = ("cgr", "two_graph", "fp", "mean")
-NEW_MODELS = ("two_graph", "fp")
-MODEL_LABELS = {"cgr": "CGR", "two_graph": "two graphs", "fp": "fingerprint",
-                "mean": "mean barrier"}
+MODELS = ("cgr", "mapped_difference", "two_graph", "fp", "mean")
+NEW_MODELS = ("mapped_difference", "two_graph", "fp")
+MODEL_LABELS = {"cgr": "CGR", "mapped_difference": "mapped difference", "two_graph": "two graphs",
+                "fp": "fingerprint", "mean": "mean barrier"}
+# Pairs (model, reference) for the paired differences and the decision rule; the rule gives a
+# verdict for the first three, the fingerprint pair is descriptive.
+PAIRS = (("two_graph", "cgr"), ("mapped_difference", "cgr"), ("mapped_difference", "two_graph"),
+         ("fp", "cgr"))
+VERDICT_PAIRS = PAIRS[:3]
 REGIMES = ("random", "scaffold", "lofo", "loto")
 EXPECTED_RUNS = {"random": 5, "scaffold": 5, "lofo": 12, "loto": 69}
 N_LOTO_TYPES = 23
@@ -51,17 +56,21 @@ N_LOTO_TYPES = 23
 MIN_ABS_DIFFERENCE = 0.5     # kcal/mol, rule 1
 ALPHA = 0.05                 # Wilcoxon signed-rank, rule 1
 MIN_GAP_DIFFERENCE = 0.15    # rule 2
+MIN_RANDOM_DIFFERENCE = 0.5  # kcal/mol, rule 5
 
 # Figures: one fixed colour and marker per model (never colour alone).
-MODEL_COLORS = {"cgr": "#257de0", "two_graph": "#f47230", "fp": "#00b894", "mean": "#8c8c8c"}
-MODEL_MARKERS = {"cgr": "o", "two_graph": "s", "fp": "D", "mean": "|"}
+# Blue, orange and aqua are slots 1 to 3 of the categorical palette of baseline/analysis/style.py;
+# the plum is its fourth colour (all pairs checked there for colour-vision deficiencies).
+MODEL_COLORS = {"cgr": "#257de0", "two_graph": "#f47230", "fp": "#00b894",
+                "mapped_difference": "#8a1f6e", "mean": "#8c8c8c"}
+MODEL_MARKERS = {"cgr": "o", "two_graph": "s", "fp": "D", "mapped_difference": "^", "mean": "|"}
 
 
 def model_of(config_stem: str) -> str | None:
     if config_stem == "mean":
         return "mean"
-    for prefix, model in (("cgr", "cgr"), ("two_graph", "two_graph"), ("fp", "fp")):
-        if config_stem.startswith(prefix + "_"):
+    for model in ("cgr", "two_graph", "mapped_difference", "fp"):
+        if config_stem.startswith(model + "_"):
             return model
     return None
 
@@ -149,19 +158,18 @@ def per_fold_table(rm: pd.DataFrame, regime: str, summary: pd.DataFrame,
     out = out.reset_index()
     n_rows = r.groupby("fold")["n"].first().rename("n_test_rows")
     out = out.merge(n_rows, on="fold", how="left")
-    for model in NEW_MODELS:
+    for model, ref in PAIRS:
         # Paired difference: only seeds that both models have.
-        both = r[r["model"].isin([model, "cgr"])].pivot_table(
+        both = r[r["model"].isin([model, ref])].pivot_table(
             index=["fold", "seed"], columns="model", values="mae")
-        if model in both.columns and "cgr" in both.columns:
-            diff = (both[model] - both["cgr"]).dropna().groupby("fold").mean()
-            out[f"{model}_minus_cgr"] = out["fold"].map(diff)
+        if model in both.columns and ref in both.columns:
+            diff = (both[model] - both[ref]).dropna().groupby("fold").mean()
+            out[f"{model}_minus_{ref}"] = out["fold"].map(diff)
         else:
-            out[f"{model}_minus_cgr"] = np.nan
+            out[f"{model}_minus_{ref}"] = np.nan
+    for model in ("cgr", *NEW_MODELS):
         own_random = _value(summary, "random", model)
         out[f"{model}_ratio_to_random"] = out[f"{model}_mae"] / own_random if own_random else np.nan
-    cgr_random = _value(summary, "random", "cgr")
-    out["cgr_ratio_to_random"] = out["cgr_mae"] / cgr_random if cgr_random else np.nan
     if fold_info is not None:
         out = out.merge(fold_info, on="fold", how="left")
     return out.sort_values("cgr_mae", ascending=False, na_position="last").reset_index(drop=True)
@@ -214,7 +222,7 @@ def training_table(runs: pd.DataFrame) -> pd.DataFrame:
 
 
 def agreement_table(test: pd.DataFrame) -> pd.DataFrame:
-    """Row-level comparison of each new model with the CGR on the rows both predicted.
+    """Row-level comparison of each pair of models on the rows both predicted.
 
     For every regime and seed the test rows of the two models are joined on (split, row);
     the numbers are means over seeds (or splits). ``corr_signed_error`` is the Pearson
@@ -223,8 +231,8 @@ def agreement_table(test: pd.DataFrame) -> pd.DataFrame:
     """
     rows = []
     cols = ["regime", "fold", "seed", "row_id", "true", "predicted"]
-    cgr = test.loc[test["model"] == "cgr", cols]
-    for model in NEW_MODELS:
+    for model, ref in PAIRS:
+        cgr = test.loc[test["model"] == ref, cols]
         other = test.loc[test["model"] == model, cols]
         for regime in REGIMES:
             a = cgr[cgr["regime"] == regime]
@@ -241,14 +249,14 @@ def agreement_table(test: pd.DataFrame) -> pd.DataFrame:
                 e_n = g["predicted_new"] - g["true_cgr"]
                 avg = (g["predicted_cgr"] + g["predicted_new"]) / 2 - g["true_cgr"]
                 per_seed.append({
-                    "n_rows": len(g), "mae_cgr": e_c.abs().mean(), "mae_new": e_n.abs().mean(),
+                    "n_rows": len(g), "mae_reference": e_c.abs().mean(), "mae_model": e_n.abs().mean(),
                     "mae_average_of_both": avg.abs().mean(),
-                    "share_rows_new_better": float((e_n.abs() < e_c.abs()).mean()),
+                    "share_rows_model_better": float((e_n.abs() < e_c.abs()).mean()),
                     "corr_signed_error": float(np.corrcoef(e_c, e_n)[0, 1]),
                 })
             m = pd.DataFrame(per_seed).mean()
-            rows.append({"model": model, "regime": regime, "n_replicates": len(per_seed),
-                         **m.to_dict()})
+            rows.append({"model": model, "reference": ref, "regime": regime,
+                         "n_replicates": len(per_seed), **m.to_dict()})
     return pd.DataFrame(rows)
 
 
@@ -273,26 +281,28 @@ def gap(summary: pd.DataFrame, model: str) -> dict | None:
 
 
 def decision(summary: pd.DataFrame, per_type: pd.DataFrame, runs: pd.DataFrame,
-             model: str = "two_graph") -> dict:
-    """Quantities and verdicts of the decision rule for ``model`` against the CGR."""
+             model: str = "two_graph", reference: str = "cgr") -> dict:
+    """Quantities and verdicts of the decision rule for ``model`` against ``reference``."""
     from scipy.stats import wilcoxon
 
     n_runs = {m: {r: int(((runs["model"] == m) & (runs["regime"] == r)).sum())
-                  for r in ("random", "loto")} for m in ("cgr", model)}
+                  for r in ("random", "loto")} for m in (reference, model)}
     complete = all(n_runs[m][r] == EXPECTED_RUNS[r] for m in n_runs for r in n_runs[m])
-    out: dict = {"model": model, "reference": "cgr", "runs_found": n_runs,
+    out: dict = {"model": model, "reference": reference, "runs_found": n_runs,
                  "runs_expected": {r: EXPECTED_RUNS[r] for r in ("random", "loto")},
                  "complete": complete,
                  "thresholds": {"min_abs_difference": MIN_ABS_DIFFERENCE, "alpha": ALPHA,
-                                "min_gap_difference": MIN_GAP_DIFFERENCE}}
-    g_new, g_ref = gap(summary, model), gap(summary, "cgr")
-    if g_new is None or g_ref is None or per_type.empty:
+                                "min_gap_difference": MIN_GAP_DIFFERENCE,
+                                "min_random_difference": MIN_RANDOM_DIFFERENCE}}
+    g_new, g_ref = gap(summary, model), gap(summary, reference)
+    diff_col = f"{model}_minus_{reference}"
+    if g_new is None or g_ref is None or per_type.empty or diff_col not in per_type:
         out["verdicts"] = None
         return out
 
     # Rule 1
     d = g_new["loto_mae"] - g_ref["loto_mae"]
-    diffs = per_type[f"{model}_minus_cgr"].dropna().to_numpy(float)
+    diffs = per_type[diff_col].dropna().to_numpy(float)
     if len(diffs) >= 6 and np.any(diffs != 0):
         stat, p = wilcoxon(diffs, alternative="two-sided")
         stat, p = float(stat), float(p)
@@ -300,7 +310,7 @@ def decision(summary: pd.DataFrame, per_type: pd.DataFrame, runs: pd.DataFrame,
         stat, p = float("nan"), float("nan")
     differ = bool(abs(d) >= MIN_ABS_DIFFERENCE and np.isfinite(p) and p < ALPHA)
     out["rule1"] = {
-        "pooled_loto_mae": {model: g_new["loto_mae"], "cgr": g_ref["loto_mae"]},
+        "pooled_loto_mae": {model: g_new["loto_mae"], reference: g_ref["loto_mae"]},
         "difference": d, "n_types": int(len(diffs)),
         "n_types_model_lower": int((diffs < 0).sum()), "n_types_model_higher": int((diffs > 0).sum()),
         "median_per_type_difference": float(np.median(diffs)) if len(diffs) else float("nan"),
@@ -310,20 +320,26 @@ def decision(summary: pd.DataFrame, per_type: pd.DataFrame, runs: pd.DataFrame,
     dg = g_new["gap"] - g_ref["gap"]
     se = math.sqrt(g_new["se"] ** 2 + g_ref["se"] ** 2)
     gaps_differ = bool(abs(dg) >= MIN_GAP_DIFFERENCE and abs(dg) > 2 * se)
-    out["rule2"] = {"gap": {model: g_new["gap"], "cgr": g_ref["gap"]},
-                    "gap_se": {model: g_new["se"], "cgr": g_ref["se"]},
-                    "random_mae": {model: g_new["random_mae"], "cgr": g_ref["random_mae"]},
+    out["rule2"] = {"gap": {model: g_new["gap"], reference: g_ref["gap"]},
+                    "gap_se": {model: g_new["se"], reference: g_ref["se"]},
+                    "random_mae": {model: g_new["random_mae"], reference: g_ref["random_mae"]},
                     "difference": dg, "difference_se": se, "differ": gaps_differ}
+    # Rule 5 (in distribution)
+    dr = g_new["random_mae"] - g_ref["random_mae"]
+    se_r = math.sqrt(_se(g_new["random_mae_std"], 5) ** 2 + _se(g_ref["random_mae_std"], 5) ** 2)
+    random_differ = bool(abs(dr) >= MIN_RANDOM_DIFFERENCE and abs(dr) > 2 * se_r)
+    out["rule5"] = {"random_mae": {model: g_new["random_mae"], reference: g_ref["random_mae"]},
+                    "difference": dr, "difference_se": se_r, "differ": random_differ}
     if not complete:
         out["verdicts"] = None
         return out
 
-    name = MODEL_LABELS[model]
+    name, ref_name = MODEL_LABELS[model], MODEL_LABELS[reference]
     if not differ:
         v1 = (f"No detectable difference on unseen reaction types: {name} {g_new['loto_mae']:.2f} "
-              f"against CGR {g_ref['loto_mae']:.2f} (difference {d:+.2f}, Wilcoxon p = {p:.3g}).")
+              f"against {ref_name} {g_ref['loto_mae']:.2f} (difference {d:+.2f}, Wilcoxon p = {p:.3g}).")
     else:
-        v1 = (f"{name} is {'worse' if d > 0 else 'better'} than the CGR on unseen reaction types: "
+        v1 = (f"{name} is {'worse' if d > 0 else 'better'} than {ref_name} on unseen reaction types: "
               f"{g_new['loto_mae']:.2f} against {g_ref['loto_mae']:.2f} (difference {d:+.2f}, "
               f"Wilcoxon p = {p:.3g}).")
     if not gaps_differ:
@@ -341,7 +357,15 @@ def decision(summary: pd.DataFrame, per_type: pd.DataFrame, runs: pd.DataFrame,
         v3 = f"The smaller gap of {name} comes with a lower error on unseen reaction types."
     else:
         v3 = "Rule 3 does not apply (the gap of the new model is not smaller)."
-    out["verdicts"] = {"rule1": v1, "rule2": v2, "rule3": v3}
+    if not random_differ:
+        v5 = (f"No detectable difference in distribution: {name} {g_new['random_mae']:.2f} against "
+              f"{ref_name} {g_ref['random_mae']:.2f} on random splits (difference {dr:+.2f}, "
+              f"standard error {se_r:.2f}).")
+    else:
+        v5 = (f"{name} is {'worse' if dr > 0 else 'better'} than {ref_name} in distribution: "
+              f"{g_new['random_mae']:.2f} against {g_ref['random_mae']:.2f} on random splits "
+              f"(difference {dr:+.2f}, standard error {se_r:.2f}).")
+    out["verdicts"] = {"rule1": v1, "rule2": v2, "rule3": v3, "rule5": v5}
     return out
 
 
@@ -356,7 +380,7 @@ def fig_regime_summary(summary: pd.DataFrame, out_dir: Path) -> list[Path]:
     fig, ax = style.figure(style.FULL_WIDTH_CM, 6.5)
     labels = {"random": "Random", "scaffold": "Scaffold", "lofo": "Left-out family",
               "loto": "Left-out reaction type"}
-    offsets = {"cgr": -0.24, "two_graph": -0.08, "fp": 0.08, "mean": 0.24}
+    offsets = {"cgr": -0.3, "mapped_difference": -0.15, "two_graph": 0.0, "fp": 0.15, "mean": 0.3}
     handles = []
     for model in MODELS:
         xs, ys, es = [], [], []
@@ -454,8 +478,8 @@ def write_report(out_dir: Path, summary, per_type, per_family, training, agreeme
     md = mt.md_table
     lines = ["# Reaction representations: results", "",
              "Generated by `python representations/analysis/compare.py` from the run folders in "
-             "`baseline/runs` (CGR, mean barrier) and `representations/runs` (two graphs, "
-             "fingerprint). Do not edit this file; hand-written interpretation goes in "
+             "`baseline/runs` (CGR, mean barrier) and `representations/runs` (mapped "
+             "difference, two graphs, fingerprint). Do not edit this file; hand-written interpretation goes in "
              "`representations/results/notes/interpretation.md`, which is included below. "
              "Design and decision rule: [../README.md](../README.md).", ""]
     counts = runs.groupby(["model", "regime"]).size()
@@ -465,16 +489,15 @@ def write_report(out_dir: Path, summary, per_type, per_family, training, agreeme
 
     lines += ["## Decision rule", ""]
     for dec in dec_all:
-        name = MODEL_LABELS[dec["model"]]
-        if dec["model"] == "fp":
-            lines += [f"### {name} against CGR (descriptive; the rule gives no verdict for this model)", ""]
-        else:
-            lines += [f"### {name} against CGR", ""]
+        m, ref = dec["model"], dec["reference"]
+        name, ref_name = MODEL_LABELS[m], MODEL_LABELS[ref]
+        descriptive = (m, ref) not in VERDICT_PAIRS
+        lines += [f"### {name} against {ref_name}"
+                  + (" (descriptive; the rule gives no verdict for this model)" if descriptive else ""), ""]
         if "rule1" not in dec:
             lines += ["Not available yet (runs missing).", ""]
             continue
-        r1, r2 = dec["rule1"], dec["rule2"]
-        m = dec["model"]
+        r1, r2, r5 = dec["rule1"], dec["rule2"], dec["rule5"]
         if not dec["complete"]:
             found = ", ".join(f"{MODEL_LABELS[k]} {v['random']} random and {v['loto']} LOTO"
                               for k, v in dec["runs_found"].items())
@@ -482,24 +505,27 @@ def write_report(out_dir: Path, summary, per_type, per_family, training, agreeme
                       f"{EXPECTED_RUNS['loto']}): the numbers below use the runs found so far and "
                       "are not comparable yet.**", ""]
         lines += [
-            f"- Pooled LOTO MAE: {name} {r1['pooled_loto_mae'][m]:.2f}, CGR "
-            f"{r1['pooled_loto_mae']['cgr']:.2f}; difference D = {r1['difference']:+.2f} "
+            f"- Pooled LOTO MAE: {name} {r1['pooled_loto_mae'][m]:.2f}, {ref_name} "
+            f"{r1['pooled_loto_mae'][ref]:.2f}; difference D = {r1['difference']:+.2f} "
             f"(threshold {MIN_ABS_DIFFERENCE}).",
             f"- Per type ({r1['n_types']} types): {name} lower on {r1['n_types_model_lower']}, "
             f"higher on {r1['n_types_model_higher']}; median difference "
             f"{r1['median_per_type_difference']:+.2f}; Wilcoxon signed-rank p = "
             f"{r1['wilcoxon_p']:.3g}.",
-            f"- Random-split MAE: {name} {r2['random_mae'][m]:.2f}, CGR {r2['random_mae']['cgr']:.2f}.",
+            f"- Random-split MAE: {name} {r5['random_mae'][m]:.2f}, {ref_name} "
+            f"{r5['random_mae'][ref]:.2f}; difference {r5['difference']:+.2f} (s.e. "
+            f"{r5['difference_se']:.2f}, threshold {MIN_RANDOM_DIFFERENCE}).",
             f"- Gap G (LOTO / random): {name} {r2['gap'][m]:.2f} (s.e. {r2['gap_se'][m]:.2f}), "
-            f"CGR {r2['gap']['cgr']:.2f} (s.e. {r2['gap_se']['cgr']:.2f}); difference "
+            f"{ref_name} {r2['gap'][ref]:.2f} (s.e. {r2['gap_se'][ref]:.2f}); difference "
             f"{r2['difference']:+.2f} (s.e. {r2['difference_se']:.2f}, threshold "
             f"{MIN_GAP_DIFFERENCE}).",
         ]
-        if dec["model"] == "fp" or dec["verdicts"] is None:
+        if descriptive or dec["verdicts"] is None:
             lines += [""]
         else:
-            lines += ["", f"1. **{dec['verdicts']['rule1']}**", f"2. **{dec['verdicts']['rule2']}**",
-                      f"3. {dec['verdicts']['rule3']}", ""]
+            v = dec["verdicts"]
+            lines += ["", f"- Rule 1: **{v['rule1']}**", f"- Rule 2: **{v['rule2']}**",
+                      f"- Rule 3: {v['rule3']}", f"- Rule 5: **{v['rule5']}**", ""]
 
     notes = out_dir / "notes" / "interpretation.md"
     if notes.is_file():
@@ -528,34 +554,42 @@ def write_report(out_dir: Path, summary, per_type, per_family, training, agreeme
     lines += [md(["regime", "pooling", "model", "runs", "MAE", "RMSE", "ratio to random",
                   "MAE forward / reverse", "fold MAE range"], rows), ""]
 
+    shown = [m for m in MODELS if (runs["model"] == m).any()]
+    pairs = [(m, ref) for m, ref in PAIRS if m in shown and ref in shown]
     for regime, table, noun in (("loto", per_type, "reaction type"), ("lofo", per_family, "family")):
         if table.empty:
             continue
         lines += [f"## Left-out {noun}: per fold", "",
                   "MAE in kcal/mol, mean ± s.d. over seeds; sorted by the CGR MAE. Differences "
-                  "are paired over seeds (new model minus CGR; negative = new model better).", ""]
+                  "are paired over seeds (first model minus second; negative = first model "
+                  "better).", ""]
         rows = []
-        for r in table.itertuples():
-            name = r.fold
-            if regime == "loto" and hasattr(r, "type_key") and pd.notna(r.type_key):
-                name = f"{r.fold} (`{r.type_key}`)"
-            rows.append([name,
-                         "" if not hasattr(r, "n_reactions") or pd.isna(r.n_reactions) else int(r.n_reactions),
-                         _pm(r.cgr_mae, r.cgr_mae_std), _pm(r.two_graph_mae, r.two_graph_mae_std),
-                         _f(r.two_graph_minus_cgr, sign=True), _pm(r.fp_mae, r.fp_mae_std),
-                         _f(r.fp_minus_cgr, sign=True), _f(r.mean_mae)])
-        lines += [md([noun, "reactions", "CGR", "two graphs", "two graphs − CGR", "fingerprint",
-                      "fingerprint − CGR", "mean barrier"], rows), ""]
+        for _, r in table.iterrows():
+            name = r["fold"]
+            if regime == "loto" and pd.notna(r.get("type_key")):
+                name = f"{r['fold']} (`{r['type_key']}`)"
+            n = r.get("n_reactions")
+            row = [name, "" if n is None or pd.isna(n) else int(n)]
+            for m in shown:
+                row.append(_f(r[f"{m}_mae"]) if m == "mean" else _pm(r[f"{m}_mae"], r[f"{m}_mae_std"]))
+            row += [_f(r[f"{m}_minus_{ref}"], sign=True) for m, ref in pairs]
+            rows.append(row)
+        header = ([noun, "reactions"] + [MODEL_LABELS[m] for m in shown]
+                  + [f"{MODEL_LABELS[m]} − {MODEL_LABELS[ref]}" for m, ref in pairs])
+        lines += [md(header, rows), ""]
 
     if not agreement.empty:
         lines += ["## Do the models fail on the same reactions?", "",
-                  "Each new model against the CGR on the same test rows (mean over seeds or "
-                  "splits). \"Average of both\" is the MAE of the mean of the two predictions.", ""]
-        rows = [[MODEL_LABELS[r.model], r.regime, f"{r.n_rows:.0f}", _f(r.mae_cgr), _f(r.mae_new),
-                 _f(r.mae_average_of_both), f"{100 * r.share_rows_new_better:.0f} %",
-                 _f(r.corr_signed_error)] for r in agreement.itertuples()]
-        lines += [md(["model", "regime", "test rows", "CGR MAE", "model MAE", "average of both",
-                      "rows where the model is closer", "correlation of signed errors"], rows), ""]
+                  "Pairs of models on the same test rows (mean over seeds or splits). \"Average "
+                  "of both\" is the MAE of the mean of the two predictions; it is below both "
+                  "MAEs only if the errors are partly independent.", ""]
+        rows = [[MODEL_LABELS[r.model], MODEL_LABELS[r.reference], r.regime, f"{r.n_rows:.0f}",
+                 _f(r.mae_model), _f(r.mae_reference), _f(r.mae_average_of_both),
+                 f"{100 * r.share_rows_model_better:.0f} %", _f(r.corr_signed_error)]
+                for r in agreement.itertuples()]
+        lines += [md(["model", "reference", "regime", "test rows", "model MAE", "reference MAE",
+                      "average of both", "rows where the model is closer",
+                      "correlation of signed errors"], rows), ""]
 
     if not training.empty:
         lines += ["## Training budget", "",
@@ -601,7 +635,7 @@ def analyse(run_dirs: list[Path], baseline_results: Path):
     per_family = per_fold_table(rm, "lofo", summary, read_fold_info(baseline_results, "lofo"))
     training = training_table(runs)
     agreement = agreement_table(test)
-    dec_all = [decision(summary, per_type, runs, model) for model in NEW_MODELS]
+    dec_all = [decision(summary, per_type, runs, model, ref) for model, ref in PAIRS]
     return runs, messages, summary, per_type, per_family, training, agreement, dec_all
 
 
@@ -636,7 +670,7 @@ def main(argv: list[str] | None = None) -> int:
                         messages, figures)
     print(f"wrote {path}")
     for dec in dec_all:
-        if dec.get("verdicts"):
+        if dec.get("verdicts") and (dec["model"], dec["reference"]) in VERDICT_PAIRS:
             for v in dec["verdicts"].values():
                 print(f"  {v}")
     return 0

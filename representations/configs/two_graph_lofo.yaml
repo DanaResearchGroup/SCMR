@@ -2,7 +2,7 @@
 # The configs two_graph_random.yaml, two_graph_scaffold.yaml, two_graph_lofo.yaml and
 # two_graph_loto.yaml are identical except for `regime` and `description`. Apart from the
 # `model` section and `mpn_shared`, the settings equal those of baseline/configs/cgr_*.yaml
-# (checked by representations/tests/test_configs.py).
+# (checked by representations/tests/test_rep_configs.py).
 regime: lofo
 description: >-
   Chemprop v2.3.1 multicomponent model: the reactant side and the product side of each reaction
