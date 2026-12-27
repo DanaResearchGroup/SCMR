@@ -429,7 +429,8 @@ def fig_loto_per_type(per_type: pd.DataFrame, summary: pd.DataFrame, out_dir: Pa
     ax.set_ylabel("Reaction type (number of reactions)")
     ax.xaxis.grid(True)
     ax.set_axisbelow(True)
-    ax.legend(handles=handles, loc="lower right", handletextpad=0.3)
+    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=len(handles),
+              handletextpad=0.3, columnspacing=1.4)
     return style.save(fig, out_dir, "loto_per_type_models")
 
 
