@@ -22,3 +22,8 @@ baseline/runs/batch_logs/
 # OS files
 .DS_Store
 .ruff_cache/
+
+# Stage 1 representation runs (same rules as for baseline/runs)
+representations/runs/**/checkpoints/
+representations/runs/**/trainer_logs/
+representations/runs/batch_logs/

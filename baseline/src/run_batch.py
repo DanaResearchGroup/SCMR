@@ -26,7 +26,8 @@ Before a job starts, its run directory is inspected:
 Nothing is ever overwritten or deleted.
 
 Each job runs as ``python train.py ... --torch-threads T`` with OMP_NUM_THREADS and
-MKL_NUM_THREADS set to T. Console output of each job goes to
+MKL_NUM_THREADS set to T. ``--trainer PATH`` runs another training script with the same
+arguments instead of train.py (e.g. representations/src/train_fp.py). Console output of each job goes to
 ``<runs-dir>/batch_logs/<run name>__<UTC timestamp>.out``. One tab-separated line per finished
 job (UTC end time, run name, status, test MAE in kcal/mol, run time in s, exit code) is
 appended to ``<runs-dir>/batch_log.tsv``.
@@ -96,7 +97,7 @@ def make_jobs(args) -> list[Job]:
             if seed is None:
                 raise SystemExit(f"run_batch.py: {split_path} has no 'seed' field")
             run_name = f"{args.config.stem}__{name}__seed{int(seed)}"
-            cmd = [sys.executable, str(SRC_DIR / "train.py"), "--config", str(args.config),
+            cmd = [sys.executable, str(args.trainer), "--config", str(args.config),
                    "--split", str(split_path), "--seed", str(int(seed)), "--data", str(args.data),
                    "--runs-dir", str(args.runs_dir), "--torch-threads", str(args.threads_per_job)]
             if args.epochs is not None:
@@ -226,6 +227,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
     ap.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS_DIR)
     ap.add_argument("--epochs", type=int, default=None, help="override chemprop.epochs (train.py only)")
+    ap.add_argument("--trainer", type=Path, default=SRC_DIR / "train.py",
+                    help="training script run for each job (default: train.py); it must accept "
+                         "the arguments of train.py")
     ap.add_argument("--retry-failed", action="store_true",
                     help="rename failed, meta-less and stale running run dirs to "
                          "<name>__failed_<UTC> and rerun them")
@@ -236,6 +240,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--jobs and --threads-per-job must be at least 1")
     if args.config is not None and not args.config.exists():
         ap.error(f"config {args.config} not found")
+    if not args.trainer.is_file():
+        ap.error(f"trainer {args.trainer} not found")
 
     def say(msg: str) -> None:
         print(f"[{_dt.datetime.now(_dt.timezone.utc).strftime('%H:%M:%S')}] {msg}", flush=True)

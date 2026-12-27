@@ -293,6 +293,8 @@ def git_info() -> dict[str, Any]:
     status = _git(
         "status", "--porcelain", "--untracked-files=no", "--", ".",
         ":(exclude)baseline/runs", ":(exclude)baseline/results", ":(exclude)baseline/LOG.md",
+        ":(exclude)representations/runs", ":(exclude)representations/results",
+        ":(exclude)representations/LOG.md",
     )
     return {"git_commit": commit, "git_dirty": None if status is None else bool(status)}
 

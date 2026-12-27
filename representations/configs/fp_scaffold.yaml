@@ -1,0 +1,36 @@
+# Reaction-fingerprint model for reaction barrier heights, scaffold regime.
+# The configs fp_random.yaml, fp_scaffold.yaml, fp_lofo.yaml and fp_loto.yaml are identical
+# except for `regime` and `description`. Trained by representations/src/train_fp.py.
+regime: scaffold
+description: >-
+  Morgan count difference fingerprint (products minus reactants; RDKit, explicit hydrogens kept,
+  atom-map numbers removed) followed by a feed-forward network. Network, loss, optimiser,
+  learning-rate schedule, batch size, epochs and checkpoint choice equal those of the Chemprop
+  models (baseline/configs/cgr_*.yaml); only the learned graph encoder is replaced by the fixed
+  fingerprint. The radius is that of the Morgan baselines of Heid and Green (J. Chem. Inf.
+  Model. 62, 2101 (2022)); radius and length are not tuned.
+  Scaffold split, for completeness.
+
+fingerprint:
+  kind: morgan_count_difference        # counts(products) - counts(reactants)
+  radius: 3                            # not tuned
+  n_bits: 2048                         # not tuned
+  use_chirality: false
+
+# Same head as the Chemprop models: one hidden layer of 300, ReLU, no dropout.
+network:
+  hidden_dim: 300
+  n_hidden_layers: 1
+  dropout: 0.0
+
+# Same values as the Chemprop models (v2.3.1 CLI defaults).
+optimisation:
+  batch_size: 64
+  epochs: 50
+  warmup_epochs: 2
+  init_lr: 1.0e-4
+  max_lr: 1.0e-3
+  final_lr: 1.0e-4
+
+hardware:
+  torch_threads: null                  # null = os.cpu_count()

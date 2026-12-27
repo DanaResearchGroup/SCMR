@@ -1,4 +1,4 @@
-"""Train one Chemprop CGR model from one config on one split, then predict val and test rows.
+"""Train one Chemprop model from one config on one split, then predict val and test rows.
 
 Usage (from the repository root):
 
@@ -8,6 +8,13 @@ Usage (from the repository root):
         [--run-name NAME] [--epochs N] [--num-workers N] [--torch-threads N]
 
 Default run name: <config stem>__<split name>__seed<k>.
+
+The reaction representation is set by ``model.representation`` in the config:
+
+* ``cgr`` (default): the condensed graph of reaction, built from the atom-mapped reaction SMILES.
+* ``two_graph``: the reactant side and the product side as two separate molecular graphs
+  (Chemprop's multicomponent model). The atom-map numbers are removed before featurisation, so
+  the model receives no information on which atom of the reactant is which atom of the product.
 
 How Chemprop is used: the run builds the `chemprop train` CLI argument namespace from the
 installed v2.3.1 CLI parser (so every value we do not set is the CLI default), overrides it with
@@ -27,6 +34,7 @@ import argparse
 import copy
 import logging
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -57,7 +65,12 @@ logger = logging.getLogger("scmr.train")
 # Chemprop CLI arguments declared with nargs="+" (lists); configs give a scalar.
 _LIST_ARGS = {"message_hidden_dim", "depth", "ffn_hidden_dim"}
 
+REPRESENTATIONS = ("cgr", "two_graph")
+# Column names given to Chemprop for the two molecule inputs of the two_graph representation.
+TWO_GRAPH_COLUMNS = ["reactant_smiles", "product_smiles"]
+
 DEFAULT_SECTIONS = {
+    "model": {"representation": "cgr"},
     "training": {"checkpoint_selection": "best_val_loss", "val_check_every_n_epochs": 1},
     "sanity": {"train_subset_n": None, "shuffle_labels": False, "predict_train": False},
     "hardware": {"accelerator": "cpu", "num_workers": 0, "torch_threads": None},
@@ -93,6 +106,8 @@ def load_config(path: str | Path) -> dict[str, Any]:
         if unknown:
             raise ValueError(f"{path}: unknown keys in '{section}': {sorted(unknown)}")
         cfg[section] = merged
+    if cfg["model"]["representation"] not in REPRESENTATIONS:
+        raise ValueError(f"model.representation must be one of {REPRESENTATIONS}")
     if cfg["training"]["checkpoint_selection"] not in ("best_val_loss", "last"):
         raise ValueError("training.checkpoint_selection must be 'best_val_loss' or 'last'")
     return cfg
@@ -114,7 +129,10 @@ def build_chemprop_args(cfg: dict[str, Any], seed: int):
     args.devices = 1
     args.data_seed = seed  # shuffling of training batches (SeededSampler)
     args.pytorch_seed = seed  # weight initialisation; also makes the trainer deterministic
-    args.reaction_columns = ["rxn_smiles"]
+    if cfg["model"]["representation"] == "two_graph":
+        args.smiles_columns = list(TWO_GRAPH_COLUMNS)
+    else:
+        args.reaction_columns = ["rxn_smiles"]
     args.target_columns = ["barrier"]
     return process_train_args(args)
 
@@ -155,8 +173,55 @@ def apply_sanity_options(df: pd.DataFrame, cfg: dict[str, Any], seed: int) -> tu
     return df, info
 
 
-def make_reaction_dataset(part: pd.DataFrame, targets: np.ndarray, args):
+_ATOM_MAP = re.compile(r":\d+(?=\])")
+
+
+def strip_atom_maps(smiles: str) -> str:
+    """Remove the atom-map numbers from a SMILES string (``[C:1]`` becomes ``[C]``)."""
+    return _ATOM_MAP.sub("", smiles)
+
+
+def split_reaction_smiles(rxn_smiles: str) -> tuple[str, str]:
+    """Reactant side and product side of ``reactants>>products``, without atom-map numbers.
+
+    Several molecules on one side stay in one dot-separated SMILES, i.e. one disconnected graph.
+    """
+    sides = rxn_smiles.split(">>")
+    if len(sides) != 2 or not sides[0] or not sides[1]:
+        raise ValueError(f"not a 'reactants>>products' reaction SMILES: {rxn_smiles!r}")
+    return strip_atom_maps(sides[0]), strip_atom_maps(sides[1])
+
+
+def make_reaction_dataset(part: pd.DataFrame, targets: np.ndarray, args, representation: str = "cgr"):
     from chemprop.cli.utils.parsing import make_dataset, make_datapoints
+
+    if representation == "two_graph":
+        from chemprop.data import MulticomponentDataset
+
+        sides = [split_reaction_smiles(s) for s in part["rxn_smiles"]]
+        mol_data, _ = make_datapoints(
+            smiss=[[r for r, _ in sides], [p for _, p in sides]],
+            rxnss=None,
+            Y=targets.reshape(-1, 1).astype(float),
+            weights=None,
+            lt_mask=None,
+            gt_mask=None,
+            X_d=None,
+            V_fss=None,
+            E_fss=None,
+            V_dss=None,
+            molecule_featurizers=None,
+            keep_h=args.keep_h,
+            add_h=args.add_h,
+            ignore_stereo=args.ignore_stereo,
+            reorder_atoms=args.reorder_atoms,
+            use_cuikmolmaker_featurization=False,
+            n_workers=args.num_workers,
+        )
+        return MulticomponentDataset([
+            make_dataset(d, args.rxn_mode, args.multi_hot_atom_featurizer_mode, False, args.num_workers)
+            for d in mol_data
+        ])
 
     _, rxn_data = make_datapoints(
         smiss=None,
@@ -344,12 +409,13 @@ def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run
     }
     write_yaml(run_dir / "config.yaml", resolved)
 
-    # Featurisation (RDKit parsing + CGR graphs, cached like the CLI does).
+    # Featurisation (RDKit parsing + graphs, cached like the CLI does).
+    representation = cfg["model"]["representation"]
     t0 = time.perf_counter()
-    train_dset = make_reaction_dataset(parts["train"], parts["train"]["target"].to_numpy(), args)
-    val_dset = make_reaction_dataset(parts["val"], parts["val"]["barrier"].to_numpy(), args)
+    train_dset = make_reaction_dataset(parts["train"], parts["train"]["target"].to_numpy(), args, representation)
+    val_dset = make_reaction_dataset(parts["val"], parts["val"]["barrier"].to_numpy(), args, representation)
     test_dset = (
-        make_reaction_dataset(parts["test"], parts["test"]["barrier"].to_numpy(), args)
+        make_reaction_dataset(parts["test"], parts["test"]["barrier"].to_numpy(), args, representation)
         if not parts["test"].empty
         else None
     )
@@ -360,8 +426,11 @@ def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run
     y_mean, y_std = float(output_scaler.mean_[0]), float(output_scaler.scale_[0])
     logger.info("train target scaler: mean=%.4f std=%.4f kcal/mol", y_mean, y_std)
     if not args.no_cache:
-        train_dset.cache = True
-        val_dset.cache = True
+        # A multicomponent dataset has no cache switch of its own; its parts are cached instead
+        # (this only saves time, the graphs are the same).
+        for dset in (train_dset, val_dset):
+            for part_dset in getattr(dset, "datasets", [dset]):
+                part_dset.cache = True
     t_feat = time.perf_counter() - t0
     logger.info("featurisation time: %.2f s", t_feat)
 
@@ -469,7 +538,7 @@ def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Train one Chemprop CGR model")
+    ap = argparse.ArgumentParser(description="Train one Chemprop model")
     ap.add_argument("--config", required=True, type=Path)
     ap.add_argument("--split", required=True, type=Path)
     ap.add_argument("--seed", required=True, type=int)
