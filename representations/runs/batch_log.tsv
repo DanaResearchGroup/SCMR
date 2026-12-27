@@ -98,3 +98,15 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-27T18:09:49+00:00	two_graph_loto__loto_T02_seed2__seed2	completed	12.7298	1986.5	0
 2026-12-27T18:10:58+00:00	two_graph_loto__loto_T02_seed1__seed1	completed	12.9352	2064.6	0
 2026-12-27T18:11:12+00:00	two_graph_random__random_seed1__seed1	completed	10.0422	1990.0	0
+2026-12-27T18:42:48+00:00	two_graph_loto__loto_T03_seed1__seed1	completed	14.1652	1973.9	0
+2026-12-27T18:42:52+00:00	two_graph_loto__loto_T03_seed0__seed0	completed	15.9663	2033.4	0
+2026-12-27T18:43:57+00:00	two_graph_loto__loto_T03_seed2__seed2	completed	14.5569	1974.3	0
+2026-12-27T18:45:05+00:00	two_graph_random__random_seed2__seed2	completed	9.4368	2027.1	0
+2026-12-27T19:16:28+00:00	two_graph_loto__loto_T04_seed2__seed2	completed	14.6548	1946.1	0
+2026-12-27T19:16:52+00:00	two_graph_loto__loto_T04_seed0__seed0	completed	16.9149	2039.2	0
+2026-12-27T19:16:59+00:00	two_graph_loto__loto_T04_seed1__seed1	completed	14.9469	2041.5	0
+2026-12-27T19:17:52+00:00	two_graph_random__random_seed3__seed3	completed	9.9473	1963.0	0
+2026-12-27T19:49:35+00:00	two_graph_loto__loto_T05_seed0__seed0	completed	15.5874	1982.5	0
+2026-12-27T19:51:02+00:00	two_graph_loto__loto_T05_seed1__seed1	completed	15.0965	2045.9	0
+2026-12-27T19:51:47+00:00	two_graph_loto__loto_T05_seed2__seed2	completed	15.6579	2083.8	0
+2026-12-27T19:52:17+00:00	two_graph_random__random_seed4__seed4	completed	10.0746	2060.5	0
