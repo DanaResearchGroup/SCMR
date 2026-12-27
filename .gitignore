@@ -10,14 +10,17 @@ baseline/data/processed/
 
 # Model weights and checkpoints
 baseline/runs/**/checkpoints/
+baseline/pretrain/runs/**/checkpoints/
 *.ckpt
 *.pt
 
 # Training logs written by Lightning
 lightning_logs/
 baseline/runs/**/trainer_logs/
+baseline/pretrain/runs/**/trainer_logs/
 # Console output of run_batch.py jobs (may contain machine-specific paths)
 baseline/runs/batch_logs/
+baseline/pretrain/runs/batch_logs/
 
 # OS files
 .DS_Store

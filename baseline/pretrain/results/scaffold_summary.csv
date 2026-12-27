@@ -1,0 +1,5 @@
+variant,n_splits,mae_mean,mae_sd,n_pairs,difference_mean,difference_sd,n_splits_lower,at_most_criterion,helps_materially
+none,5,8.044242182,0.5936458609,5,0,0,0,no,
+strict,0,,,0,,,0,not available (0 of 5 splits),not available (0 of 5 pairs)
+alldft,0,,,0,,,0,not available (0 of 5 splits),not available (0 of 5 pairs)
+fulllr,0,,,0,,,0,not available (0 of 5 splits),not available (0 of 5 pairs)

@@ -885,3 +885,92 @@ regenerated; a second run of both gives byte-identical files (46 files, md5 comp
 PDF included).
 
 Full pytest suite at the end of the session: `183 passed` in 85 s.
+
+## 2026-12-27 (16:45 UTC): DFT pretraining check, code and data (no training yet)
+
+Design fixed in `pretrain/README.md` before any run. This entry covers the code, the DFT data and the
+checks; the runs of the design have not been started.
+
+### What was added
+
+- `data/checksums.json`: pins for `b97d3.csv` and `wb97xd3.csv` (`download.py --files ... --pin`; both
+  match the md5 published by Zenodo). The default download is unchanged.
+- `src/train.py --init-from RUN_DIR|CKPT` (default off): all weights from the checkpoint, target scaler
+  from the new training rows, fresh optimiser and schedule; source, checkpoint sha256, source run and its
+  data file recorded in `meta.json` and `config.yaml`. This departs from `chemprop train --checkpoint`,
+  which also takes over the target scaler and the learning rates of the checkpoint.
+- `pretrain/`: `prepare_dft.py`, `make_pretrain_splits.py`, `run_chains.py`, `collect_results.py`, two
+  configs, 30 split files, `results/`; tests in `tests/test_pretrain_*.py`.
+
+### DFT tables (`pretrain/results/DFT_DATA.md`)
+
+- ωB97X-D3: same `idx` and identical SMILES as the coupled-cluster file, 11,926 reactions, 23,852 rows.
+  The derivation of the reverse rows, applied to the coupled-cluster energies, gives back
+  `reactions.csv` byte for byte. Forward barriers against coupled cluster: MAE 3.65, mean difference
+  +3.43, r 0.984, MAE 2.63 after a linear fit.
+- B97-D3: 16,302 reactions in, 16,302 out (32,604 rows), nothing dropped. Matched to coupled-cluster
+  reactions by connectivity key: 10,594 (10,571 in the same direction, 23 only reversed), unmatched
+  5,708; 10,572 coupled-cluster reactions have a match, 1,354 have none. These agree with the design.
+  Forward barriers on the 10,571 pairs of equal key: MAE 7.03, mean difference -6.80, r 0.972; on the
+  10,503 pairs of equal plain SMILES: 7.02, -6.81, 0.972. 17 of 107 type keys do not occur in the
+  coupled-cluster table (37 reactions).
+
+### Stage-1 splits (B97-D3 reactions)
+
+| target | train | val | test | test: match | test: scaffold or type (only by it) | val: match | val: scaffold | moved by group (test / val) | train without CC match |
+|---|---|---|---|---|---|---|---|---|---|
+| scaffold_seed0 | 13831 | 860 | 1611 | 1047 | 1604 (564) | 529 | 848 | 0 / 7 | 4814 |
+| scaffold_seed1 | 13854 | 809 | 1639 | 1052 | 1634 (587) | 553 | 806 | 0 / 1 | 4868 |
+| scaffold_seed2 | 13890 | 779 | 1633 | 1075 | 1625 (555) | 508 | 779 | 3 / 0 | 4881 |
+| scaffold_seed3 | 13852 | 764 | 1686 | 1039 | 1672 (640) | 511 | 762 | 7 / 1 | 4811 |
+| scaffold_seed4 | 13939 | 826 | 1537 | 1032 | 1530 (505) | 535 | 825 | 0 / 0 | 4912 |
+| loto_T01_seed0 | 12824 | 916 | 2562 | 1543 | 2557 (1019) | 916 |  | 0 / 0 | 4693 |
+| loto_T02_seed0 | 13967 | 962 | 1373 | 1111 | 1368 (262) | 962 |  | 0 / 0 | 5450 |
+| loto_T03_seed0 | 14087 | 1000 | 1215 | 843 | 1214 (372) | 1000 |  | 0 / 0 | 5337 |
+| loto_T04_seed0 | 14278 | 962 | 1062 | 709 | 1062 (353) | 962 |  | 0 / 0 | 5356 |
+| loto_T05_seed0 | 14258 | 998 | 1046 | 569 | 1043 (476) | 998 |  | 1 / 0 | 5233 |
+| loto_T06_seed0 | 14650 | 1015 | 637 | 472 | 636 (165) | 1015 |  | 0 / 0 | 5545 |
+| loto_T07_seed0 | 14539 | 984 | 779 | 492 | 779 (287) | 984 |  | 0 / 0 | 5431 |
+| loto_T08_seed0 | 14616 | 1031 | 655 | 362 | 652 (293) | 1031 |  | 0 / 0 | 5416 |
+| loto_T09_seed0 | 14819 | 1019 | 464 | 345 | 464 (119) | 1019 |  | 0 / 0 | 5591 |
+| loto_T10_seed0 | 14753 | 1021 | 528 | 372 | 527 (156) | 1021 |  | 0 / 0 | 5552 |
+| loto_T11_seed0 | 14859 | 1014 | 429 | 360 | 427 (69) | 1014 |  | 0 / 0 | 5639 |
+| loto_T12_seed0 | 14812 | 1037 | 453 | 271 | 453 (182) | 1037 |  | 0 / 0 | 5526 |
+| loto_T13_seed0 | 14869 | 1020 | 413 | 305 | 412 (108) | 1020 |  | 0 / 0 | 5603 |
+| loto_T14_seed0 | 14934 | 1031 | 337 | 297 | 335 (40) | 1031 |  | 0 / 0 | 5669 |
+| loto_T15_seed0 | 14971 | 1049 | 282 | 237 | 282 (45) | 1049 |  | 0 / 0 | 5663 |
+| loto_T16_seed0 | 14906 | 1062 | 334 | 201 | 334 (133) | 1062 |  | 0 / 0 | 5575 |
+| loto_T17_seed0 | 14932 | 1045 | 325 | 190 | 324 (135) | 1045 |  | 0 / 0 | 5573 |
+| loto_T18_seed0 | 14951 | 1059 | 292 | 168 | 292 (124) | 1059 |  | 0 / 0 | 5585 |
+| loto_T19_seed0 | 15058 | 1054 | 190 | 116 | 190 (74) | 1054 |  | 0 / 0 | 5634 |
+| loto_T20_seed0 | 15023 | 1035 | 244 | 148 | 242 (96) | 1035 |  | 0 / 0 | 5613 |
+| loto_T21_seed0 | 15091 | 1056 | 155 | 135 | 150 (20) | 1056 |  | 0 / 0 | 5690 |
+| loto_T22_seed0 | 15087 | 1067 | 148 | 110 | 147 (38) | 1067 |  | 0 / 0 | 5672 |
+| loto_T23_seed0 | 15131 | 1044 | 127 | 108 | 126 (19) | 1044 |  | 0 / 0 | 5693 |
+
+`b97_alldft`: 15,487 train, 815 val. `wb97_alldft`: 11,330 train, 596 val. In all 28 strict splits no
+training reaction matches a test, excluded or validation reaction of the target, has a held-out scaffold
+(scaffold splits) or the held-out type key (LOTO); the script checks this on every call. A separate
+throw-away check with a graph hash instead of canonical SMILES gave the same counts of matches and one
+extra "match" (`b97002133` and `rxn005564`), which is a collision of the hash: a fused bicycle and two
+linked three-membered rings.
+
+### Checks
+
+- `train.py` before and after the change, without `--init-from` (fixture, 2 epochs, 1 thread):
+  byte-identical `predictions.csv` and `metrics.json`; `config.yaml` and `meta.json` differ only in paths,
+  times and PID.
+- Full pytest suite: `235 passed` in 155 s (52 of them new).
+- Timing (runs dir in /tmp, nothing else running, 1 thread, 2 epochs per stage, `scaffold_seed0`), as one
+  strict chain on the real data; all three stages completed:
+
+| stage | training rows | s per epoch | featurisation (s) | run time (s) |
+|---|---|---|---|---|
+| 1, B97-D3 | 27,662 | 30.2 | 21.4 | 88 |
+| 2, ωB97X-D3 | 20,274 | 21.5 | 15.8 | 64 |
+| 3, CCSD(T)-F12a | 20,274 | 21.6 | 16.2 | 65 |
+
+- `collect_results.py` with no pretraining run present: 28 of 121 expected runs usable (the reference
+  runs), the rest listed as missing. References without training, scaffold test rows: raw ωB97X-D3
+  barrier 3.90 ± 0.28, after a linear fit on the training rows 2.69 ± 0.20; LOTO seed 0, pooled over
+  reactions: 3.29 and 2.69.

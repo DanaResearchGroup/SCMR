@@ -1,0 +1,1 @@
+run,set,variant,level,target,n_test,test_mae,test_mae_forward,test_mae_reverse,val_mae,best_epoch,epochs,run_time_s,init_from
