@@ -25,3 +25,6 @@ baseline/pretrain/runs/batch_logs/
 # OS files
 .DS_Store
 .ruff_cache/
+
+# Folders of interrupted runs that were moved aside before a rerun
+baseline/**/runs/*__failed_*/
