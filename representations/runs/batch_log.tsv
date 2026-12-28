@@ -156,3 +156,15 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-28T02:47:48+00:00	two_graph_loto__loto_T16_seed2__seed2	completed	18.9145	2019.0	0
 2026-12-28T03:15:05+00:00	two_graph_lofo__lofo_ketoenol_seed2__seed2	completed	14.3201	1886.1	0
 2026-12-28T03:15:21+00:00	two_graph_loto__loto_T17_seed0__seed0	completed	16.6964	1901.3	0
+2026-12-28T03:20:42+00:00	two_graph_loto__loto_T17_seed2__seed2	completed	17.6563	1969.1	0
+2026-12-28T03:21:00+00:00	two_graph_loto__loto_T17_seed1__seed1	completed	16.9625	2014.8	0
+2026-12-28T03:46:46+00:00	two_graph_scaffold__scaffold_seed0__seed0	completed	11.7277	1896.7	0
+2026-12-28T03:48:36+00:00	two_graph_loto__loto_T18_seed0__seed0	completed	13.7120	1989.7	0
+2026-12-28T03:54:12+00:00	two_graph_loto__loto_T18_seed1__seed1	completed	13.9293	2005.3	0
+2026-12-28T03:55:17+00:00	two_graph_loto__loto_T18_seed2__seed2	completed	14.2435	2052.4	0
+2026-12-28T04:18:09+00:00	two_graph_scaffold__scaffold_seed1__seed1	completed	12.3091	1878.0	0
+2026-12-28T04:23:37+00:00	two_graph_loto__loto_T19_seed0__seed0	completed	12.6108	2097.3	0
+2026-12-28T04:28:31+00:00	two_graph_loto__loto_T19_seed1__seed1	completed	12.2821	2055.6	0
+2026-12-28T04:29:53+00:00	two_graph_loto__loto_T19_seed2__seed2	completed	12.6286	2072.3	0
+2026-12-28T04:53:35+00:00	two_graph_scaffold__scaffold_seed2__seed2	completed	12.5654	2121.1	0
+2026-12-28T05:02:32+00:00	two_graph_loto__loto_T20_seed0__seed0	completed	14.1036	2330.1	0
