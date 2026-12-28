@@ -292,7 +292,7 @@ were removed, and the authors' split files were not available to us; the Chempro
 keeps the map numbers.
 
 M1, added when its runs finished: coupled cluster on `mapped_scaffold_seed<k>` without pretraining
-gives 5.97 ± 0.31 (5.44, 6.14, 6.01, 6.21, 6.03). So on these splits pretraining on the separately
+gives 5.97 ± 0.30 (5.44, 6.14, 6.01, 6.21, 6.03). So on these splits pretraining on the separately
 split tables lowers the error by 1.22 on average (to 4.75), against 0.45 on our scaffold splits with
 the test reactions held out of pretraining; and the split definition alone moves the error without
 pretraining from 8.04 to 5.97, close to the 5.37 of random splits.
