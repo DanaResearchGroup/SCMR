@@ -70,9 +70,24 @@ model that has seen it reproduces it. With tables that are each split on their o
 first table, 35 to 53 % of the coupled-cluster test reactions have their B97-D3 counterpart in the
 pretraining set, which is why pretraining lowers the error more there (5.97 to 4.75).
 
-**Still running.** Strict pretraining for leave one type out (23 types, three seeds, 69 chains;
-32 finished when this was written), to see whether it narrows the 2.06-fold error on unseen
-reaction types.
+**DFT pretraining does not narrow the error on unseen reaction types** *(added 28 December, after
+the last runs; details in [pretrain/REPORT.md](../pretrain/REPORT.md))*. Strict pretraining for
+leave one type out (23 types, three seeds, 69 chains; mean ± s.d. over the three seeds, MAE pooled
+over reactions):
+
+| test reactions | no pretraining | strict pretraining | difference (paired by seed) |
+|---|---|---|---|
+| all | 11.08 ± 0.08 | 10.98 ± 0.19 | -0.09 ± 0.20 |
+| with a B97-D3 match (89 % of test rows) | 11.04 ± 0.06 | 10.99 ± 0.20 | -0.05 ± 0.20 |
+| without a B97-D3 match | 11.41 ± 0.18 | 10.93 ± 0.09 | -0.48 ± 0.23 |
+
+The rule fixed beforehand asked for more than 0.5; the difference is smaller than its spread over
+seeds (+0.03, +0.01, -0.33). The held-out type is absent from every level of theory, so the DFT
+stages bring no example of it: the B97-D3 model is as wrong on the held-out type at its own level
+(11.49 averaged over types) as the coupled-cluster model is. The small gain sits in the test
+reactions without a B97-D3 match, where the hold-out cannot be fully checked (B97-D3 may hold the
+same reaction with another assigned product), so it may be a residual leak. The 2.06-fold error on
+unseen reaction types therefore stands with and without pretraining.
 
 ### What was done
 

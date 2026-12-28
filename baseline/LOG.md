@@ -974,3 +974,56 @@ linked three-membered rings.
   runs), the rest listed as missing. References without training, scaffold test rows: raw ωB97X-D3
   barrier 3.90 ± 0.28, after a linear fit on the training rows 2.69 ± 0.20; LOTO seed 0, pooled over
   reactions: 3.29 and 2.69.
+
+## 2026-12-28 (19:30 UTC): DFT pretraining check, runs and results
+
+Design: `pretrain/README.md` (fixed before the runs). Results and reading: `pretrain/REPORT.md`.
+Generated tables: `pretrain/results/TABLES.md`. Machine as before (4 CPU, no GPU, 16 GB memory).
+
+### What ran
+
+| set | runs | started (UTC) | finished (UTC) |
+|---|---|---|---|
+| scaffold, alldft and strict, five splits | 22 | 12-27 16:46 | 12-27 19:27 |
+| learning-rate check, two splits | 2 | 12-27 19:27 | 12-27 19:41 |
+| strict, leave one type out, 69 chains | 207 | 12-27 19:41 | 12-28 18:10 |
+| rerun of two chains (below) | 5 stages | 12-28 18:10 | 12-28 19:04 |
+
+Commands: those of `pretrain/README.md`, with `--jobs 4 --threads-per-job 1`. The leave-one-type-out
+stages took 32 min (B97-D3) and 23 min (the two fine-tuning stages) on average, 78 min per chain,
+90 h of run time in total, about 22.5 h of wall time with four at once. This is slower per run than
+the baseline, at least partly because the runs of the scaffold diagnostics (addendum of `diagnostics/REPORT.md`)
+shared the machine for part of the time.
+
+### Incident: processes killed for lack of memory
+
+On 27 December at about 21:40 UTC four diagnostic runs were started next to the four running
+chains. Each training process holds about 1.9 to 2.3 GB, eight of them exceeded the 16 GB of the
+machine, and the system killed four processes (exit code -9): two diagnostic runs and the stages
+`pt_strict_wb97xd3__loto_T08_seed0__seed0` and `pt_strict_b97d3__loto_T09_seed0__seed0`. The batch
+marked both chains as failed and went on with the others. The diagnostic runs were restarted one at
+a time, with at most five training processes on the machine. After the main batch had ended the two
+chains were rerun with
+
+```
+python baseline/pretrain/run_chains.py --variants strict \
+    --targets baseline/splits/loto_T08_seed0.json baseline/splits/loto_T09_seed0.json \
+    --jobs 2 --threads-per-job 2 --retry-failed
+```
+
+which moved the two failed folders aside (`__failed_<time>`, not in git) and ran the missing stages
+(T08 from stage 2, T09 from stage 1). The reruns used two threads per run instead of one (recorded
+in their `meta.json`); the configuration is otherwise that of the other 67 chains. Whether the
+thread count changes a result beyond rounding was not tested. Rule from now on: at most five training processes at once on this
+machine.
+
+### State after the runs
+
+- `collect_results.py`: 305 of 305 expected runs usable, none missing or failed.
+- All 207 leave-one-type-out stage runs record `git_dirty: false`.
+- Scaffold: no pretraining 8.04 ± 0.59, strict 7.60 ± 0.48 (paired -0.45 ± 0.15, lower on 5 of 5),
+  alldft 3.10 ± 0.16. Criterion 5.57 not met by strict.
+- Leave one type out, pooled, three seeds: 11.08 ± 0.08 without, 10.98 ± 0.19 with strict
+  pretraining, paired -0.09 ± 0.20 (rule: more than 0.5 lower; not met). With a B97-D3 match
+  -0.05 ± 0.20, without -0.48 ± 0.23.
+- `results/notes/interpretation.md` and `results/RESULTS.md` updated with the final result.

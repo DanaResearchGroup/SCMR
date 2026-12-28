@@ -1,5 +1,7 @@
 # DFT pretraining check
 
+Results: [REPORT.md](REPORT.md) (written after the runs). This file is the design, fixed before them.
+
 Question: does pretraining on the two DFT levels of RDB7 explain why the default CGR model gives a
 scaffold-split MAE of 8.04 kcal/mol here against the published 5.07 (Spiekermann, Pattanaik and
 Green, J. Phys. Chem. A 2022, Table 1, "Default")? And does such pretraining narrow the error on
@@ -184,5 +186,6 @@ completed stage. When that file is gone the chain stops with a message and nothi
 | `splits/b97_alldft.json`, `splits/wb97_alldft.json` | 95:5 splits of the shared stages |
 | `runs/` | run folders, same layout as `baseline/runs/` (checkpoints, Lightning logs and console output not in git) |
 | `results/` | generated tables |
+| `REPORT.md` | results and their reading, written by hand after the runs |
 
 Tests: `baseline/tests/test_pretrain_*.py`.
