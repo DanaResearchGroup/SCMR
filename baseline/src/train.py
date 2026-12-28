@@ -5,7 +5,8 @@ Usage (from the repository root):
     python baseline/src/train.py --config baseline/configs/cgr_random.yaml \
         --split baseline/splits/random_seed0.json --seed 0 \
         [--data baseline/data/processed/reactions.csv] [--runs-dir baseline/runs] \
-        [--run-name NAME] [--epochs N] [--num-workers N] [--torch-threads N]
+        [--run-name NAME] [--epochs N] [--num-workers N] [--torch-threads N] \
+        [--init-from RUN_DIR_OR_CKPT]
 
 Default run name: <config stem>__<split name>__seed<k>.
 
@@ -27,6 +28,9 @@ Lightning trainer is set up the way `chemprop.cli.train.train_model` sets it up 
 tracking metric, early stopping with patience = epochs, deterministic when a seed is given). Our
 own code handles the data (rows, split, sanity options) and the outputs.
 
+With --init-from the weights start from the best checkpoint of another run instead of from a random
+initialisation (see init_model_from_checkpoint); everything else is unchanged.
+
 Outputs in runs/<run>/: config.yaml (resolved), meta.json, predictions.csv, metrics.json,
 learning_curve.csv, train.log, checkpoints/ (best checkpoint only; git-ignored).
 """
@@ -35,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import json
 import logging
 import os
 import re
@@ -58,6 +63,7 @@ from common import (  # noqa: E402
     public_meta,
     repo_rel,
     set_seed,
+    sha256_file,
     start_meta,
     write_json,
     write_yaml,
@@ -274,6 +280,89 @@ def make_reaction_dataset(part: pd.DataFrame, targets: np.ndarray, args, represe
 
 
 # --------------------------------------------------------------------------------------------
+# Initialisation from a checkpoint
+# --------------------------------------------------------------------------------------------
+# State-dict entries of the output un-scaling transform (mean and scale of the training targets).
+OUTPUT_TRANSFORM_PREFIX = "predictor.output_transform."
+
+
+def resolve_init_checkpoint(source: str | Path) -> tuple[Path, dict[str, Any]]:
+    """Find the checkpoint behind --init-from; return (path, entry for meta.json and config.yaml).
+
+    ``source`` is a run directory (the checkpoint named in its meta.json; the run must be
+    completed) or a .ckpt file. For a file, the source run is read from ../meta.json when it exists.
+    """
+    source = Path(source)
+    if source.is_dir():
+        meta_path = source / "meta.json"
+        if not meta_path.is_file():
+            raise FileNotFoundError(f"--init-from {source}: no meta.json in this directory")
+        src_meta = json.loads(meta_path.read_text())
+        if src_meta.get("status") != "completed":
+            raise ValueError(f"--init-from {source}: status is '{src_meta.get('status')}', not 'completed'")
+        rel_path = (src_meta.get("checkpoint") or {}).get("path")
+        if not rel_path:
+            raise ValueError(f"--init-from {source}: meta.json names no checkpoint")
+        ckpt = source / rel_path
+    elif source.suffix == ".ckpt":
+        ckpt = source
+        meta_path = source.parent.parent / "meta.json"
+        src_meta = json.loads(meta_path.read_text()) if meta_path.is_file() else {}
+    else:
+        raise ValueError(f"--init-from {source}: not a run directory or a .ckpt file")
+    if not ckpt.is_file():
+        raise FileNotFoundError(f"--init-from {source}: checkpoint file {ckpt} not found "
+                                "(checkpoints are not in git)")
+    return ckpt, {
+        "source": repo_rel(source),
+        "checkpoint": repo_rel(ckpt),
+        "checkpoint_sha256": sha256_file(ckpt),
+        "run_name": src_meta.get("run_name"),
+        "data_file": src_meta.get("data_file"),
+    }
+
+
+def init_model_from_checkpoint(model, ckpt_path: str | Path) -> None:
+    """Copy every weight of a Chemprop checkpoint into ``model``, in place, except the output
+    un-scaling transform, which stays the one fitted on this run's training targets.
+
+    What `chemprop train --checkpoint` (v2.3.1) does: it loads the whole model with
+    MPNN.load_from_file, i.e. architecture, weights and also the learning rates of the checkpoint's
+    hyperparameters (the --init-lr, --max-lr and --final-lr arguments are ignored), and it scales the
+    new targets with the checkpoint's scalers (load_and_use_pretrained_model_scalers) instead of
+    fitting new ones. The optimiser and the learning-rate schedule start fresh.
+    Same here: the file is read with MPNN.load_from_file, all weights are taken and none is frozen,
+    and the optimiser and schedule start fresh. Different here: the model is built from this run's
+    config, so its learning rates apply, and the target scaler is fitted on this run's training rows
+    (the levels of theory differ in mean and spread; the network works on scaled targets).
+    Any missing, unexpected or shape-mismatched entry raises.
+    """
+    import torch
+
+    from chemprop.models import MPNN
+
+    source = MPNN.load_from_file(ckpt_path, map_location=torch.device("cpu"))
+    # Settings that change the model without changing any weight shape.
+    for key in ("depth", "undirected"):
+        a, b = source.message_passing.hparams.get(key), model.message_passing.hparams.get(key)
+        if a != b:
+            raise ValueError(f"checkpoint {ckpt_path}: message passing {key} is {a}, this config has {b}")
+
+    def weights(m):
+        return {k: v for k, v in m.state_dict().items() if not k.startswith(OUTPUT_TRANSFORM_PREFIX)}
+
+    src, own = weights(source), weights(model)
+    missing, unexpected = sorted(own.keys() - src.keys()), sorted(src.keys() - own.keys())
+    shapes = [f"{k}: {tuple(src[k].shape)} in the checkpoint, {tuple(own[k].shape)} in the model"
+              for k in sorted(own.keys() & src.keys()) if src[k].shape != own[k].shape]
+    if missing or unexpected or shapes:
+        raise ValueError(f"checkpoint {ckpt_path} does not fit this model: missing {missing}, "
+                         f"unexpected {unexpected}, shape mismatch {shapes}")
+    kept = {k: v for k, v in model.state_dict().items() if k.startswith(OUTPUT_TRANSFORM_PREFIX)}
+    model.load_state_dict({**src, **kept}, strict=True)
+
+
+# --------------------------------------------------------------------------------------------
 # Training
 # --------------------------------------------------------------------------------------------
 def _epoch_timer_callback():
@@ -333,6 +422,7 @@ def run(
     runs_dir: Path,
     run_name: str | None = None,
     overrides: dict[str, Any] | None = None,
+    init_from: Path | None = None,
 ) -> Path:
     import torch
 
@@ -347,6 +437,7 @@ def run(
 
     df, split, split_summary = load_reactions_with_split(data_path, split_path)
     check_regime(cfg, split)
+    init_ckpt, init_info = resolve_init_checkpoint(init_from) if init_from is not None else (None, None)
     name = run_name or f"{config_path.stem}__{split['name']}__seed{seed}"
     run_dir = exit_if_run_dir_exists(runs_dir, name)
 
@@ -375,9 +466,12 @@ def run(
     meta["config_file"] = repo_rel(config_path)
     meta["split_check"] = split_summary
     meta["hardware"] = {"num_workers": hw["num_workers"], "torch_threads": threads}
+    if init_info is not None:
+        meta["init_from"] = init_info
     write_json(run_dir / "meta.json", public_meta(meta))
     try:
-        _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run_dir, torch, meta)
+        _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run_dir, torch, meta,
+             init_ckpt)
         write_json(run_dir / "meta.json", finish_meta(meta, status="completed"))
         logger.info("done: %s", run_dir)
     except BaseException as exc:
@@ -390,7 +484,8 @@ def run(
     return run_dir
 
 
-def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run_dir, torch, meta):
+def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run_dir, torch, meta,
+         init_ckpt=None):
     import lightning.pytorch as pl
     from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
     from lightning.pytorch.loggers import CSVLogger
@@ -427,6 +522,8 @@ def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run
         "data_seed": args.data_seed,
         "pytorch_seed": args.pytorch_seed,
     }
+    if init_ckpt is not None:
+        resolved["run"]["init_from"] = dict(meta["init_from"])
     resolved["hardware"]["torch_threads"] = threads
     resolved["chemprop_namespace"] = {
         k: (str(v) if isinstance(v, Path) else v)
@@ -474,6 +571,9 @@ def _run(cfg, config_path, split_path, split, df, seed, data_path, runs_dir, run
         model = build_mapped_difference_model(args, train_dset, output_transform, input_transforms)
     else:
         model = build_model(args, train_dset, output_transform, input_transforms)
+    if init_ckpt is not None:
+        init_model_from_checkpoint(model, init_ckpt)
+        logger.info("weights initialised from %s", meta["init_from"]["checkpoint"])
     logger.info("model:\n%s", model)
     meta["n_parameters"] = int(sum(p.numel() for p in model.parameters()))
 
@@ -579,6 +679,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--epochs", type=int, default=None, help="override chemprop.epochs")
     ap.add_argument("--num-workers", type=int, default=None, help="override hardware.num_workers")
     ap.add_argument("--torch-threads", type=int, default=None, help="override hardware.torch_threads")
+    ap.add_argument("--init-from", type=Path, default=None,
+                    help="start from the weights of this run directory (its best checkpoint) or .ckpt file")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     run_dir = run(
@@ -589,6 +691,7 @@ def main(argv: list[str] | None = None) -> int:
         a.runs_dir,
         a.run_name,
         overrides={"epochs": a.epochs, "num_workers": a.num_workers, "torch_threads": a.torch_threads},
+        init_from=a.init_from,
     )
     print(f"wrote {run_dir}")
     return 0

@@ -217,3 +217,82 @@ our v1-defaults mean of 7.89 gives about 5.8, and applied to our easiest fold wi
 Unexplained: whether pretraining helps the default model by the same factor as the final model,
 and how hard the paper's first fold was; neither can be checked without a pretraining run (the
 ωB97X-D3 and B97-D3 files are in the RDB7 record) or the paper's fold assignment.
+
+## Addendum, 2026-12-27: scaffolds computed on atom-mapped reactants
+
+Written before the runs of this addendum. Background: the DFT pretraining check
+(`baseline/pretrain/`) gave a scaffold MAE of 7.60 with test reactions held out of pretraining and
+3.10 with their DFT barriers included, so pretraining as implemented there does not produce 5.07.
+The paper's Table 1 also has a number that involves no pretraining at all: its "Default" model
+trained on B97-D3 alone gives 6.74 on the first fold, while our stage-1 models, trained on B97-D3
+alone with scaffold-disjoint hold-out, give 7.85 to 8.84 on their held-out B97-D3 reactions. The
+difference therefore exists before any transfer learning.
+
+**Observation in the code.** In Chemprop v1 up to 1.5.2 (checked in the PyPI releases 1.3.1, 1.4.1,
+1.5.0 and 1.5.2), `generate_scaffold` passes the reactant of a reaction to
+`MurckoScaffoldSmiles` with its atom-map numbers; release 1.6.1 clears the map numbers first. The
+paper (2022) describes its split as Chemprop's scaffold split on the reactant. With map numbers
+kept, the scaffold SMILES carries the numbers of the ring atoms, and the same ring system numbered
+differently in two reactants counts as two scaffolds.
+
+**Measured on RDB7 before any run** (`make_mapped_scaffold_splits.py`): the 11,926 reactions have
+1,155 distinct reactants, 205 scaffolds, and 465 scaffolds when map numbers are kept. In splits on
+the mapped scaffold (same seeds, ratios and filling rule), 82 to 91 % of the test reactions have a
+reactant whose ring scaffold also occurs in training (0 % in our scaffold splits); test reactants
+themselves never occur in training, and acyclic reactants are still never tested. If each table is
+split on its own (B97-D3 has 16,302 reactions, so its split differs), 35 to 53 % of the
+coupled-cluster test reactions have their B97-D3 counterpart in the B97-D3 training set.
+
+**Hypothesis.** The published scaffold-split numbers were obtained on splits of this kind.
+Whether the authors used this function on mapped SMILES cannot be read from the paper; this is a
+test of whether it would reproduce their numbers, not a statement about what they did.
+
+**Runs** (frozen default model, 50 epochs, seeds 0 to 4, runs in `diagnostics/runs/`):
+
+| set | data and split | compared with (paper, Table 1, "Default", first fold) |
+|---|---|---|
+| M1 | coupled cluster, `mapped_scaffold_seed<k>`, no pretraining | no published counterpart |
+| M2 | B97-D3, `b97_mapped_scaffold_seed<k>`, no pretraining | 6.74 |
+| M3a | ωB97X-D3, `mapped_scaffold_seed<k>`, initialised from M2, learning rates of `pretrain/configs/pt_finetune.yaml` | 5.30 |
+| M3b | coupled cluster, `mapped_scaffold_seed<k>`, initialised from M3a, same learning rates | 5.07 |
+
+**Reading, fixed beforehand.** A published number counts as reproduced when the mean over our five
+splits is within 0.5 of it (the tolerance of the baseline), noting that the published values are
+single folds. If M2 reproduces 6.74 and M3b reproduces 5.07, the split definition, together with
+pretraining on tables that are split separately, accounts for the gap. If M2 does but M3b does not,
+the split accounts for the part without pretraining only. If M2 does not, this hypothesis is
+rejected.
+
+### Results of the addendum (2026-12-28)
+
+Test MAE in kcal/mol, both directions, five splits (seeds 0 to 4), mean ± sample s.d.
+
+| set | what | our splits on mapped scaffolds | paper, Table 1, "Default", first fold | difference of the mean |
+|---|---|---|---|---|
+| M2 | B97-D3, no pretraining | 6.44 ± 0.27 (6.07, 6.45, 6.41, 6.83, 6.42) | 6.74 | -0.30 |
+| M3a | ωB97X-D3, initialised from M2 | 4.85 ± 0.37 (4.29, 5.05, 5.23, 4.71, 5.01) | 5.30 | -0.45 |
+| M3b | CCSD(T)-F12a, initialised from M3a | 4.75 ± 0.43 (4.10, 5.06, 5.17, 4.58, 4.85) | 5.07 | -0.32 |
+
+For comparison, on our scaffold splits (map numbers removed before the scaffold is computed): the
+stage-1 B97-D3 models of the pretraining check give 7.85 to 8.84 on their held-out B97-D3
+reactions, and the coupled-cluster MAE is 8.04 ± 0.59 without pretraining and 7.60 ± 0.48 with
+pretraining that holds the test reactions out.
+
+**Reading, by the rule fixed beforehand.** All three means are within 0.5 of the published values,
+so M2 reproduces 6.74 and M3b reproduces 5.07: a scaffold split computed on atom-mapped reactants,
+together with pretraining on tables that are each split on their own, accounts for the gap between
+our 8.04 and the published 5.07. Our means are 0.3 to 0.45 below the published single-fold values;
+the settings of the published "Default" row (Chemprop v1 defaults, epochs, learning rates) are not
+known in detail and were not matched.
+
+**What this does and does not show.** Measured: on such splits the default model gives the
+published errors, and 82 to 91 % of the test reactions then have their ring scaffold in training.
+Inferred: that the paper's splits were of this kind. The paper does not say whether map numbers
+were removed, and the authors' split files were not available to us; the Chemprop code of that time
+keeps the map numbers.
+
+M1, added when its runs finished: coupled cluster on `mapped_scaffold_seed<k>` without pretraining
+gives 5.97 ± 0.30 (5.44, 6.14, 6.01, 6.21, 6.03). So on these splits pretraining on the separately
+split tables lowers the error by 1.22 on average (to 4.75), against 0.45 on our scaffold splits with
+the test reactions held out of pretraining; and the split definition alone moves the error without
+pretraining from 8.04 to 5.97, close to the 5.37 of random splits.

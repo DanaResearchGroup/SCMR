@@ -963,7 +963,10 @@ def _headline_lines(h: dict[str, Any]) -> list[str]:
         "hyperparameters, enthalpy input, 25-model ensemble). Scaffold-split MAE: "
         f"{pm(r['scaffold'])}, against 5.07 (default settings, first fold) and 4.07 kcal/mol "
         "(final model without transfer learning). Criterion fixed in advance: reproduced if at "
-        f"most 5.57 kcal/mol; below 3.6 is a leakage warning. Verdict: **{r['verdict']}**.",
+        f"most 5.57 kcal/mol; below 3.6 is a leakage warning. Verdict: **{r['verdict']}**. "
+        "(The criterion refers to our scaffold splits; how the published values are reproduced on "
+        "scaffold splits of atom-mapped reactants is described in the update at the start of the "
+        "interpretation.)",
     ]
     parts = []
     for regime in FOLD_REGIMES:
