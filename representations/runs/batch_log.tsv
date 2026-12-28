@@ -215,3 +215,15 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-28T12:25:30+00:00	mapped_difference_loto__loto_T08_seed1__seed1	completed	11.4413	2628.0	0
 2026-12-28T12:27:24+00:00	mapped_difference_loto__loto_T08_seed2__seed2	completed	11.5216	2680.0	0
 2026-12-28T12:49:18+00:00	mapped_difference_lofo__lofo_Retroene_seed1__seed1	completed	15.6532	2839.0	0
+2026-12-28T13:11:02+00:00	mapped_difference_loto__loto_T09_seed0__seed0	completed	18.2537	2870.0	0
+2026-12-28T13:12:18+00:00	mapped_difference_loto__loto_T09_seed1__seed1	completed	17.4942	2802.8	0
+2026-12-28T13:15:05+00:00	mapped_difference_loto__loto_T09_seed2__seed2	completed	18.8274	2855.3	0
+2026-12-28T13:30:47+00:00	mapped_difference_lofo__lofo_Retroene_seed2__seed2	completed	12.7979	2482.9	0
+2026-12-28T13:51:29+00:00	mapped_difference_loto__loto_T10_seed1__seed1	completed	14.6217	2344.0	0
+2026-12-28T13:51:36+00:00	mapped_difference_loto__loto_T10_seed0__seed0	completed	15.1802	2426.7	0
+2026-12-28T13:53:52+00:00	mapped_difference_loto__loto_T10_seed2__seed2	completed	16.0743	2321.6	0
+2026-12-28T14:09:38+00:00	mapped_difference_lofo__lofo_Singlet_Carbene_Intra_Disproportionation_seed0__seed0	completed	11.0410	2326.5	0
+2026-12-28T14:32:51+00:00	mapped_difference_loto__loto_T11_seed1__seed1	completed	21.4328	2469.8	0
+2026-12-28T14:33:03+00:00	mapped_difference_loto__loto_T11_seed0__seed0	completed	16.5963	2488.8	0
+2026-12-28T14:36:38+00:00	mapped_difference_loto__loto_T11_seed2__seed2	completed	17.2757	2560.6	0
+2026-12-28T14:50:23+00:00	mapped_difference_lofo__lofo_Singlet_Carbene_Intra_Disproportionation_seed1__seed1	completed	11.2419	2438.8	0
