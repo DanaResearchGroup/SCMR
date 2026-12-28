@@ -182,3 +182,15 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-28T07:01:08+00:00	two_graph_loto__loto_T23_seed0__seed0	completed	20.6566	2337.0	0
 2026-12-28T07:07:08+00:00	two_graph_loto__loto_T23_seed1__seed1	completed	20.3068	2328.6	0
 2026-12-28T07:08:06+00:00	two_graph_loto__loto_T23_seed2__seed2	completed	20.5322	2337.1	0
+2026-12-28T07:17:39+00:00	mapped_difference_random__random_seed1__seed1	completed	7.2036	2105.4	0
+2026-12-28T07:38:53+00:00	mapped_difference_loto__loto_T01_seed1__seed1	completed	10.4082	1840.1	0
+2026-12-28T07:39:26+00:00	mapped_difference_loto__loto_T01_seed0__seed0	completed	10.5435	1873.0	0
+2026-12-28T07:40:11+00:00	mapped_difference_loto__loto_T01_seed2__seed2	completed	10.5249	1917.3	0
+2026-12-28T07:52:18+00:00	mapped_difference_random__random_seed2__seed2	completed	7.0001	2073.7	0
+2026-12-28T08:18:29+00:00	mapped_difference_loto__loto_T02_seed0__seed0	completed	12.5529	2370.2	0
+2026-12-28T08:19:41+00:00	mapped_difference_loto__loto_T02_seed1__seed1	completed	12.7301	2409.2	0
+2026-12-28T08:20:32+00:00	mapped_difference_loto__loto_T02_seed2__seed2	completed	12.6235	2415.7	0
+2026-12-28T08:33:06+00:00	mapped_difference_random__random_seed3__seed3	completed	6.8818	2443.0	0
+2026-12-28T08:58:08+00:00	mapped_difference_loto__loto_T03_seed1__seed1	completed	15.9183	2299.1	0
+2026-12-28T08:58:55+00:00	mapped_difference_loto__loto_T03_seed0__seed0	completed	18.8760	2418.5	0
+2026-12-28T09:00:37+00:00	mapped_difference_loto__loto_T03_seed2__seed2	completed	18.2739	2397.3	0
