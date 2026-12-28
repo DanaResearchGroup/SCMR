@@ -142,3 +142,17 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-28T01:00:23+00:00	two_graph_loto__loto_T13_seed2__seed2	completed	12.5865	2258.0	0
 2026-12-28T01:00:39+00:00	two_graph_lofo__lofo_Singlet_Carbene_Intra_Disproportionation_seed1__seed1	completed	14.0179	2255.4	0
 2026-12-28T01:01:32+00:00	two_graph_loto__loto_T13_seed1__seed1	completed	11.8142	2366.9	0
+2026-12-28T01:33:14+00:00	two_graph_loto__loto_T14_seed0__seed0	completed	15.3122	2187.9	0
+2026-12-28T01:37:29+00:00	two_graph_lofo__lofo_Singlet_Carbene_Intra_Disproportionation_seed2__seed2	completed	17.6037	2205.5	0
+2026-12-28T01:39:07+00:00	two_graph_loto__loto_T14_seed1__seed1	completed	15.6847	2319.5	0
+2026-12-28T01:39:28+00:00	two_graph_loto__loto_T14_seed2__seed2	completed	15.3336	2271.8	0
+2026-12-28T02:10:08+00:00	two_graph_loto__loto_T15_seed0__seed0	completed	12.0815	2209.3	0
+2026-12-28T02:11:16+00:00	two_graph_lofo__lofo_ketoenol_seed0__seed0	completed	16.3507	2021.8	0
+2026-12-28T02:13:52+00:00	two_graph_loto__loto_T15_seed1__seed1	completed	11.4234	2081.3	0
+2026-12-28T02:14:05+00:00	two_graph_loto__loto_T15_seed2__seed2	completed	10.8365	2072.0	0
+2026-12-28T02:43:34+00:00	two_graph_lofo__lofo_ketoenol_seed1__seed1	completed	14.4453	1933.6	0
+2026-12-28T02:43:36+00:00	two_graph_loto__loto_T16_seed0__seed0	completed	18.2973	2003.2	0
+2026-12-28T02:47:21+00:00	two_graph_loto__loto_T16_seed1__seed1	completed	17.2148	2003.6	0
+2026-12-28T02:47:48+00:00	two_graph_loto__loto_T16_seed2__seed2	completed	18.9145	2019.0	0
+2026-12-28T03:15:05+00:00	two_graph_lofo__lofo_ketoenol_seed2__seed2	completed	14.3201	1886.1	0
+2026-12-28T03:15:21+00:00	two_graph_loto__loto_T17_seed0__seed0	completed	16.6964	1901.3	0
