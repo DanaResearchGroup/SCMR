@@ -262,3 +262,34 @@ single folds. If M2 reproduces 6.74 and M3b reproduces 5.07, the split definitio
 pretraining on tables that are split separately, accounts for the gap. If M2 does but M3b does not,
 the split accounts for the part without pretraining only. If M2 does not, this hypothesis is
 rejected.
+
+### Results of the addendum (2026-12-28)
+
+Test MAE in kcal/mol, both directions, five splits (seeds 0 to 4), mean ± sample s.d.
+
+| set | what | our splits on mapped scaffolds | paper, Table 1, "Default", first fold | difference of the mean |
+|---|---|---|---|---|
+| M2 | B97-D3, no pretraining | 6.44 ± 0.27 (6.07, 6.45, 6.41, 6.83, 6.42) | 6.74 | -0.30 |
+| M3a | ωB97X-D3, initialised from M2 | 4.85 ± 0.37 (4.29, 5.05, 5.23, 4.71, 5.01) | 5.30 | -0.45 |
+| M3b | CCSD(T)-F12a, initialised from M3a | 4.75 ± 0.43 (4.10, 5.06, 5.17, 4.58, 4.85) | 5.07 | -0.32 |
+
+For comparison, on our scaffold splits (map numbers removed before the scaffold is computed): the
+stage-1 B97-D3 models of the pretraining check give 7.85 to 8.84 on their held-out B97-D3
+reactions, and the coupled-cluster MAE is 8.04 ± 0.59 without pretraining and 7.60 ± 0.48 with
+pretraining that holds the test reactions out.
+
+**Reading, by the rule fixed beforehand.** All three means are within 0.5 of the published values,
+so M2 reproduces 6.74 and M3b reproduces 5.07: a scaffold split computed on atom-mapped reactants,
+together with pretraining on tables that are each split on their own, accounts for the gap between
+our 8.04 and the published 5.07. Our means are 0.3 to 0.45 below the published single-fold values;
+the settings of the published "Default" row (Chemprop v1 defaults, epochs, learning rates) are not
+known in detail and were not matched.
+
+**What this does and does not show.** Measured: on such splits the default model gives the
+published errors, and 82 to 91 % of the test reactions then have their ring scaffold in training.
+Inferred: that the paper's splits were of this kind. The paper does not say whether map numbers
+were removed, and the authors' split files were not available to us; the Chemprop code of that time
+keeps the map numbers.
+
+M1 (coupled cluster on `mapped_scaffold_seed<k>` without pretraining) was still running when this
+was written; seed 0 gives 5.44.
