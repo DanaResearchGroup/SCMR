@@ -194,3 +194,15 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-28T08:58:08+00:00	mapped_difference_loto__loto_T03_seed1__seed1	completed	15.9183	2299.1	0
 2026-12-28T08:58:55+00:00	mapped_difference_loto__loto_T03_seed0__seed0	completed	18.8760	2418.5	0
 2026-12-28T09:00:37+00:00	mapped_difference_loto__loto_T03_seed2__seed2	completed	18.2739	2397.3	0
+2026-12-28T09:17:26+00:00	mapped_difference_random__random_seed4__seed4	completed	7.1393	2655.3	0
+2026-12-28T09:43:25+00:00	mapped_difference_loto__loto_T04_seed0__seed0	completed	12.5444	2710.5	0
+2026-12-28T09:44:39+00:00	mapped_difference_loto__loto_T04_seed1__seed1	completed	13.1611	2736.9	0
+2026-12-28T09:45:39+00:00	mapped_difference_loto__loto_T04_seed2__seed2	completed	14.5094	2695.0	0
+2026-12-28T09:59:32+00:00	mapped_difference_lofo__lofo_1_3_Insertion_ROR_seed0__seed0	completed	12.3381	2521.2	0
+2026-12-28T10:21:15+00:00	mapped_difference_loto__loto_T05_seed0__seed0	completed	13.1879	2264.3	0
+2026-12-28T10:22:03+00:00	mapped_difference_loto__loto_T05_seed1__seed1	completed	13.9906	2237.3	0
+2026-12-28T10:22:26+00:00	mapped_difference_loto__loto_T05_seed2__seed2	completed	13.0256	2200.8	0
+2026-12-28T10:36:53+00:00	mapped_difference_lofo__lofo_1_3_Insertion_ROR_seed1__seed1	completed	14.8373	2235.2	0
+2026-12-28T10:58:49+00:00	mapped_difference_loto__loto_T06_seed0__seed0	completed	16.0463	2248.4	0
+2026-12-28T11:00:46+00:00	mapped_difference_loto__loto_T06_seed1__seed1	completed	15.9325	2318.8	0
+2026-12-28T11:01:04+00:00	mapped_difference_loto__loto_T06_seed2__seed2	completed	16.3530	2313.5	0
