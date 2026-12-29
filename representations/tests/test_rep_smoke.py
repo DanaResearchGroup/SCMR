@@ -12,11 +12,11 @@ from common import METRIC_KEYS, PREDICTION_COLUMNS
 
 REPO = Path(__file__).resolve().parents[2]
 REP = REPO / "representations"
-FIXTURE_DATA = REPO / "baseline" / "tests" / "data" / "tiny_reactions.csv"
-FIXTURE_SPLIT = REPO / "baseline" / "tests" / "data" / "tiny_split.json"
+FIXTURE_DATA = REPO / "common" / "tests" / "data" / "tiny_reactions.csv"
+FIXTURE_SPLIT = REPO / "common" / "tests" / "data" / "tiny_split.json"
 TRAINERS = {
-    "two_graph_random": REPO / "baseline" / "src" / "train.py",
-    "mapped_difference_random": REPO / "baseline" / "src" / "train.py",
+    "two_graph_random": REPO / "common" / "src" / "train.py",
+    "mapped_difference_random": REPO / "common" / "src" / "train.py",
     "fp_random": REP / "src" / "train_fp.py",
 }
 
@@ -78,7 +78,7 @@ def test_mapped_difference_model_size(smoke_run):
 
 
 def test_run_batch_with_other_trainer(tmp_path):
-    cmd = [sys.executable, str(REPO / "baseline" / "src" / "run_batch.py"),
+    cmd = [sys.executable, str(REPO / "common" / "src" / "run_batch.py"),
            "--trainer", str(REP / "src" / "train_fp.py"),
            "--config", str(REP / "configs" / "fp_random.yaml"), "--splits", str(FIXTURE_SPLIT),
            "--data", str(FIXTURE_DATA), "--runs-dir", str(tmp_path), "--epochs", "1"]

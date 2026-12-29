@@ -3,8 +3,8 @@
 Usage (from the repository root):
 
     python representations/src/train_fp.py --config representations/configs/fp_random.yaml \
-        --split baseline/splits/random_seed0.json --seed 0 \
-        [--data baseline/data/processed/reactions.csv] [--runs-dir representations/runs] \
+        --split common/splits/random_seed0.json --seed 0 \
+        [--data common/data/processed/reactions.csv] [--runs-dir representations/runs] \
         [--run-name NAME] [--epochs N] [--torch-threads N]
 
 Default run name: <config stem>__<split name>__seed<k>.
@@ -15,7 +15,7 @@ kept, atom-map numbers removed) the Morgan count fingerprint is computed with RD
 vector is fingerprint(products) - fingerprint(reactants). The network, the loss, the optimiser,
 the learning-rate schedule, the number of epochs, the batch size and the choice of the final
 weights (epoch of lowest validation loss) are those of the Chemprop models in
-baseline/src/train.py: the fingerprint replaces the learned graph encoder and nothing else.
+common/src/train.py: the fingerprint replaces the learned graph encoder and nothing else.
 
 Outputs in runs/<run>/ (same files and columns as train.py): config.yaml, meta.json,
 predictions.csv, metrics.json, learning_curve.csv, train.log, checkpoints/best.pt (git-ignored).
@@ -36,8 +36,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
-_BASELINE_SRC = Path(__file__).resolve().parents[2] / "baseline" / "src"
-sys.path.insert(0, str(_BASELINE_SRC))
+_COMMON_SRC = Path(__file__).resolve().parents[2] / "common" / "src"
+sys.path.insert(0, str(_COMMON_SRC))
 from common import (  # noqa: E402
     DEFAULT_DATA,
     PREDICTION_COLUMNS,

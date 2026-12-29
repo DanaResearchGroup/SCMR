@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-for _p in (REPO_ROOT / "baseline" / "src", REPO_ROOT / "baseline" / "analysis"):
+for _p in (REPO_ROOT / "common" / "src", REPO_ROOT / "baseline" / "analysis"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import make_tables as mt  # noqa: E402

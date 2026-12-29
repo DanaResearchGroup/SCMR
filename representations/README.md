@@ -24,19 +24,19 @@ Not in this comparison: reaction SMILES and 3D inputs.
 ## Design
 
 - Data, row order, both reaction directions, split files and seeds: exactly those of the
-  baseline (`baseline/data`, `baseline/splits`; model seed = split seed).
+  baseline (shared in `common/data`, `common/splits`; model seed = split seed).
 - Regimes: `random` (5 splits), `scaffold` (5), `lofo` (4 families x 3 seeds), `loto`
   (23 types x 3 seeds): 91 runs per model. `random_ungrouped` is not run (it only measured
   duplicate leakage for the baseline).
-- `two_graph` (`configs/two_graph_*.yaml`, trained by `baseline/src/train.py`): Chemprop 2.3.1
+- `two_graph` (`configs/two_graph_*.yaml`, trained by `common/src/train.py`): Chemprop 2.3.1
   multicomponent model. Each side of the reaction is one graph (several molecules of a side
   form one disconnected graph) with explicit hydrogens; the atom-map numbers are removed from
   the SMILES before featurisation. One bond-message-passing network encodes both sides
   (`mpn_shared`); the two pooled 300-vectors are concatenated, reactant first, and go to the
   feed-forward network. Every other setting equals the CGR configs (tested in
   `tests/test_rep_configs.py`). 408,301 parameters against 342,901 for the CGR model.
-- `mapped_difference` (`configs/mapped_difference_*.yaml`, trained by `baseline/src/train.py`
-  with the model of `baseline/src/mapped_difference.py`): the same two graphs and shared
+- `mapped_difference` (`configs/mapped_difference_*.yaml`, trained by `common/src/train.py`
+  with the model of `common/src/mapped_difference.py`): the same two graphs and shared
   encoder as `two_graph`, but the atom-map numbers are kept and the atoms of both graphs are
   put in map-number order. The reactant embedding of every atom is subtracted from its product
   embedding, every difference vector goes through one dense layer (300 -> 300, ReLU), the
@@ -121,17 +121,17 @@ Known limits of the test, stated in advance:
 
 ## Commands
 
-From the repository root with the environment of `baseline/README.md` active, after the data
-steps of the baseline (download, prepare):
+From the repository root with the environment of `common/README.md` active, after the data
+steps described there (download, prepare):
 
 ```
-python baseline/src/run_batch.py --runs-dir representations/runs --jobs 4 --threads-per-job 1 \
-    --config representations/configs/two_graph_random.yaml --splits 'baseline/splits/random_seed*.json'
-python baseline/src/run_batch.py --runs-dir representations/runs --jobs 4 --threads-per-job 1 \
-    --config representations/configs/two_graph_loto.yaml --splits 'baseline/splits/loto_*_seed*.json'
-python baseline/src/run_batch.py --runs-dir representations/runs --jobs 4 --threads-per-job 1 \
+python common/src/run_batch.py --runs-dir representations/runs --jobs 4 --threads-per-job 1 \
+    --config representations/configs/two_graph_random.yaml --splits 'common/splits/random_seed*.json'
+python common/src/run_batch.py --runs-dir representations/runs --jobs 4 --threads-per-job 1 \
+    --config representations/configs/two_graph_loto.yaml --splits 'common/splits/loto_*_seed*.json'
+python common/src/run_batch.py --runs-dir representations/runs --jobs 4 --threads-per-job 1 \
     --trainer representations/src/train_fp.py \
-    --config representations/configs/fp_loto.yaml --splits 'baseline/splits/loto_*_seed*.json'
+    --config representations/configs/fp_loto.yaml --splits 'common/splits/loto_*_seed*.json'
 ```
 
 and likewise for `scaffold` (`scaffold_seed*.json`) and `lofo` (`lofo_*_seed*.json`), and for
@@ -139,8 +139,8 @@ the `mapped_difference_*.yaml` configs (same command as for `two_graph`). A batc
 interrupted continues with the same command plus `--retry-failed`. Tables, figures and the
 report: `python representations/analysis/compare.py`.
 
-Tests: `python -m pytest representations/tests -q` (the baseline suite is
-`python -m pytest baseline/tests -q`).
+Tests: `python -m pytest representations/tests -q` (everything:
+`python -m pytest common/tests baseline/tests representations/tests -q`).
 
 Timing on 4 cores (four 1-thread jobs side by side): about 44 s per epoch for `two_graph`
 (25 s for `cgr`), so about 37 min per run and about 14 h for the 91 runs; about 1 min per `fp`

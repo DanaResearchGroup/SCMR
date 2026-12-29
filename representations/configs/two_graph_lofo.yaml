@@ -13,7 +13,7 @@ description: >-
   Secondary out-of-distribution test: leave-one-RMG-family-out split.
 
 model:
-  representation: two_graph            # see baseline/src/train.py
+  representation: two_graph            # see common/src/train.py
 
 # Settings passed to Chemprop. Keys are the `chemprop train` argument names (dest form).
 # Unless marked otherwise, each value is the v2.3.1 CLI default; baseline/tests/test_cli_defaults.py
