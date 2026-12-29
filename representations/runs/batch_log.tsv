@@ -269,3 +269,6 @@ end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
 2026-12-28T23:19:26+00:00	mapped_difference_loto__loto_T22_seed0__seed0	completed	9.8250	2633.6	0
 2026-12-28T23:23:51+00:00	mapped_difference_loto__loto_T22_seed1__seed1	completed	10.3843	2629.6	0
 2026-12-28T23:27:23+00:00	mapped_difference_loto__loto_T22_seed2__seed2	completed	9.5286	2569.7	0
+2026-12-29T00:02:37+00:00	mapped_difference_loto__loto_T23_seed0__seed0	completed	15.8027	2585.4	0
+2026-12-29T00:08:11+00:00	mapped_difference_loto__loto_T23_seed1__seed1	completed	15.0154	2655.9	0
+2026-12-29T00:09:40+00:00	mapped_difference_loto__loto_T23_seed2__seed2	completed	13.3180	2530.3	0
