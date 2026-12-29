@@ -27,8 +27,8 @@ distances are closest to those of the reactant geometry. The TS is not used for 
 
 A reaction is dropped, for every input version alike, when the bonds of a separately optimised
 product do not agree with the SMILES (it changed into another molecule when it was re-optimised
-alone, e.g. a carbene into an alkene), when a bond is missing in another structure, or when RDKit cannot embed one of its molecules. The dropped
-reactions and the reasons go to geometry/results/geometry_report.json.
+alone, e.g. a carbene into an alkene), when a bond is missing in another structure, or when RDKit
+cannot embed one of its molecules. The dropped reactions and the reasons go to geometry/results/geometry_report.json.
 
 RDKit control geometries use the SMILES only: ETKDGv3 with a fixed seed, 10 conformers, MMFF94
 optimisation (UFF without MMFF parameters), lowest force-field energy kept.
