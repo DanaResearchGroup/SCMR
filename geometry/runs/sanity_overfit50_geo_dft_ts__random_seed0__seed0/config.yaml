@@ -1,0 +1,35 @@
+regime: null
+description: 'Overfitting check of geo_dft_ts on 50 reactions of a random split; expected:
+  training MAE near zero.'
+geometry:
+  reactant_product: dft
+  transition_state: true
+network:
+  dim: 128
+  n_layers: 3
+  n_rbf: 20
+  cutoff: 5.0
+  ffn_hidden_dim: 128
+  aggregation_norm: 10.0
+optimisation:
+  batch_reactions: 5
+  epochs: 300
+  warmup_epochs: 2
+  init_lr: 0.0001
+  max_lr: 0.0005
+  final_lr: 1.0e-05
+  grad_clip: 5.0
+hardware:
+  torch_threads: 1
+sanity:
+  train_subset_n: 50
+  predict_train: true
+  val_every: 25
+run:
+  config_file: geometry/configs/sanity_overfit50_geo_dft_ts.yaml
+  split_file: baseline/splits/random_seed0.json
+  data_file: baseline/data/processed/reactions.csv
+  geometries_file: geometry/data/processed/geometries.npz
+  runs_dir: geometry/runs
+  run_dir: geometry/runs/sanity_overfit50_geo_dft_ts__random_seed0__seed0
+  seed: 0
