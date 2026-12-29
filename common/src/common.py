@@ -227,6 +227,11 @@ def make_run_dir(runs_dir: str | Path, name: str) -> Path:
         )
     run_dir.parent.mkdir(parents=True, exist_ok=True)
     run_dir.mkdir()
+    # Placeholder until the caller writes the full meta.json (which takes a few seconds in train.py:
+    # imports, git, file hashes). Without it a second batch started with --retry-failed in that
+    # interval would see a directory without meta.json and move the live run aside.
+    write_json(run_dir / "meta.json", {"status": "running", "start_utc": utc_now(),
+                                       "pid": os.getpid(), "hostname": socket.gethostname()})
     return run_dir
 
 
@@ -440,7 +445,12 @@ def process_alive(pid: int, started_utc: str | None = None) -> bool:
 def run_is_stale(meta: dict[str, Any], hostname: str | None = None) -> bool:
     """True when meta.json says 'running' but its process is gone: recorded on another host, or
     on this host with a PID that is no longer alive. Without a recorded PID and hostname the
-    answer is False (the run may be live)."""
+    answer is False (the run may be live).
+
+    A run recorded on another host counts as gone because its process cannot be checked from
+    here. That is right when a new machine takes over the runs folder of one that was shut down
+    (how batches are resumed), and wrong when two machines work in one runs folder at the same
+    time, which is therefore not supported."""
     if meta.get("status") != "running":
         return False
     pid, host = meta.get("pid"), meta.get("hostname")
