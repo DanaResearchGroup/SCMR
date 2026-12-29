@@ -1,9 +1,9 @@
 """Diagnostic split files: scaffold split with the scaffold as the only unit (as in the paper).
 
-The headline scaffold splits (baseline/splits/scaffold_seed<k>.json) use as unit the connected
+The headline scaffold splits (common/splits/scaffold_seed<k>.json) use as unit the connected
 component of (same reactant scaffold) or (same duplicate group). This script builds the same
 splits with the Bemis-Murcko scaffold of the forward reactant as the only unit, using the
-functions of baseline/splits/make_splits.py (not modified) and the same seeds, ratios and
+functions of common/splits/make_splits.py (not modified) and the same seeds, ratios and
 filling rule (Chemprop v1 ``scaffold_balanced``: units larger than half the validation or test
 size first, shuffled; then the rest, shuffled; train is filled first).
 
@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "baseline" / "splits"))
+sys.path.insert(0, str(REPO / "common" / "splits"))
 import make_splits as ms  # noqa: E402
 
 OUT_DIR = REPO / "baseline" / "diagnostics" / "splits"

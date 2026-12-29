@@ -5,11 +5,11 @@ unchanged to ``source/chemprop_v2.3.1_rxn.csv``. It holds 100 atom-mapped reacti
 hydrogens and one target column ``ea``. Everything else in the fixture (family labels, group IDs,
 reaction enthalpies, reverse rows, the split) is invented here so that the code can be tested
 before the real data exist. The reaction-type columns (rxn_type, rxn_type_key, rxn_change_key)
-are computed from the SMILES with the same code as baseline/data/prepare.py. See README.md in
+are computed from the SMILES with the same code as common/data/prepare.py. See README.md in
 this folder.
 
 Run from the repository root:
-    python baseline/tests/data/make_tiny_fixture.py
+    python common/tests/data/make_tiny_fixture.py
 The output is deterministic (fixed seed).
 """
 

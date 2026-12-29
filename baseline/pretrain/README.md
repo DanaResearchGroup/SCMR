@@ -7,8 +7,8 @@ scaffold-split MAE of 8.04 kcal/mol here against the published 5.07 (Spiekermann
 Green, J. Phys. Chem. A 2022, Table 1, "Default")? And does such pretraining narrow the error on
 reaction types that are absent from training?
 
-Nothing in `baseline/src`, `baseline/configs`, `baseline/splits` or `baseline/runs` is changed by
-this check, apart from optional, default-off additions to `src/train.py`. All runs of this check
+Nothing in `common/src`, `baseline/configs`, `common/splits` or `baseline/runs` is changed by
+this check, apart from optional, default-off additions to `common/src/train.py`. All runs of this check
 live in `baseline/pretrain/runs/`. Energies are in kcal/mol; MAE is on test rows, both directions.
 
 ## Design, fixed before any run (2026-12-27)
@@ -139,11 +139,11 @@ little, because the held-out type is absent at every level.
 ## How to run
 
 From the repository root, with the virtual environment of `baseline/README.md`, after steps 1 and 2 of
-the baseline (`baseline/data/processed/reactions.csv` must exist).
+the baseline (`common/data/processed/reactions.csv` must exist).
 
 ```
-# 1. raw DFT tables (checksums pinned in baseline/data/checksums.json)
-python baseline/data/download.py --files b97d3.csv wb97xd3.csv
+# 1. raw DFT tables (checksums pinned in common/data/checksums.json)
+python common/data/download.py --files b97d3.csv wb97xd3.csv
 
 # 2. processed DFT tables, counts in results/DFT_DATA.md
 python baseline/pretrain/prepare_dft.py
@@ -151,17 +151,17 @@ python baseline/pretrain/prepare_dft.py
 # 3. stage-1 splits of the strict variant and the two alldft splits (already in splits/; the
 #    script refuses to overwrite them without --force)
 python baseline/pretrain/make_pretrain_splits.py --alldft \
-    --targets 'baseline/splits/scaffold_seed*.json' 'baseline/splits/loto_T*_seed*.json'
+    --targets 'common/splits/scaffold_seed*.json' 'common/splits/loto_T*_seed*.json'
 
 # 4. runs: strict and alldft, scaffold
 python baseline/pretrain/run_chains.py --variants strict alldft \
-    --targets 'baseline/splits/scaffold_seed*.json' --jobs 4 --threads-per-job 1
+    --targets 'common/splits/scaffold_seed*.json' --jobs 4 --threads-per-job 1
 #    learning-rate check (needs the strict stage-2 checkpoints of seeds 0 and 1)
 python baseline/pretrain/run_chains.py --stage3-default-lr \
-    --targets baseline/splits/scaffold_seed0.json baseline/splits/scaffold_seed1.json --jobs 2
+    --targets common/splits/scaffold_seed0.json common/splits/scaffold_seed1.json --jobs 2
 #    strict, leave one type out
 python baseline/pretrain/run_chains.py --variants strict \
-    --targets 'baseline/splits/loto_T*_seed*.json' --jobs 4 --threads-per-job 1
+    --targets 'common/splits/loto_T*_seed*.json' --jobs 4 --threads-per-job 1
 
 # 5. tables (works at any time; lists what is missing)
 python baseline/pretrain/collect_results.py
@@ -176,9 +176,9 @@ completed stage. When that file is gone the chain stops with a message and nothi
 
 | path | what |
 |---|---|
-| `prepare_dft.py` | raw DFT tables -> `baseline/data/processed/reactions_wb97xd3.csv` and `reactions_b97d3.csv` (not in git); connectivity keys and matching; writes `results/prep_dft_report.json` and `results/DFT_DATA.md` |
+| `prepare_dft.py` | raw DFT tables -> `common/data/processed/reactions_wb97xd3.csv` and `reactions_b97d3.csv` (not in git); connectivity keys and matching; writes `results/prep_dft_report.json` and `results/DFT_DATA.md` |
 | `make_pretrain_splits.py` | hold-out rules of the strict variant, with a check of every split that recomputes keys and scaffolds from the SMILES; alldft splits |
-| `run_chains.py` | runs the chains with `baseline/src/train.py --init-from`, using the functions of `baseline/src/run_batch.py` |
+| `run_chains.py` | runs the chains with `common/src/train.py --init-from`, using the functions of `common/src/run_batch.py` |
 | `collect_results.py` | recomputes all metrics from `predictions.csv`; writes `results/TABLES.md` and the CSV files next to it |
 | `configs/pt_stage1.yaml` | settings of `cgr_scaffold.yaml` without a regime |
 | `configs/pt_finetune.yaml` | the same with the three learning rates ten times lower |

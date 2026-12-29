@@ -7,7 +7,7 @@ J. Chem. Inf. Model. 64, 9 (2024). The archive is not part of this repository; d
 extract only data/barriers_rdb7/ to a directory of your choice and pass that directory.
 
 The script
-  1. matches every row of the three files to a row of baseline/data/processed/reactions.csv
+  1. matches every row of the three files to a row of common/data/processed/reactions.csv
      (same atom-mapped reaction SMILES; where a SMILES occurs more than once, the row with the
      closest barrier), and reports the largest barrier difference;
   2. describes the split: rows and reactions per part, both directions of a reaction in the
@@ -40,7 +40,7 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "baseline" / "splits"))
+sys.path.insert(0, str(REPO / "common" / "splits"))
 import make_splits as ms  # noqa: E402
 
 OUT_SPLITS = REPO / "baseline" / "diagnostics" / "splits"
@@ -134,7 +134,7 @@ def main(argv=None) -> int:
 
     rows = [("Chemprop benchmark RDB7 split", *overlap(parts))]
     for name in ("random_seed0", "random_seed1", "scaffold_seed0", "scaffold_seed1"):
-        d = json.loads((REPO / "baseline" / "splits" / f"{name}.json").read_text())
+        d = json.loads((REPO / "common" / "splits" / f"{name}.json").read_text())
         rows.append((f"ours: {name}", *overlap({p: d[p] for p in PARTS})))
     lines.append("\n| split | test reactions whose reactant scaffold occurs in train (%) | "
                  "test acyclic (%) | test scaffolds |\n|---|---|---|---|")

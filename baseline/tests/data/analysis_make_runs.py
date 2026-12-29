@@ -50,7 +50,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-SRC = Path(__file__).resolve().parents[2] / "src"
+SRC = Path(__file__).resolve().parents[3] / "common" / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 from common import compute_metrics  # noqa: E402

@@ -2,18 +2,18 @@
 
 Run from the repository root:
 
-    python baseline/data/download.py                 # ccsdtf12_dz.csv only
-    python baseline/data/download.py --files ccsdtf12_dz.csv wb97xd3.csv
-    python baseline/data/download.py --pin           # first download only: pin checksums
+    python common/data/download.py                 # ccsdtf12_dz.csv only
+    python common/data/download.py --files ccsdtf12_dz.csv wb97xd3.csv
+    python common/data/download.py --pin           # first download only: pin checksums
 
 The file list, download links, sizes and md5 checksums are read from the Zenodo
 REST API (https://zenodo.org/api/records/<record>). The default record is RDB7
 v1.0.1 (6618262), the latest version that contains ccsdtf12_dz.csv. Files are streamed to
-``baseline/data/raw/<name>.part`` and renamed once their md5 matches Zenodo's.
+``common/data/raw/<name>.part`` and renamed once their md5 matches Zenodo's.
 
 Verification:
   * normal mode: each file must match both the md5 published by Zenodo and the
-    md5, sha256 and size pinned in ``baseline/data/checksums.json``;
+    md5, sha256 and size pinned in ``common/data/checksums.json``;
   * ``--pin``: the file is checked against Zenodo's md5 and its md5, sha256 and
     size are then written to ``checksums.json`` (used once, on first download).
 A file that is already present and verified is not downloaded again. On any
@@ -34,8 +34,8 @@ from pathlib import Path
 RECORD_ID = "6618262"
 API_URL = "https://zenodo.org/api/records/{record_id}"
 DEFAULT_FILES = ["ccsdtf12_dz.csv"]
-DEFAULT_RAW_DIR = Path("baseline/data/raw")
-DEFAULT_CHECKSUMS = Path("baseline/data/checksums.json")
+DEFAULT_RAW_DIR = Path("common/data/raw")
+DEFAULT_CHECKSUMS = Path("common/data/checksums.json")
 CHUNK = 1 << 20
 TIMEOUT = 60  # seconds, per request
 # Zenodo answers 403 to the default "python-requests/<version>" User-Agent.

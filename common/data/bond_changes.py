@@ -1,6 +1,6 @@
 """Bond changes of an atom-mapped reaction and the reaction-type keys built from them.
 
-Pure functions, no file I/O. Used by ``baseline/data/prepare.py`` (reaction types written to the
+Pure functions, no file I/O. Used by ``common/data/prepare.py`` (reaction types written to the
 processed data) and ``baseline/analysis/bond_change_groups.py`` (analysis of the keys).
 
 For every reaction the bond changes are read from the atom maps: both sides are parsed with

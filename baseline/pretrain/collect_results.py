@@ -6,7 +6,7 @@ Usage (from the repository root):
 
 Reads baseline/pretrain/runs/ and, as reference, baseline/runs/cgr_scaffold__* and
 baseline/runs/cgr_loto__* (read only). Every metric is recomputed from predictions.csv
-with compute_metrics of baseline/src/common.py. Any subset of runs may be present; missing, failed and
+with compute_metrics of common/src/common.py. Any subset of runs may be present; missing, failed and
 incomplete ones are listed. Output in baseline/pretrain/results/:
 
   scaffold_runs.csv          (a) per split, variant and direction: metrics and paired difference
@@ -39,15 +39,15 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
-for _p in ("src", "analysis"):
-    sys.path.insert(0, str(REPO / "baseline" / _p))
+for _p in (REPO / "common" / "src", REPO / "baseline" / "analysis"):
+    sys.path.insert(0, str(_p))
 import make_tables as mt  # noqa: E402
 from common import SPLIT_PARTS, compute_metrics, load_reactions, load_split  # noqa: E402
 
 PT_RUNS = REPO / "baseline" / "pretrain" / "runs"
 REF_RUNS = REPO / "baseline" / "runs"
-TARGET_SPLITS = REPO / "baseline" / "splits"
-PROCESSED = REPO / "baseline" / "data" / "processed"
+TARGET_SPLITS = REPO / "common" / "splits"
+PROCESSED = REPO / "common" / "data" / "processed"
 OUT = REPO / "baseline" / "pretrain" / "results"
 
 SCAFFOLD_SEEDS = range(5)

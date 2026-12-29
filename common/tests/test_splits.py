@@ -1,4 +1,4 @@
-"""Tests for baseline/splits/make_splits.py, run on the processed fixture."""
+"""Tests for common/splits/make_splits.py, run on the processed fixture."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURE = ROOT / "baseline/tests/data/prep_raw.csv"
+FIXTURE = ROOT / "common/tests/data/prep_raw.csv"
 
 
 def _load(name: str, rel: str):
@@ -22,8 +22,8 @@ def _load(name: str, rel: str):
     return mod
 
 
-prep = _load("scmr_prepare_for_splits", "baseline/data/prepare.py")
-ms = _load("scmr_make_splits", "baseline/splits/make_splits.py")
+prep = _load("scmr_prepare_for_splits", "common/data/prepare.py")
+ms = _load("scmr_make_splits", "common/splits/make_splits.py")
 
 CONFIG = {
     "ratios": [0.6, 0.2, 0.2],
@@ -402,7 +402,7 @@ def test_unlabelled_is_never_a_test_fold(tmp_path, reactions):
 
 
 def test_committed_config_defaults():
-    cfg = ms.load_config(ROOT / "baseline/splits/split_config.yaml")
+    cfg = ms.load_config(ROOT / "common/splits/split_config.yaml")
     assert cfg["ratios"] == [0.85, 0.05, 0.10]
     assert cfg["random_seeds"] == [0, 1, 2, 3, 4]
     assert cfg["scaffold_seeds"] == [0, 1, 2, 3, 4]
@@ -420,13 +420,13 @@ def test_committed_config_defaults():
 def test_committed_split_files_pass_check():
     """The committed split files match the committed processed data (needs the processed data,
     which is not in git; skipped without it)."""
-    reactions = ROOT / "baseline/data/processed/reactions.csv"
+    reactions = ROOT / "common/data/processed/reactions.csv"
     if not reactions.exists():
         pytest.skip("processed data not present")
     data = ms.Data(reactions)
-    names = sorted(p.stem for p in (ROOT / "baseline/splits").glob("*.json"))
+    names = sorted(p.stem for p in (ROOT / "common/splits").glob("*.json"))
     assert len(names) == 5 + 5 + 5 + 12 + 69
     assert sum(n.startswith("loto_") for n in names) == 69
     for name in ("loto_T01_seed0", "lofo_ketoenol_seed0", "random_seed0"):
-        s = json.loads((ROOT / "baseline/splits" / f"{name}.json").read_text())
+        s = json.loads((ROOT / "common/splits" / f"{name}.json").read_text())
         assert ms.check_split(s, data, regenerate=False) == [], name

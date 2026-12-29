@@ -55,9 +55,9 @@ Difference = DFT - CCSD(T)-F12a. The last column is the MAE after a linear fit o
 
 | file | role | sha256 |
 |---|---|---|
-| `baseline/data/raw/ccsdtf12_dz.csv` | input | `d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141` |
-| `baseline/data/raw/wb97xd3.csv` | input | `ac1d7d06437f79593a224f9b7b1b2af4d5c1f4335f729dbdab2f0a6b86f36f8e` |
-| `baseline/data/raw/b97d3.csv` | input | `6cea85cc70795ad7545df9c68844d794d55ff758f5d8347098200808a40852b2` |
-| `baseline/data/processed/reactions.csv` | input | `67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271` |
-| `baseline/data/processed/reactions_wb97xd3.csv` | output | `60725d5d2b941ed37f6031a35ea689b613f6db22bc546e506d0e8bd924132937` |
-| `baseline/data/processed/reactions_b97d3.csv` | output | `c17e6ed5ffcc740aacd87df9a1650a703378de5c8e2a097f62f934f9c9698613` |
+| `common/data/raw/ccsdtf12_dz.csv` | input | `d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141` |
+| `common/data/raw/wb97xd3.csv` | input | `ac1d7d06437f79593a224f9b7b1b2af4d5c1f4335f729dbdab2f0a6b86f36f8e` |
+| `common/data/raw/b97d3.csv` | input | `6cea85cc70795ad7545df9c68844d794d55ff758f5d8347098200808a40852b2` |
+| `common/data/processed/reactions.csv` | input | `67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271` |
+| `common/data/processed/reactions_wb97xd3.csv` | output | `60725d5d2b941ed37f6031a35ea689b613f6db22bc546e506d0e8bd924132937` |
+| `common/data/processed/reactions_b97d3.csv` | output | `c17e6ed5ffcc740aacd87df9a1650a703378de5c8e2a097f62f934f9c9698613` |

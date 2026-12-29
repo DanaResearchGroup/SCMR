@@ -1,4 +1,4 @@
-"""Tests for baseline/data/download.py. No network: HTTP is replaced by a fake session."""
+"""Tests for common/data/download.py. No network: HTTP is replaced by a fake session."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def _load(name: str, rel: str):
     return mod
 
 
-dl = _load("scmr_download", "baseline/data/download.py")
+dl = _load("scmr_download", "common/data/download.py")
 
 NAME = "ccsdtf12_dz.csv"
 CONTENT = b"idx,rsmi,psmi,ea,dh,rmg_family\n0,a,b,1.0,2.0,fam\n" * 50
@@ -235,13 +235,13 @@ def test_main_sets_user_agent(paths, monkeypatch):
 
 
 def test_committed_checksums_pin_the_barrier_file():
-    data = json.loads((ROOT / "baseline/data/checksums.json").read_text())
+    data = json.loads((ROOT / "common/data/checksums.json").read_text())
     pin = data["files"]["ccsdtf12_dz.csv"]
     assert pin["md5"] == "17844413d85ef28dbd55e51a164cb357"
     assert len(pin["sha256"]) == 64 and pin["size_bytes"] == 3809846
 
 
 def test_committed_checksum_file_is_valid():
-    data = json.loads((ROOT / "baseline/data/checksums.json").read_text())
+    data = json.loads((ROOT / "common/data/checksums.json").read_text())
     assert data["record_id"] == dl.RECORD_ID
     assert "files" in data and isinstance(data["files"], dict)

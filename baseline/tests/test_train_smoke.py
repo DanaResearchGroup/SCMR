@@ -11,7 +11,7 @@ import yaml
 
 from common import METRIC_KEYS, PREDICTION_COLUMNS
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+SRC = Path(__file__).resolve().parents[2] / "common" / "src"
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 
 
@@ -116,15 +116,15 @@ def test_meta_status_and_portable_paths(smoke_run):
     meta = json.loads((run_dir / "meta.json").read_text())
     assert meta["status"] == "completed" and "error" not in meta
     # fixture files lie inside the repository: stored relative to its root
-    assert meta["data_file"] == "baseline/tests/data/tiny_reactions.csv"
-    assert meta["split_file"] == "baseline/tests/data/tiny_split.json"
+    assert meta["data_file"] == "common/tests/data/tiny_reactions.csv"
+    assert meta["split_file"] == "common/tests/data/tiny_split.json"
     assert meta["config_file"] == "baseline/configs/cgr_random.yaml"
-    assert meta["argv"][0] == "baseline/src/train.py"
+    assert meta["argv"][0] == "common/src/train.py"
     assert "baseline/configs/cgr_random.yaml" in meta["argv"]
     cfg = yaml.safe_load((run_dir / "config.yaml").read_text())
-    assert cfg["run"]["data_file"] == "baseline/tests/data/tiny_reactions.csv"
+    assert cfg["run"]["data_file"] == "common/tests/data/tiny_reactions.csv"
     assert cfg["run"]["config_file"] == "baseline/configs/cgr_random.yaml"
-    assert cfg["run"]["split_file"] == "baseline/tests/data/tiny_split.json"
+    assert cfg["run"]["split_file"] == "common/tests/data/tiny_split.json"
     # outside the repository: absolute
     assert Path(cfg["run"]["run_dir"]).is_absolute()
     text = (run_dir / "meta.json").read_text() + (run_dir / "config.yaml").read_text()
@@ -153,9 +153,9 @@ def test_portable_argv_and_repo_rel(tmp_path):
     assert repo_rel(REPO_ROOT / "baseline" / "README.md") == "baseline/README.md"
     assert repo_rel(tmp_path) == str(tmp_path.resolve())
     assert repo_rel(None) is None
-    argv = [str(REPO_ROOT / "baseline/src/train.py"), "--seed", "0",
+    argv = [str(REPO_ROOT / "common/src/train.py"), "--seed", "0",
             "--config", str(REPO_ROOT / "baseline/configs/cgr_random.yaml")]
-    assert portable_argv(argv) == ["baseline/src/train.py", "--seed", "0",
+    assert portable_argv(argv) == ["common/src/train.py", "--seed", "0",
                                    "--config", "baseline/configs/cgr_random.yaml"]
 
 

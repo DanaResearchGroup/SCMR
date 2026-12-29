@@ -23,7 +23,7 @@ and difficult subsets of RDB7.
 
 | number | meaning | file |
 |---|---|---|
-| 11,926 | reactions in RDB7 after preparation | `baseline/data/DATA_CARD.md` |
+| 11,926 | reactions in RDB7 after preparation | `common/data/DATA_CARD.md` |
 | 5.37 ± 0.10 kcal/mol | random-split CGR test MAE, mean ± s.d. over 5 splits | `baseline/results/summary.md` (also `headline.json`) |
 | 8.04 kcal/mol | scaffold-split CGR test MAE, mean over 5 splits (± 0.59) | `baseline/results/summary.md` |
 | 5.07 kcal/mol | published scaffold-split MAE, default settings, first fold | `baseline/results/RESULTS.md` (headline item 1) |
@@ -33,5 +33,5 @@ and difficult subsets of RDB7.
 | 11.08 kcal/mol | LOTO CGR test MAE pooled over reactions, mean over 3 seeds (± 0.08) | `baseline/results/summary.md` |
 | 2.06 | LOTO pooled MAE / random-split MAE | `baseline/results/headline.json` (`3_gap_ratios`), `RESULTS.md` |
 | 18.85 kcal/mol | largest per-type LOTO MAE (type T11) | `baseline/results/loto_per_type.csv` |
-| 12 % | 1,481 of 11,926 reactions with an RMG family label | `baseline/data/DATA_CARD.md` (Families) |
-| 23 types | bond-change types with at least 100 reactions | `baseline/data/DATA_CARD.md` (Reaction types), `baseline/results/loto_folds.csv` |
+| 12 % | 1,481 of 11,926 reactions with an RMG family label | `common/data/DATA_CARD.md` (Families) |
+| 23 types | bond-change types with at least 100 reactions | `common/data/DATA_CARD.md` (Reaction types), `baseline/results/loto_folds.csv` |
