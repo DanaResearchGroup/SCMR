@@ -8,10 +8,11 @@ s.d. over splits or seeds; differences are with minus without pretraining, paire
 
 ## Answers
 
-1. **Pretraining does not explain the gap to the published 5.07.** With the test reactions held
-   out of pretraining the scaffold MAE falls from 8.04 to 7.60; the criterion of 5.57 is not met.
-   The gap is explained by the split definition instead (addendum of
-   [../diagnostics/REPORT.md](../diagnostics/REPORT.md)).
+1. **Pretraining that holds the test reactions out does not explain the gap to the published
+   5.07.** The scaffold MAE falls from 8.04 to 7.60; the criterion of 5.57 is not met. The gap is
+   explained by the split definition (8.04 to 5.97 on scaffold splits of atom-mapped reactants)
+   together with pretraining on tables that are split separately (5.97 to 4.75), see the addendum
+   of [../diagnostics/REPORT.md](../diagnostics/REPORT.md).
 2. **Pretraining does not narrow the error on unseen reaction types.** Leave one type out, pooled
    over reactions, three seeds: 11.08 without and 10.98 with strict pretraining, a difference of
    -0.09 ± 0.20 against the 0.5 required by the rule.

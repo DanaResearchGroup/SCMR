@@ -300,7 +300,9 @@ def predict(trainer, model, dset, args, ckpt_path):
     from chemprop.conf import LIGHTNING_26_COMPAT_ARGS
     from chemprop.data import build_dataloader
 
-    loader = build_dataloader(dset, args.batch_size, args.num_workers, shuffle=False)
+    # drop_last=False as in chemprop/cli/predict.py: left unset, build_dataloader drops a last batch
+    # of one row, and the predictions would be one row short of the rows they belong to.
+    loader = build_dataloader(dset, args.batch_size, args.num_workers, shuffle=False, drop_last=False)
     preds = trainer.predict(model, dataloaders=loader, ckpt_path=ckpt_path, **LIGHTNING_26_COMPAT_ARGS)
     return torch.concat(preds, 0).numpy().reshape(-1)
 

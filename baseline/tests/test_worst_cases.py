@@ -60,3 +60,14 @@ def test_plain_smiles_and_carbene():
     t = wc.reaction_traits(rxn)
     assert t["carbene_product"] and not t["carbene_reactant"]
     assert t["n_products"] == 2 and t["n_reactants_row"] == 1
+
+
+def test_key_of_a_reaction_without_bond_change():
+    # prepare.py stores this key for a reaction whose two sides have the same bonds
+    spec_p = importlib.util.spec_from_file_location("scmr_prepare", ROOT / "common/data/prepare.py")
+    prepare = importlib.util.module_from_spec(spec_p)
+    spec_p.loader.exec_module(prepare)
+    assert wc.NO_CHANGE_KEY == prepare.NO_CHANGE_KEY
+    assert sum(wc.key_counts(wc.NO_CHANGE_KEY).values()) == 0
+    assert wc.key_distance(wc.NO_CHANGE_KEY, "XX:b1f1") == 2
+    assert wc.key_distance(wc.NO_CHANGE_KEY, wc.NO_CHANGE_KEY) == 0

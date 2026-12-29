@@ -192,6 +192,13 @@ suggestive, not established. The v1 defaults take 30 epochs and about 12 minutes
 
 ## Conclusions per hypothesis
 
+*Note added 2026-12-29: this section and the overall conclusion below are the state of
+2026-12-20 and are kept as written. Their inference about pretraining was tested afterwards and
+did not hold in that form: pretraining with the test reactions held out lowers the scaffold MAE
+only from 8.04 to 7.60 (`../pretrain/REPORT.md`). The explanation that the later runs support is
+in the addendum at the end of this report: the scaffold split computed on atom-mapped reactants
+(8.04 to 5.97), together with pretraining on tables that are split separately (5.97 to 4.75).*
+
 | hypothesis | test | measured | conclusion |
 |---|---|---|---|
 | bug in our pipeline | featurisation, scaling, reverse rows, checkpointing; run on the published random split | in-distribution MAE 5.45 on the published split vs 5.37 on ours; no faulty step found | no evidence of a bug |
