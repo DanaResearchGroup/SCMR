@@ -111,6 +111,7 @@ baseline/
                        (summary.csv/.md, lofo_per_family.csv, loto_per_type.csv, headline.json,
                        worst_reactions.csv, sanity.csv, RESULTS.md, figures/),
                        worst_cases/ (from worst_cases.py) and notes/ (hand-written text)
+  pretrain/            DFT pretraining check (side study with its own runs/; see pretrain/README.md)
   tests/               pytest suite; tests/data/ holds small fixtures
 ```
 

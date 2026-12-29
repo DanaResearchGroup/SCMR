@@ -1,0 +1,250 @@
+{
+  "inputs": {
+    "baseline/data/raw/ccsdtf12_dz.csv": "d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141",
+    "baseline/data/raw/wb97xd3.csv": "ac1d7d06437f79593a224f9b7b1b2af4d5c1f4335f729dbdab2f0a6b86f36f8e",
+    "baseline/data/raw/b97d3.csv": "6cea85cc70795ad7545df9c68844d794d55ff758f5d8347098200808a40852b2",
+    "baseline/data/processed/reactions.csv": "67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271"
+  },
+  "raw_sha256_matches_pin": {
+    "ccsdtf12_dz.csv": true,
+    "wb97xd3.csv": true,
+    "b97d3.csv": true
+  },
+  "outputs": {
+    "baseline/data/processed/reactions_wb97xd3.csv": "60725d5d2b941ed37f6031a35ea689b613f6db22bc546e506d0e8bd924132937",
+    "baseline/data/processed/reactions_b97d3.csv": "c17e6ed5ffcc740aacd87df9a1650a703378de5c8e2a097f62f934f9c9698613"
+  },
+  "wb97xd3": {
+    "n_reactions": 11926,
+    "same_idx_and_smiles_as_cc": true,
+    "rows_in": 23852,
+    "rows_out": 23852,
+    "dropped": {},
+    "n_negative_reverse_barriers": 136,
+    "barrier_agreement_forward": {
+      "n": 11926,
+      "mae": 3.6489,
+      "mean_difference": 3.4331,
+      "r": 0.9843,
+      "mae_after_linear_fit": 2.6276
+    }
+  },
+  "b97d3": {
+    "n_reactions": 16302,
+    "n_rows": 32604,
+    "steps": [
+      {
+        "step": "1_load",
+        "rows_in": 16302,
+        "rows_out": 16302,
+        "dropped": {}
+      },
+      {
+        "step": "2_parse_and_values",
+        "rows_in": 16302,
+        "rows_out": 16302,
+        "dropped": {}
+      },
+      {
+        "step": "3_atom_map",
+        "rows_in": 16302,
+        "rows_out": 16302,
+        "dropped": {}
+      },
+      {
+        "step": "4_duplicate_groups",
+        "rows_in": 16302,
+        "rows_out": 16302,
+        "dropped": {}
+      },
+      {
+        "step": "5_reverse_rows",
+        "rows_in": 16302,
+        "rows_out": 32604,
+        "dropped": {},
+        "note": "rows_out counts reaction directions"
+      },
+      {
+        "step": "6_family_table",
+        "rows_in": 16302,
+        "rows_out": 16302,
+        "dropped": {},
+        "n_families": 15
+      },
+      {
+        "step": "7_reaction_types",
+        "rows_in": 16302,
+        "rows_out": 16302,
+        "dropped": {},
+        "n_types": 107
+      }
+    ],
+    "dropped_rows": [],
+    "hydrogen_mapping": {
+      "rows_checked": 16302,
+      "rows_with_all_hydrogens_mapped": 16302,
+      "rows_with_unmapped_hydrogens": 0,
+      "note": "rows whose heavy atoms are mapped but whose hydrogens are not (or are implicit) are dropped under the reason 'unmapped_hydrogen', because the CGR needs explicit mapped hydrogens"
+    },
+    "duplicates": {
+      "n_reactions": 16302,
+      "n_groups": 16213,
+      "n_groups_with_more_than_one_reaction": 88,
+      "n_reactions_in_multi_reaction_groups": 177,
+      "group_size_histogram": {
+        "2": 87,
+        "3": 1
+      },
+      "exact_duplicates": {
+        "n_sets": 9,
+        "n_reactions": 19,
+        "n_extra_reactions": 10,
+        "barrier_spread_kcal_mol": {
+          "count": 9,
+          "min": 0.0016,
+          "median": 0.0053,
+          "mean": 1.2766,
+          "max": 9.4956
+        },
+        "n_sets_spread_above_1_kcal_mol": 2
+      },
+      "reverse_pairs": {
+        "n_pairs": 79,
+        "n_groups_containing_a_reverse_pair": 79,
+        "formula_check": {
+          "note": "for each reaction A with a reverse partner B: barrier_B - (barrier_A - dh_A), kcal/mol, both orientations",
+          "deviation": {
+            "count": 158,
+            "min": -20.6361,
+            "median": 0.0961,
+            "mean": 0.3979,
+            "max": 21.0374
+          },
+          "abs_deviation": {
+            "count": 158,
+            "min": 0.0018,
+            "median": 2.61,
+            "mean": 2.975,
+            "max": 21.0374
+          },
+          "n_abs_deviation_above_1": 112,
+          "dh_A_plus_dh_B": {
+            "count": 79,
+            "min": -5.0196,
+            "median": 0.0345,
+            "mean": 0.7958,
+            "max": 10.5675
+          }
+        }
+      },
+      "groups_with_more_than_one_family": {
+        "count": 0,
+        "groups": []
+      },
+      "identity_reactions": {
+        "note": "reactant key equals product key after removing atom maps and H; kept",
+        "count": 0,
+        "reaction_ids": []
+      },
+      "ignoring_stereo": {
+        "n_groups": 16167,
+        "extra_merged_groups": 46,
+        "n_exact_duplicate_extra_reactions": 10,
+        "note": "groups are built with stereochemistry; these numbers show what ignoring it would change"
+      }
+    },
+    "n_negative_reverse_barriers": 1141,
+    "forward_barrier": {
+      "count": 16302,
+      "min": 1.5412,
+      "median": 73.7074,
+      "mean": 75.2198,
+      "max": 208.6251
+    },
+    "reverse_barrier": {
+      "count": 16302,
+      "min": -77.7805,
+      "median": 36.4866,
+      "mean": 38.9531,
+      "max": 203.136
+    },
+    "matching": {
+      "b97_reactions": 16302,
+      "b97_reactions_matched": 10594,
+      "b97_reactions_unmatched": 5708,
+      "b97_reactions_matched_same_direction": 10571,
+      "b97_reactions_matched_reversed_only": 23,
+      "b97_reactions_with_more_than_one_cc_match": 174,
+      "cc_reactions": 11926,
+      "cc_reactions_with_b97_match": 10572,
+      "cc_reactions_without_b97_match": 1354
+    },
+    "design_counts": {
+      "b97_reactions_matched": {
+        "design": 10594,
+        "found": 10594,
+        "agrees": true
+      },
+      "b97_reactions_unmatched": {
+        "design": 5708,
+        "found": 5708,
+        "agrees": true
+      },
+      "cc_reactions_with_b97_match": {
+        "design": 10572,
+        "found": 10572,
+        "agrees": true
+      }
+    },
+    "barrier_agreement_forward": {
+      "connectivity_key_same_direction_all_pairs": {
+        "n": 10571,
+        "mae": 7.0282,
+        "mean_difference": -6.7963,
+        "r": 0.9717,
+        "mae_after_linear_fit": 4.0771
+      },
+      "plain_unmapped_smiles_all_pairs": {
+        "n": 10503,
+        "mae": 7.0217,
+        "mean_difference": -6.8086,
+        "r": 0.972,
+        "mae_after_linear_fit": 4.0686
+      }
+    },
+    "types": {
+      "n_type_keys": 107,
+      "n_type_keys_absent_from_cc": 17,
+      "n_reactions_of_absent_type_keys": 37,
+      "absent_type_keys": {
+        "HH:b0f1 XH:b2f0 XX:b0f2c1": 6,
+        "HH:b0f1 XH:b2f0 XX:b1f0c5": 3,
+        "HH:b0f1 XH:b2f0 XX:b1f1c3": 1,
+        "HH:b0f1 XH:b2f0 XX:b1f2": 1,
+        "HH:b0f1 XH:b2f0 XX:b2f1c1": 3,
+        "HH:b0f1 XH:b2f0 XX:b2f2": 1,
+        "XH:b1f1 XX:b1f2": 5,
+        "XH:b1f1 XX:b1f2c3": 5,
+        "XH:b1f1 XX:b2f2": 3,
+        "XH:b2f2 XX:b1f1c2": 2,
+        "XX:b0f1c6": 1,
+        "XX:b0f2": 1,
+        "XX:b0f4c3": 1,
+        "XX:b1f1c6": 1,
+        "XX:b1f4c2": 1,
+        "XX:b2f2c5": 1,
+        "XX:b2f3c3": 1
+      }
+    },
+    "scaffolds": {
+      "n_scaffolds": 208,
+      "n_acyclic_reactions": 4629
+    }
+  },
+  "versions": {
+    "python": "3.12.3",
+    "rdkit": "2026.09.2",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  }
+}

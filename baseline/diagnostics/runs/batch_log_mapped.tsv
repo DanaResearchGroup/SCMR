@@ -1,0 +1,3 @@
+end_utc	run_name	status	test_mae_kcal_mol	run_time_s	exit_code
+2026-12-27T21:50:32+00:00	cgr_scaffold__b97_mapped_scaffold_seed1__seed1	failed		274.5	-9
+2026-12-27T21:54:04+00:00	cgr_scaffold__b97_mapped_scaffold_seed0__seed0	failed		487.1	-9

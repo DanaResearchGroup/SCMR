@@ -1,0 +1,59 @@
+2026-12-28 02:15:32,577 INFO scmr.train: rows: {'train': 21222, 'val': 2358, 'test': 272}
+2026-12-28 02:15:36,547 INFO scmr.train: train target scaler: mean=65.4473 std=31.6796 kcal/mol
+2026-12-28 02:15:59,454 INFO scmr.train: featurisation time: 26.87 s
+2026-12-28 02:15:59,468 INFO chemprop.cli.train: No loss function was specified! Using class default: <class 'chemprop.nn.metrics.MSE'>
+2026-12-28 02:15:59,488 INFO scmr.train: weights initialised from baseline/pretrain/runs/pt_strict_b97d3__loto_T21_seed0__seed0/checkpoints/best-epoch=36-val_loss=0.0635.ckpt
+2026-12-28 02:15:59,492 INFO scmr.train: model:
+MPNN(
+  (message_passing): BondMessagePassing(
+    (W_i): Linear(in_features=134, out_features=300, bias=False)
+    (W_h): Linear(in_features=300, out_features=300, bias=False)
+    (W_o): Linear(in_features=406, out_features=300, bias=True)
+    (dropout): Dropout(p=0.0, inplace=False)
+    (tau): ReLU()
+    (V_d_transform): Identity()
+    (graph_transform): GraphTransform(
+      (V_transform): Identity()
+      (E_transform): Identity()
+    )
+  )
+  (agg): NormAggregation()
+  (bn): Identity()
+  (predictor): RegressionFFN(
+    (ffn): MLP(
+      (0): Sequential(
+        (0): Linear(in_features=300, out_features=300, bias=True)
+      )
+      (1): Sequential(
+        (0): ReLU()
+        (1): Dropout(p=0.0, inplace=False)
+        (2): Linear(in_features=300, out_features=1, bias=True)
+      )
+    )
+    (criterion): MSE(task_weights=[[1.0]])
+    (output_transform): UnscaleTransform()
+  )
+  (X_d_transform): Identity()
+  (metrics): ModuleList(
+    (0-1): 2 x MSE(task_weights=[[1.0]])
+  )
+)
+2026-12-28 02:15:59,503 INFO lightning.pytorch.utilities.rank_zero: GPU available: False, used: False
+2026-12-28 02:15:59,504 INFO lightning.pytorch.utilities.rank_zero: TPU available: False, using: 0 TPU cores
+2026-12-28 02:15:59,508 INFO lightning.pytorch.utilities.rank_zero: 💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+2026-12-28 02:15:59,511 INFO lightning.pytorch.utilities.rank_zero: Loading `train_dataloader` to estimate number of stepping batches.
+2026-12-28 02:15:59,511 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+
+2026-12-28 02:15:59,511 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=3` in the `DataLoader` to improve performance.
+
+2026-12-28 02:15:59,518 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=3` in the `DataLoader` to improve performance.
+
+2026-12-28 02:44:34,254 INFO lightning.pytorch.utilities.rank_zero: `Trainer.fit` stopped: `max_epochs=50` reached.
+2026-12-28 02:44:34,265 INFO scmr.train: checkpoint used for predictions: /home/user/SCMR/baseline/pretrain/runs/pt_strict_wb97xd3__loto_T21_seed0__seed0/checkpoints/best-epoch=14-val_loss=0.0668.ckpt
+2026-12-28 02:44:34,266 INFO lightning.pytorch.utilities.rank_zero: Restoring states from the checkpoint path at /home/user/SCMR/baseline/pretrain/runs/pt_strict_wb97xd3__loto_T21_seed0__seed0/checkpoints/best-epoch=14-val_loss=0.0668.ckpt
+2026-12-28 02:44:34,283 INFO lightning.pytorch.utilities.rank_zero: Loaded model weights from the checkpoint at /home/user/SCMR/baseline/pretrain/runs/pt_strict_wb97xd3__loto_T21_seed0__seed0/checkpoints/best-epoch=14-val_loss=0.0668.ckpt
+2026-12-28 02:44:34,284 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'predict_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=3` in the `DataLoader` to improve performance.
+
+2026-12-28 02:44:35,509 INFO lightning.pytorch.utilities.rank_zero: Restoring states from the checkpoint path at /home/user/SCMR/baseline/pretrain/runs/pt_strict_wb97xd3__loto_T21_seed0__seed0/checkpoints/best-epoch=14-val_loss=0.0668.ckpt
+2026-12-28 02:44:35,516 INFO lightning.pytorch.utilities.rank_zero: Loaded model weights from the checkpoint at /home/user/SCMR/baseline/pretrain/runs/pt_strict_wb97xd3__loto_T21_seed0__seed0/checkpoints/best-epoch=14-val_loss=0.0668.ckpt
+2026-12-28 02:44:37,802 INFO scmr.train: done: /home/user/SCMR/baseline/pretrain/runs/pt_strict_wb97xd3__loto_T21_seed0__seed0
