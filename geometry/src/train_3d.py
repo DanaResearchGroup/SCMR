@@ -3,11 +3,11 @@
 Usage (from the repository root, after geometry/src/prepare_geometries.py):
 
     python geometry/src/train_3d.py --config geometry/configs/geo_dft_random.yaml \
-        --split baseline/splits/random_seed0.json --seed 0 [--data ...] [--geometries ...] \
+        --split common/splits/random_seed0.json --seed 0 [--data ...] [--geometries ...] \
         [--runs-dir geometry/runs] [--run-name NAME] [--epochs N] [--torch-threads N] \
         [--device auto|cpu|cuda]
 
-It takes the arguments of baseline/src/train.py, so baseline/src/run_batch.py can run it with
+It takes the arguments of common/src/train.py, so common/src/run_batch.py can run it with
 ``--trainer geometry/src/train_3d.py`` (on a GPU: ``--jobs`` = runs sharing the card).
 
 The model is described in geometry_model.py. ``geometry.reactant_product`` chooses the source of

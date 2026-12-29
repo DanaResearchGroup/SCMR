@@ -10,7 +10,7 @@ import yaml
 import train_3d
 from paths import GEOMETRY_DIR, REPO_ROOT
 
-FIXTURES = REPO_ROOT / "baseline" / "tests" / "data"
+FIXTURES = REPO_ROOT / "common" / "tests" / "data"
 DATA, SPLIT = FIXTURES / "tiny_reactions.csv", FIXTURES / "tiny_split.json"
 
 

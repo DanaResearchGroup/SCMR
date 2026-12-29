@@ -89,15 +89,15 @@ MAE in kcal/mol, both models of a pair on the same rows and splits.
 
 ## Commands
 
-From the repository root, with the environment and the data steps of `baseline/README.md`:
+From the repository root, with the environment and the data steps of `common/README.md`:
 
 ```
-python baseline/data/download.py --files wb97xd3.tar.gz --raw-dir geometry/data/raw \
+python common/data/download.py --files wb97xd3.tar.gz --raw-dir geometry/data/raw \
     --checksums geometry/data/checksums.json          # 1.4 GB
 python geometry/src/prepare_geometries.py --jobs 4
-python baseline/src/run_batch.py --trainer geometry/src/train_3d.py --runs-dir geometry/runs \
+python common/src/run_batch.py --trainer geometry/src/train_3d.py --runs-dir geometry/runs \
     --jobs 2 --threads-per-job 1 --config geometry/configs/geo_dft_random.yaml \
-    --splits 'baseline/splits/random_seed*.json'
+    --splits 'common/splits/random_seed*.json'
 python geometry/analysis/compare.py
 python -m pytest geometry/tests -q
 ```

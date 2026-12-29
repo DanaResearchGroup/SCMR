@@ -1,0 +1,14 @@
+{
+  "record_id": "13328872",
+  "files": {
+    "ccsdtf12_dz_individual_heats_of_formation.csv": {
+      "md5": "9ecb3f890ac3a68e57eef6ad84958282",
+      "sha256": "99696561bf5c3e9041188bcf2d1b7df4e2b8ba462d9955e796f514230de911d5",
+      "size_bytes": 2626966
+    }
+  },
+  "url": "https://zenodo.org/records/13328872",
+  "version": "v1.1.0",
+  "doi": "10.5281/zenodo.13328872",
+  "title": "High Accuracy Barrier Heights, Enthalpies, and Rate Coefficients for Chemical Reactions"
+}

@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SHARED_SRC = REPO_ROOT / "baseline" / "src"
-REACTIONS = REPO_ROOT / "baseline" / "data" / "processed" / "reactions.csv"
+SHARED_SRC = REPO_ROOT / "common" / "src"
+REACTIONS = REPO_ROOT / "common" / "data" / "processed" / "reactions.csv"
 
 GEOMETRY_DIR = REPO_ROOT / "geometry"
 ARCHIVE = GEOMETRY_DIR / "data" / "raw" / "wb97xd3.tar.gz"

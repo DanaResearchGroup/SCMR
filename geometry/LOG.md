@@ -8,11 +8,9 @@
 - Atom order. Reactant, TS and single-product logs are in map order for all reactions. The logs of
   separate products (3,534 reactions) are numbered per molecule and are matched by bond graph.
 - `prepare_geometries.py`: 11,889 reactions kept, 37 dropped (`results/geometry_report.json`).
-  - 34: a separately re-optimised product is not the molecule of the SMILES. The cases looked at are
-    carbenes that rearranged into an alkene or closed a ring (e.g. rxn004846, rxn005425,
-    rxn004257). Whether the published reaction enthalpies of these reactions refer to the
-    rearranged product was not checked; if so, their reverse barriers, which all models are trained
-    on, are wrong. They are 0.3 % of the data.
+  - 34: the bonds of a separately re-optimised product differ from the SMILES. Nearly all are
+    carbenes that rearranged (e.g. into an alkene) when they were optimised alone; see "Products
+    that are not the molecule of the SMILES" below.
   - 3: RDKit cannot embed a molecule.
 - A first version also dropped 61 reactions whose single product has one short contact more than the
   SMILES draws (e.g. 1.72 Angstrom across a carbene ring). The atom order is not in doubt there,
@@ -27,3 +25,29 @@
 - Speed with four one-thread processes on 4 cores: 0.5 s per batch of 32 reactions for reactant and
   product, 0.8 s with the TS (about 160 s and 270 s per epoch). The full run set needs a GPU.
 - No run on a full training split has been made.
+
+### Products that are not the molecule of the SMILES
+
+- Question: do these 34 reactions explain the worst predictions on left-out types? In the baseline,
+  15 of the 20 worst rows are reverse rows of T09 with a carbene, and a mismatch between the drawn
+  and the computed product was suspected.
+- All 15 are among the 34.
+- The published enthalpies belong to the rearranged product. Recomputed from the logs (CCSD(T)-F12a
+  energies and the thermal corrections of the re-optimised structures), the reaction enthalpies of the
+  34 reactions agree with the table within 0.5 kcal/mol, as for all other reactions (within 2.9).
+- Size of the error (`analysis/product_mismatch.py`, `results/PRODUCT_MISMATCH.md`): in 16 of the 34
+  reactions all products occur with an intact structure elsewhere in RDB7. In 15 of these the drawn
+  products lie 74 to 89 kcal/mol above the published value (e.g. the table gives 5.1 for
+  propylidene, which is the value of propene; intact propylidene has 82.9). The exception,
+  rxn003408 (+3.2), has at most a different contact, so a few of the 34 may be harmless.
+- Consequence: the reverse barriers of these reactions, forward barrier minus reaction enthalpy, are
+  about 80 kcal/mol too high in the data used by all models. Forward barriers do not depend on the
+  product and are not affected.
+- Effect on the 2D results without retraining, reverse rows of the 34 removed from the test rows:
+  CGR on left-out types 11.08 to 11.00, T09 13.48 to 12.17; no other pooled value changes by more
+  than 0.08, and the per-type comparison of the graph models is unchanged.
+
+### New directory layout
+
+- Shared code, data and splits moved from `baseline/` to `common/`; merged here. `geometry/runs`,
+  `geometry/results` and `geometry/LOG.md` added to the paths the dirty check ignores.

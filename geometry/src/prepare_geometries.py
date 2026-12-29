@@ -2,7 +2,7 @@
 
 Usage (from the repository root, after the shared data step prepare.py):
 
-    python baseline/data/download.py --files wb97xd3.tar.gz --raw-dir geometry/data/raw \\
+    python common/data/download.py --files wb97xd3.tar.gz --raw-dir geometry/data/raw \\
         --checksums geometry/data/checksums.json                    # 1.4 GB
     python geometry/src/prepare_geometries.py [--jobs 4]
 

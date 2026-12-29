@@ -297,6 +297,7 @@ def git_info() -> dict[str, Any]:
         ":(exclude)baseline/pretrain/runs", ":(exclude)baseline/pretrain/results",
         ":(exclude)representations/runs", ":(exclude)representations/results",
         ":(exclude)representations/LOG.md",
+        ":(exclude)geometry/runs", ":(exclude)geometry/results", ":(exclude)geometry/LOG.md",
     )
     return {"git_commit": commit, "git_dirty": None if status is None else bool(status)}
 
