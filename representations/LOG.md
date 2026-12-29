@@ -57,3 +57,46 @@ Dated notes on set-up, runs and failures. Times are UTC.
   had finished.
 - `compare.py` now reports four models and the pairs two_graph/cgr, mapped_difference/cgr,
   mapped_difference/two_graph (verdicts) and fp/cgr (descriptive).
+
+## 2026-12-28
+
+### Runs
+
+- Two-graph runs finished at 07:08: 91 of 91 completed, none failed; 55.3 h summed over the
+  runs, 14.1 h wall time. Test MAE: random 9.94 +/- 0.29, scaffold 12.12 +/- 0.55, LOFO 15.46
+  (pooled), LOTO 14.91 (pooled).
+- The random-split value is higher than the 6 to 8 kcal/mol expected from the literature for
+  models without atom mapping (with tuning). Checked that it is not a fault of the pipeline:
+  `configs/sanity_overfit50_two_graph.yaml` (50 reactions, 300 epochs) reaches a training MAE
+  of 0.024 kcal/mol; the same check for the mapped-difference model
+  (`sanity_overfit50_mapped_difference.yaml`) reaches 0.00001. In the full runs the two-graph
+  model ends with a training loss about ten times that of the CGR (0.070 against 0.0075).
+- Mapped-difference runs started at 06:10, in the same two batches as the two-graph runs
+  (`loto` with `--jobs 3`; `random`, `lofo`, `scaffold` with `--jobs 1`).
+- From about midday the runs became slower (about 62 s per epoch against 37 s at the start; run
+  times 43 to 53 min against 31 to 40). Checked: four processes at 100 % CPU, no memory or disk
+  pressure, no other process; the cause is the shared host. Results are not affected.
+- Completed run folders were committed in small groups while the batches ran.
+
+### Baseline branch merged
+
+- The baseline branch had moved on (pretraining check: `--init-from` in `train.py`,
+  `baseline/pretrain/`). Merged in a separate working tree while the batches ran. Conflicts in
+  `baseline/src/train.py`, `baseline/src/common.py` and `.gitignore`, all resolved by keeping
+  both sides: the model is built by representation first and the weights of `--init-from` are
+  loaded afterwards; the dirty check ignores the run and result folders of both directories.
+- With both test directories collected in one call, `from conftest import ...` in the baseline
+  tests could resolve to `representations/tests/conftest.py`; that file now repeats the fixture
+  paths. `python -m pytest baseline/tests representations/tests -q`: 276 passed, 5 skipped.
+
+## 2026-12-29
+
+- Mapped-difference runs finished at 00:10: 91 of 91 completed, none failed; 66.6 h summed over
+  the runs, 18.0 h wall time. Test MAE: random 7.04 +/- 0.13, scaffold 9.63 +/- 0.75, LOFO
+  12.51 (pooled), LOTO 13.27 (pooled).
+- All 275 run folders (273 runs and the 2 sanity runs) record `status: completed` and
+  `git_dirty: false`; `runs/batch_log.tsv` has no failed row.
+- `python representations/analysis/compare.py` written to `results/`; both figures looked at
+  (four models and the mean-barrier reference in each). Interpretation written by hand in
+  `results/notes/interpretation.md` and included in `results/COMPARISON.md`.
+

@@ -144,8 +144,35 @@ Tests: `python -m pytest representations/tests -q` (the baseline suite is
 
 Timing on 4 cores (four 1-thread jobs side by side): about 44 s per epoch for `two_graph`
 (25 s for `cgr`), so about 37 min per run and about 14 h for the 91 runs; about 1 min per `fp`
-run.
+run. Measured for the full sets (sum over runs / wall time): `fp` 1.7 h / 0.5 h, `two_graph`
+55.3 h / 14.1 h, `mapped_difference` 66.6 h / 18.0 h (31 to 53 min per run; the machine was
+slower during the second half of these runs).
 
 ## Results
 
-Not available yet.
+All 273 runs completed (2026-12-27 to 2026-12-29), none failed. Full tables, verdicts, figures
+and the interpretation: [`results/COMPARISON.md`](results/COMPARISON.md).
+
+Test MAE in kcal/mol (random, scaffold: mean over 5 splits; left-out family and type: pooled
+over reactions, mean over 3 seeds):
+
+| model | random | scaffold | left-out family | left-out type | ratio type / random |
+|---|---|---|---|---|---|
+| `cgr` (baseline) | 5.37 | 8.04 | 11.00 | 11.08 | 2.06 |
+| `mapped_difference` | 7.04 | 9.63 | 12.51 | 13.27 | 1.88 |
+| `two_graph` | 9.94 | 12.12 | 15.46 | 14.91 | 1.50 |
+| `fp` | 12.58 | 16.01 | 17.16 | 17.86 | 1.42 |
+
+Verdicts of the decision rule:
+
+- `two_graph` is worse than `cgr` on unseen reaction types (higher on 22 of 23 types, Wilcoxon
+  p = 2.38e-06) and in distribution. Its smaller ratio is the consequence of its larger
+  in-distribution error (rule 3), not of better predictions for unseen types.
+- `mapped_difference` is worse than `cgr` (higher on 18 of 23 types, p = 4.03e-05) and better
+  than `two_graph` (lower on 19 of 23 types, p = 0.00214), in distribution as well. By rule 7,
+  both the atom mapping and combining the two sides before message passing contribute.
+- The order of the four models is the same in all four regimes, and every model loses a similar
+  absolute amount when the reaction type is new (5.0 to 6.2 kcal/mol). The out-of-distribution
+  penalty is not specific to the CGR input.
+
+![Test MAE per regime and model](results/figures/regime_summary.png)
