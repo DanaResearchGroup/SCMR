@@ -30,6 +30,8 @@ common/
   src/
     common.py          metrics, data + split loading with leak checks, run metadata
     train.py           one Chemprop run from one config on one split
+    mapped_difference.py   model for the `mapped_difference` input of train.py (atom-mapped
+                       difference of reactant and product atom embeddings)
     baseline_mean.py   mean-barrier reference model
     evaluate.py        predictions.csv -> metrics.json
     run_batch.py       many train.py / baseline_mean.py jobs, N processes at a time
@@ -70,6 +72,7 @@ experiment folder has its own `tests/`):
 ```
 python -m pytest common/tests -q                    # shared code only
 python -m pytest common/tests baseline/tests -q     # with the baseline
+python -m pytest common/tests baseline/tests representations/tests -q   # everything
 ```
 
 ## Data and splits

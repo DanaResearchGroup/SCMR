@@ -1,0 +1,94 @@
+{
+  "git_commit": "776d0c013654dc727d125c601f9f0e130ec2d4dc",
+  "git_dirty": false,
+  "seed": 0,
+  "split_name": "loto_T04_seed0",
+  "split_regime": "loto",
+  "test_family": null,
+  "test_type": "T04",
+  "test_type_key": "XX:b1f1c2",
+  "split_file": "baseline/splits/loto_T04_seed0.json",
+  "split_sha256": "8eb04cb101c7be70c16b607b368efe19f51a6d8c7f8b5a0c458c2b62f5d87571",
+  "data_file": "baseline/data/processed/reactions.csv",
+  "data_sha256": "67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271",
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu_count": 4,
+  "torch_threads": 1,
+  "device": "cpu",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "versions": {
+    "python": "3.12.13",
+    "chemprop": "2.3.1",
+    "rdkit": "2026.9.2",
+    "torch": "2.16.0",
+    "lightning": "2.6.6",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "argv": [
+    "representations/src/train_fp.py",
+    "--config",
+    "representations/configs/fp_loto.yaml",
+    "--split",
+    "baseline/splits/loto_T04_seed0.json",
+    "--seed",
+    "0",
+    "--data",
+    "baseline/data/processed/reactions.csv",
+    "--runs-dir",
+    "representations/runs",
+    "--torch-threads",
+    "1"
+  ],
+  "status": "completed",
+  "start_utc": "2026-12-27T16:34:09+00:00",
+  "pid": 7175,
+  "hostname": "vm",
+  "run_name": "fp_loto__loto_T04_seed0__seed0",
+  "config_file": "representations/configs/fp_loto.yaml",
+  "split_check": {
+    "n_reactions": {
+      "train": 10037,
+      "val": 1115,
+      "test": 774
+    },
+    "n_reactions_unassigned": 0,
+    "group_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "n_rows": {
+      "train": 20074,
+      "val": 2230,
+      "test": 1548
+    }
+  },
+  "hardware": {
+    "torch_threads": 1
+  },
+  "n_parameters": 615001,
+  "timing": {
+    "featurisation_s": 1.287,
+    "fit_s": 76.038,
+    "epochs_run": 50,
+    "mean_epoch_time_s": 1.509
+  },
+  "checkpoint": {
+    "selection": "best_val_loss",
+    "path": "checkpoints/best.pt",
+    "best_epoch": 27,
+    "best_val_loss_scaled_mse": 0.3089229464530945
+  },
+  "target_scaler": {
+    "mean_kcal_mol": 62.163519644814194,
+    "std_kcal_mol": 30.48308368591183
+  },
+  "n_rows": {
+    "train": 20074,
+    "val": 2230,
+    "test": 1548
+  },
+  "end_utc": "2026-12-27T16:35:29+00:00",
+  "run_time_s": 80.139
+}

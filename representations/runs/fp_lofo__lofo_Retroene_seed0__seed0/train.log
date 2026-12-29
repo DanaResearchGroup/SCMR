@@ -1,0 +1,5 @@
+2026-12-27 16:52:25,648 INFO scmr.train_fp: rows: {'train': 21066, 'val': 2340, 'test': 346}
+2026-12-27 16:52:27,658 INFO scmr.train_fp: featurisation time: 2.01 s
+2026-12-27 16:52:27,659 INFO scmr.train_fp: train target scaler: mean=62.6696 std=30.4058 kcal/mol
+2026-12-27 16:53:44,487 INFO scmr.train_fp: best epoch 34, val loss 0.3043
+2026-12-27 16:53:44,544 INFO scmr.train_fp: done: representations/runs/fp_lofo__lofo_Retroene_seed0__seed0

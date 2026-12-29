@@ -1,0 +1,17 @@
+model,reference,regime,n_replicates,n_rows,mae_reference,mae_model,mae_average_of_both,share_rows_model_better,corr_signed_error
+two_graph,cgr,random,5,2386,5.36936,9.93823,6.56005,0.283319,0.437105
+two_graph,cgr,scaffold,5,2387.2,8.04424,12.1167,8.83934,0.345087,0.536505
+two_graph,cgr,lofo,3,2622,10.9983,15.4558,11.8074,0.376557,0.335113
+two_graph,cgr,loto,3,21248,11.0789,14.9064,11.4651,0.385448,0.533199
+mapped_difference,cgr,random,5,2386,5.36936,7.04296,5.35181,0.384493,0.546285
+mapped_difference,cgr,scaffold,5,2387.2,8.04424,9.62548,7.82562,0.42066,0.610482
+mapped_difference,cgr,lofo,3,2622,10.9983,12.5079,10.5777,0.440122,0.499831
+mapped_difference,cgr,loto,3,21248,11.0789,13.2662,10.9357,0.426173,0.6118
+mapped_difference,two_graph,random,5,2386,9.93823,7.04296,7.33531,0.638139,0.555514
+mapped_difference,two_graph,scaffold,5,2387.2,12.1167,9.62548,9.86871,0.599536,0.675455
+mapped_difference,two_graph,lofo,3,2622,15.4558,12.5079,13.1445,0.596618,0.462579
+mapped_difference,two_graph,loto,3,21248,14.9064,13.2662,12.9123,0.54755,0.66509
+fp,cgr,random,5,2386,5.36936,12.5812,7.6901,0.233697,0.362293
+fp,cgr,scaffold,5,2387.2,8.04424,16.009,10.3545,0.27145,0.420238
+fp,cgr,lofo,3,2622,10.9983,17.1573,12.4739,0.343249,0.418414
+fp,cgr,loto,3,21248,11.0789,17.8623,12.7336,0.331419,0.493842

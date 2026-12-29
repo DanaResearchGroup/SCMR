@@ -15,6 +15,8 @@ common/      data preparation, frozen split files, training and evaluation code,
              shared by every experiment (see common/README.md for set-up)
 baseline/    the Chemprop CGR baseline: configs, runs, analysis, results, and its side studies
              (diagnostics/, pretrain/)
+representations/   separate-graph, atom-mapped difference and fingerprint inputs compared with
+             the CGR on the same data and splits
 ```
 
 Each experiment has its own folder with its configs, run folders, analysis and results, and uses

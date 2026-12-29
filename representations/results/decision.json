@@ -1,0 +1,286 @@
+[
+  {
+    "model": "two_graph",
+    "reference": "cgr",
+    "runs_found": {
+      "cgr": {
+        "random": 5,
+        "loto": 69
+      },
+      "two_graph": {
+        "random": 5,
+        "loto": 69
+      }
+    },
+    "runs_expected": {
+      "random": 5,
+      "loto": 69
+    },
+    "complete": true,
+    "thresholds": {
+      "min_abs_difference": 0.5,
+      "alpha": 0.05,
+      "min_gap_difference": 0.15,
+      "min_random_difference": 0.5
+    },
+    "rule1": {
+      "pooled_loto_mae": {
+        "two_graph": 14.90643765443022,
+        "cgr": 11.078938491387424
+      },
+      "difference": 3.8274991630427966,
+      "n_types": 23,
+      "n_types_model_lower": 1,
+      "n_types_model_higher": 22,
+      "median_per_type_difference": 3.771016483634799,
+      "wilcoxon_statistic": 5.0,
+      "wilcoxon_p": 2.384185791015625e-06,
+      "differ": true
+    },
+    "rule2": {
+      "gap": {
+        "two_graph": 1.4999088284168507,
+        "cgr": 2.0633626268716245
+      },
+      "gap_se": {
+        "two_graph": 0.025645487807670744,
+        "cgr": 0.019654514737252833
+      },
+      "random_mae": {
+        "two_graph": 9.938229159010898,
+        "cgr": 5.369360841911148
+      },
+      "difference": -0.5634537984547738,
+      "difference_se": 0.03231084948512307,
+      "differ": true
+    },
+    "rule5": {
+      "random_mae": {
+        "two_graph": 9.938229159010898,
+        "cgr": 5.369360841911148
+      },
+      "difference": 4.56886831709975,
+      "difference_se": 0.13927127972872363,
+      "differ": true
+    },
+    "verdicts": {
+      "rule1": "two graphs is worse than CGR on unseen reaction types: 14.91 against 11.08 (difference +3.83, Wilcoxon p = 2.38e-06).",
+      "rule2": "The generalisation gap of two graphs is smaller: 1.50 against 2.06 (difference -0.56, standard error 0.03).",
+      "rule3": "The smaller gap of two graphs is the consequence of its larger in-distribution error (9.94 against 5.37 on random splits), not of better predictions for unseen reaction types.",
+      "rule5": "two graphs is worse than CGR in distribution: 9.94 against 5.37 on random splits (difference +4.57, standard error 0.14)."
+    }
+  },
+  {
+    "model": "mapped_difference",
+    "reference": "cgr",
+    "runs_found": {
+      "cgr": {
+        "random": 5,
+        "loto": 69
+      },
+      "mapped_difference": {
+        "random": 5,
+        "loto": 69
+      }
+    },
+    "runs_expected": {
+      "random": 5,
+      "loto": 69
+    },
+    "complete": true,
+    "thresholds": {
+      "min_abs_difference": 0.5,
+      "alpha": 0.05,
+      "min_gap_difference": 0.15,
+      "min_random_difference": 0.5
+    },
+    "rule1": {
+      "pooled_loto_mae": {
+        "mapped_difference": 13.266227300185115,
+        "cgr": 11.078938491387424
+      },
+      "difference": 2.1872888087976907,
+      "n_types": 23,
+      "n_types_model_lower": 5,
+      "n_types_model_higher": 18,
+      "median_per_type_difference": 1.3281824028854448,
+      "wilcoxon_statistic": 16.0,
+      "wilcoxon_p": 4.029273986816406e-05,
+      "differ": true
+    },
+    "rule2": {
+      "gap": {
+        "mapped_difference": 1.883615612178731,
+        "cgr": 2.0633626268716245
+      },
+      "gap_se": {
+        "mapped_difference": 0.019874066368390602,
+        "cgr": 0.019654514737252833
+      },
+      "random_mae": {
+        "mapped_difference": 7.04295887887678,
+        "cgr": 5.369360841911148
+      },
+      "difference": -0.17974701469289345,
+      "difference_se": 0.027951358885966227,
+      "differ": true
+    },
+    "rule5": {
+      "random_mae": {
+        "mapped_difference": 7.04295887887678,
+        "cgr": 5.369360841911148
+      },
+      "difference": 1.6735980369656316,
+      "difference_se": 0.07387997644613165,
+      "differ": true
+    },
+    "verdicts": {
+      "rule1": "mapped difference is worse than CGR on unseen reaction types: 13.27 against 11.08 (difference +2.19, Wilcoxon p = 4.03e-05).",
+      "rule2": "The generalisation gap of mapped difference is smaller: 1.88 against 2.06 (difference -0.18, standard error 0.03).",
+      "rule3": "The smaller gap of mapped difference is the consequence of its larger in-distribution error (7.04 against 5.37 on random splits), not of better predictions for unseen reaction types.",
+      "rule5": "mapped difference is worse than CGR in distribution: 7.04 against 5.37 on random splits (difference +1.67, standard error 0.07)."
+    }
+  },
+  {
+    "model": "mapped_difference",
+    "reference": "two_graph",
+    "runs_found": {
+      "two_graph": {
+        "random": 5,
+        "loto": 69
+      },
+      "mapped_difference": {
+        "random": 5,
+        "loto": 69
+      }
+    },
+    "runs_expected": {
+      "random": 5,
+      "loto": 69
+    },
+    "complete": true,
+    "thresholds": {
+      "min_abs_difference": 0.5,
+      "alpha": 0.05,
+      "min_gap_difference": 0.15,
+      "min_random_difference": 0.5
+    },
+    "rule1": {
+      "pooled_loto_mae": {
+        "mapped_difference": 13.266227300185115,
+        "two_graph": 14.90643765443022
+      },
+      "difference": -1.6402103542451059,
+      "n_types": 23,
+      "n_types_model_lower": 19,
+      "n_types_model_higher": 4,
+      "median_per_type_difference": -2.269848507217848,
+      "wilcoxon_statistic": 41.0,
+      "wilcoxon_p": 0.0021359920501708984,
+      "differ": true
+    },
+    "rule2": {
+      "gap": {
+        "mapped_difference": 1.883615612178731,
+        "two_graph": 1.4999088284168507
+      },
+      "gap_se": {
+        "mapped_difference": 0.019874066368390602,
+        "two_graph": 0.025645487807670744
+      },
+      "random_mae": {
+        "mapped_difference": 7.04295887887678,
+        "two_graph": 9.938229159010898
+      },
+      "difference": 0.3837067837618804,
+      "difference_se": 0.032444869531384826,
+      "differ": true
+    },
+    "rule5": {
+      "random_mae": {
+        "mapped_difference": 7.04295887887678,
+        "two_graph": 9.938229159010898
+      },
+      "difference": -2.8952702801341186,
+      "difference_se": 0.14319922127459325,
+      "differ": true
+    },
+    "verdicts": {
+      "rule1": "mapped difference is better than two graphs on unseen reaction types: 13.27 against 14.91 (difference -1.64, Wilcoxon p = 0.00214).",
+      "rule2": "The generalisation gap of mapped difference is larger: 1.88 against 1.50 (difference +0.38, standard error 0.03).",
+      "rule3": "Rule 3 does not apply (the gap of the new model is not smaller).",
+      "rule5": "mapped difference is better than two graphs in distribution: 7.04 against 9.94 on random splits (difference -2.90, standard error 0.14)."
+    }
+  },
+  {
+    "model": "fp",
+    "reference": "cgr",
+    "runs_found": {
+      "cgr": {
+        "random": 5,
+        "loto": 69
+      },
+      "fp": {
+        "random": 5,
+        "loto": 69
+      }
+    },
+    "runs_expected": {
+      "random": 5,
+      "loto": 69
+    },
+    "complete": true,
+    "thresholds": {
+      "min_abs_difference": 0.5,
+      "alpha": 0.05,
+      "min_gap_difference": 0.15,
+      "min_random_difference": 0.5
+    },
+    "rule1": {
+      "pooled_loto_mae": {
+        "fp": 17.862332035485693,
+        "cgr": 11.078938491387424
+      },
+      "difference": 6.783393544098269,
+      "n_types": 23,
+      "n_types_model_lower": 0,
+      "n_types_model_higher": 23,
+      "median_per_type_difference": 6.336315532433713,
+      "wilcoxon_statistic": 0.0,
+      "wilcoxon_p": 2.384185791015625e-07,
+      "differ": true
+    },
+    "rule2": {
+      "gap": {
+        "fp": 1.4197668384715718,
+        "cgr": 2.0633626268716245
+      },
+      "gap_se": {
+        "fp": 0.008494808897665587,
+        "cgr": 0.019654514737252833
+      },
+      "random_mae": {
+        "fp": 12.581172873931266,
+        "cgr": 5.369360841911148
+      },
+      "difference": -0.6435957884000527,
+      "difference_se": 0.021411719402344764,
+      "differ": true
+    },
+    "rule5": {
+      "random_mae": {
+        "fp": 12.581172873931266,
+        "cgr": 5.369360841911148
+      },
+      "difference": 7.211812032020117,
+      "difference_se": 0.08717142631644953,
+      "differ": true
+    },
+    "verdicts": {
+      "rule1": "fingerprint is worse than CGR on unseen reaction types: 17.86 against 11.08 (difference +6.78, Wilcoxon p = 2.38e-07).",
+      "rule2": "The generalisation gap of fingerprint is smaller: 1.42 against 2.06 (difference -0.64, standard error 0.02).",
+      "rule3": "The smaller gap of fingerprint is the consequence of its larger in-distribution error (12.58 against 5.37 on random splits), not of better predictions for unseen reaction types.",
+      "rule5": "fingerprint is worse than CGR in distribution: 12.58 against 5.37 on random splits (difference +7.21, standard error 0.09)."
+    }
+  }
+]

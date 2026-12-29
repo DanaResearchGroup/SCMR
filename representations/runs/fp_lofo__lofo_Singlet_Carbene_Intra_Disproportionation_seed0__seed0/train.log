@@ -1,0 +1,5 @@
+2026-12-27 16:53:48,770 INFO scmr.train_fp: rows: {'train': 20694, 'val': 2298, 'test': 512}
+2026-12-27 16:53:50,610 INFO scmr.train_fp: featurisation time: 1.84 s
+2026-12-27 16:53:50,610 INFO scmr.train_fp: train target scaler: mean=63.1368 std=30.0924 kcal/mol
+2026-12-27 16:55:25,344 INFO scmr.train_fp: best epoch 32, val loss 0.2806
+2026-12-27 16:55:25,433 INFO scmr.train_fp: done: representations/runs/fp_lofo__lofo_Singlet_Carbene_Intra_Disproportionation_seed0__seed0

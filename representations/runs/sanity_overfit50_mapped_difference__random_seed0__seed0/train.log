@@ -1,0 +1,69 @@
+2026-12-28 06:10:19,090 INFO scmr.train: rows: {'train': 100, 'val': 1192, 'test': 2386}
+2026-12-28 06:10:19,653 INFO scmr.train: train target scaler: mean=61.4554 std=28.5235 kcal/mol
+2026-12-28 06:10:19,956 INFO scmr.train: featurisation time: 0.86 s
+2026-12-28 06:10:19,960 WARNING chemprop.nn.message_passing.multi: More than 1 block was supplied but 'shared' was True! Using only the 0th block...
+2026-12-28 06:10:19,963 INFO chemprop.cli.train: No loss function was specified! Using class default: <class 'chemprop.nn.metrics.MSE'>
+2026-12-28 06:10:19,966 INFO scmr.train: model:
+MappedDifferenceMPNN(
+  (message_passing): MulticomponentMessagePassing(
+    (blocks): ModuleList(
+      (0-1): 2 x BondMessagePassing(
+        (W_i): Linear(in_features=86, out_features=300, bias=False)
+        (W_h): Linear(in_features=300, out_features=300, bias=False)
+        (W_o): Linear(in_features=372, out_features=300, bias=True)
+        (dropout): Dropout(p=0.0, inplace=False)
+        (tau): ReLU()
+        (V_d_transform): Identity()
+        (graph_transform): GraphTransform(
+          (V_transform): Identity()
+          (E_transform): Identity()
+        )
+      )
+    )
+  )
+  (agg): NormAggregation()
+  (bn): Identity()
+  (predictor): RegressionFFN(
+    (ffn): MLP(
+      (0): Sequential(
+        (0): Linear(in_features=300, out_features=300, bias=True)
+      )
+      (1): Sequential(
+        (0): ReLU()
+        (1): Dropout(p=0.0, inplace=False)
+        (2): Linear(in_features=300, out_features=1, bias=True)
+      )
+    )
+    (criterion): MSE(task_weights=[[1.0]])
+    (output_transform): UnscaleTransform()
+  )
+  (X_d_transform): Identity()
+  (metrics): ModuleList(
+    (0-1): 2 x MSE(task_weights=[[1.0]])
+  )
+  (difference_layer): Sequential(
+    (0): Linear(in_features=300, out_features=300, bias=True)
+    (1): ReLU()
+  )
+)
+2026-12-28 06:10:19,971 INFO lightning.pytorch.utilities.rank_zero: GPU available: False, used: False
+2026-12-28 06:10:19,971 INFO lightning.pytorch.utilities.rank_zero: TPU available: False, using: 0 TPU cores
+2026-12-28 06:10:19,972 INFO lightning.pytorch.utilities.rank_zero: 💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+2026-12-28 06:10:19,974 INFO lightning.pytorch.utilities.rank_zero: Loading `train_dataloader` to estimate number of stepping batches.
+2026-12-28 06:10:19,974 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+
+2026-12-28 06:10:19,974 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=3` in the `DataLoader` to improve performance.
+
+2026-12-28 06:10:19,976 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=3` in the `DataLoader` to improve performance.
+
+2026-12-28 06:11:54,678 INFO lightning.pytorch.utilities.rank_zero: `Trainer.fit` stopped: `max_epochs=300` reached.
+2026-12-28 06:11:54,679 INFO scmr.train: checkpoint used for predictions: /home/user/SCMR/representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0/checkpoints/last-epoch=299.ckpt
+2026-12-28 06:11:54,680 INFO lightning.pytorch.utilities.rank_zero: Restoring states from the checkpoint path at /home/user/SCMR/representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0/checkpoints/last-epoch=299.ckpt
+2026-12-28 06:11:54,690 INFO lightning.pytorch.utilities.rank_zero: Loaded model weights from the checkpoint at /home/user/SCMR/representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0/checkpoints/last-epoch=299.ckpt
+2026-12-28 06:11:54,691 WARNING py.warnings: /home/user/SCMR/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'predict_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=3` in the `DataLoader` to improve performance.
+
+2026-12-28 06:11:54,771 INFO lightning.pytorch.utilities.rank_zero: Restoring states from the checkpoint path at /home/user/SCMR/representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0/checkpoints/last-epoch=299.ckpt
+2026-12-28 06:11:54,777 INFO lightning.pytorch.utilities.rank_zero: Loaded model weights from the checkpoint at /home/user/SCMR/representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0/checkpoints/last-epoch=299.ckpt
+2026-12-28 06:11:55,603 INFO lightning.pytorch.utilities.rank_zero: Restoring states from the checkpoint path at /home/user/SCMR/representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0/checkpoints/last-epoch=299.ckpt
+2026-12-28 06:11:55,609 INFO lightning.pytorch.utilities.rank_zero: Loaded model weights from the checkpoint at /home/user/SCMR/representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0/checkpoints/last-epoch=299.ckpt
+2026-12-28 06:11:58,010 INFO scmr.train: done: representations/runs/sanity_overfit50_mapped_difference__random_seed0__seed0
