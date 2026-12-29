@@ -99,4 +99,6 @@ Dated notes on set-up, runs and failures. Times are UTC.
 - `python representations/analysis/compare.py` written to `results/`; both figures looked at
   (four models and the mean-barrier reference in each). Interpretation written by hand in
   `results/notes/interpretation.md` and included in `results/COMPARISON.md`.
-
+- Merge of the baseline branch brought into this branch after the last run. All tests again:
+  277 passed, 4 skipped. `compare.py`
+  run again on the merged tree gives identical tables.
