@@ -16,7 +16,7 @@ import prepare_dft as pdft  # noqa: E402
 
 from common import REACTION_COLUMNS, load_reactions  # noqa: E402
 
-FIXTURE = BASELINE / "tests" / "data" / "prep_raw.csv"
+FIXTURE = BASELINE.parent / "common" / "tests" / "data" / "prep_raw.csv"
 
 
 # --- connectivity keys ---------------------------------------------------------------------
@@ -39,7 +39,7 @@ def test_side_connectivity_ignores_orders_charges_maps_and_stereo():
 
 def test_side_connectivity_is_independent_of_atom_and_fragment_order():
     rng = random.Random(0)
-    smiles = [s for r in load_reactions(BASELINE / "tests/data/tiny_reactions.csv")["rxn_smiles"]
+    smiles = [s for r in load_reactions(BASELINE.parent / "common/tests/data/tiny_reactions.csv")["rxn_smiles"]
               for s in r.split(">>")]
     assert any("." in s for s in smiles)  # multi-fragment sides are covered
     for smi in smiles:

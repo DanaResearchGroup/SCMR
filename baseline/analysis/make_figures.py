@@ -41,9 +41,9 @@ import style  # noqa: E402
 
 DEFAULT_RESULTS_DIR = Path("baseline/results")
 DEFAULT_RUNS_DIR = Path("baseline/runs")
-DEFAULT_DATA = Path("baseline/data/processed/reactions.csv")
-DEFAULT_SPLIT_CONFIG = Path("baseline/splits/split_config.yaml")
-NO_FAMILY_LABEL = "unlabelled"  # set by baseline/data/prepare.py; not a family
+DEFAULT_DATA = Path("common/data/processed/reactions.csv")
+DEFAULT_SPLIT_CONFIG = Path("common/splits/split_config.yaml")
+NO_FAMILY_LABEL = "unlabelled"  # set by common/data/prepare.py; not a family
 KCAL = "kcal/mol"
 
 

@@ -3,9 +3,9 @@
 Usage (from the repository root):
 
     python baseline/pretrain/run_chains.py --variants strict alldft \
-        --targets 'baseline/splits/scaffold_seed*.json' --jobs 4 --threads-per-job 1
+        --targets 'common/splits/scaffold_seed*.json' --jobs 4 --threads-per-job 1
     python baseline/pretrain/run_chains.py --stage3-default-lr \
-        --targets baseline/splits/scaffold_seed0.json baseline/splits/scaffold_seed1.json --jobs 2
+        --targets common/splits/scaffold_seed0.json common/splits/scaffold_seed1.json --jobs 2
 
 A chain is a list of train.py runs (stages) for one target split; each stage starts from the best
 checkpoint of the one before (train.py --init-from). Stages of a chain run one after the other;
@@ -20,7 +20,7 @@ chains run side by side. The seed of every stage is the target split's ``seed``.
   --stage3-default-lr
               pt_strict_cc_fulllr__<target>__seed<k>  config pt_stage1, from the existing strict stage 2
 
-Existing run directories are handled as in baseline/src/run_batch.py, whose functions are used: a
+Existing run directories are handled as in common/src/run_batch.py, whose functions are used: a
 completed stage is skipped; a failed, stale or meta-less directory stops the chain unless
 --retry-failed is given (then it is renamed to ``<name>__failed_<UTC>`` and the stage runs again); a
 live "running" directory is never touched. A chain also stops, with a message and without changing
@@ -49,7 +49,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "baseline" / "src"))
+sys.path.insert(0, str(REPO / "common" / "src"))
 import run_batch as rb  # noqa: E402
 from common import repo_rel, sha256_file  # noqa: E402
 
@@ -267,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--threads-per-job", type=int, default=1, help="torch threads per chain (default 1)")
     ap.add_argument("--threads-shared", type=int, default=4,
                     help="torch threads of the two shared alldft stages (default 4)")
-    ap.add_argument("--data-dir", type=Path, default=REPO / "baseline" / "data" / "processed")
+    ap.add_argument("--data-dir", type=Path, default=REPO / "common" / "data" / "processed")
     ap.add_argument("--splits-dir", type=Path, default=HERE / "splits", help="B97-D3 and alldft splits")
     ap.add_argument("--runs-dir", type=Path, default=HERE / "runs")
     ap.add_argument("--epochs", type=int, default=None, help="override chemprop.epochs (tests only)")

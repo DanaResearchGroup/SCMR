@@ -1027,3 +1027,49 @@ machine.
   pretraining, paired -0.09 ± 0.20 (rule: more than 0.5 lower; not met). With a B97-D3 match
   -0.05 ± 0.20, without -0.48 ± 0.23.
 - `results/notes/interpretation.md` and `results/RESULTS.md` updated with the final result.
+
+## 2026-12-29 (07:00 UTC): shared code moved to `common/`
+
+Earlier entries of this logbook use the paths of their time and are left as written.
+
+### What moved
+
+| before | now |
+|---|---|
+| `baseline/data/` | `common/data/` |
+| `baseline/splits/` | `common/splits/` |
+| `baseline/src/` | `common/src/` |
+| `baseline/requirements.in`, `baseline/environment.lock`, `baseline/.python-version` | `common/` |
+| `baseline/tests/` of the shared code (`conftest.py`, `test_baseline_mean.py`, `test_common_split_loading.py`, `test_download.py`, `test_evaluate.py`, `test_metrics.py`, `test_prepare.py`, `test_splits.py`) and the fixtures in `baseline/tests/data/` except `analysis_make_runs.py` | `common/tests/` |
+
+`baseline/` keeps its configs, run folders, analysis, results, `diagnostics/`, `pretrain/` and
+the tests of those. Reason: other experiments use the same data, splits and training code, and
+should not depend on the folder of the baseline for them.
+
+- No change to what any script computes: only paths, imports and documentation changed. The
+  defaults `--runs-dir baseline/runs` and the count and fold tables in `baseline/results` are as
+  before.
+- Not edited, because they are records: run folders (`meta.json` and `config.yaml` keep the old
+  paths), `pretrain/splits/` and `diagnostics/splits/` (their sha256 values are recorded by
+  runs), and the earlier entries of this logbook.
+- A checkout made before the move has its downloaded data in `baseline/data/raw/` and
+  `baseline/data/processed/` (not in git). Move the two folders to `common/data/`, or rerun
+  `download.py` and `prepare.py`.
+
+### Checks after the move (fresh clone, new environment from `common/environment.lock`)
+
+- Tests: 236 passed, 1 skipped, in `common/tests` and `baseline/tests` together; the same counts
+  as `baseline/tests` before the move.
+- `download.py`, `prepare.py`: `reactions.csv` has sha256 `67dd5121…8271`, as recorded by every
+  run and split file; `DATA_CARD.md` and `prep_report.json` regenerate with only the paths
+  changed; `family_counts.csv` and `reaction_type_counts.csv` unchanged.
+- `make_splits.py --check`: 96 of 96 split files pass.
+- `prepare_dft.py`: `DFT_DATA.md` regenerates with only the paths changed; the report differs in
+  the Python patch version only (kept as recorded).
+- `make_figures.py`, `worst_cases.py`, `bond_change_groups.py` (written to a temporary folder),
+  `analyse_scaffold.py`, `collect_runs.py`: every table and Markdown file identical to the
+  committed one. `pretrain/collect_results.py`: all nine CSV files identical; `TABLES.md`
+  identical except its note on two `__failed_` run folders, which are not in git.
+- `baseline_mean.py` on `common/splits/random_seed0.json`: `predictions.csv` and `metrics.json`
+  identical to the committed run `mean__random_seed0`.
+- No training run was repeated.

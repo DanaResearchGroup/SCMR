@@ -102,3 +102,18 @@ Dated notes on set-up, runs and failures. Times are UTC.
 - Merge of the baseline branch brought into this branch after the last run. All tests again:
   277 passed, 4 skipped. `compare.py`
   run again on the merged tree gives identical tables.
+
+## 2026-12-29 (07:15 UTC): shared code moved to `common/`
+
+- The baseline branch moved `baseline/data`, `baseline/splits` and `baseline/src` (and the tests
+  of that code) to `common/`; details and the checks are in `baseline/LOG.md` of the same date.
+  That branch is merged here. `mapped_difference.py`, added by this branch in `baseline/src`, is
+  now `common/src/mapped_difference.py`.
+- Updated here: imports and paths in `src/train_fp.py`, `analysis/compare.py` and the tests,
+  comments in the configs, and the commands in `README.md`. Nothing computes differently.
+  Earlier entries of this logbook and the run folders keep the paths of their time.
+- Commands now read `python common/src/run_batch.py ... --splits 'common/splits/<pattern>.json'`.
+- Checks: `python -m pytest common/tests baseline/tests representations/tests -q`: 277 passed,
+  4 skipped (the same counts as before the move). `compare.py` written to a temporary folder
+  gives CSV tables identical to the committed ones, and the same `COMPARISON.md` apart from the
+  hand-written interpretation it includes from `results/notes/`.

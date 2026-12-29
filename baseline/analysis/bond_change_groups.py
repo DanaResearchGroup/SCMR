@@ -5,7 +5,7 @@ Run from the repository root:
     python baseline/analysis/bond_change_groups.py
     python baseline/analysis/bond_change_groups.py --default-mode kekule
 
-The bond changes and the keys are computed by ``baseline/data/bond_changes.py`` (see its
+The bond changes and the keys are computed by ``common/data/bond_changes.py`` (see its
 docstring for the definitions). Bond orders are read in three modes (``aromatic``, ``kekule``,
 ``kekule_min``; default ``kekule_min``) and three key levels are derived: L1 ``detailed``
 (element pair and bond orders before/after), L2 ``typed`` (element pair and
@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 from rdkit import RDLogger
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common" / "data"))
 from bond_changes import (  # noqa: E402,F401  (re-exported for tests and interactive use)
     KEY_FUNCS,
     LEVEL_NAMES,
@@ -49,9 +49,9 @@ from bond_changes import (  # noqa: E402,F401  (re-exported for tests and intera
 
 RDLogger.DisableLog("rdApp.*")
 
-DEFAULT_DATA = Path("baseline/data/processed/reactions.csv")
+DEFAULT_DATA = Path("common/data/processed/reactions.csv")
 DEFAULT_OUT = Path("baseline/results/bond_change")
-NO_FAMILY_LABEL = "unlabelled"  # set by baseline/data/prepare.py; not a family
+NO_FAMILY_LABEL = "unlabelled"  # set by common/data/prepare.py; not a family
 SIZE_THRESHOLDS = (50, 100, 200, 500)
 TOP_N = 25
 BARRIER_TOP_N = 15

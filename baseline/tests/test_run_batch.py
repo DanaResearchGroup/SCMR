@@ -1,4 +1,4 @@
-"""Tests for baseline/src/run_batch.py on the 100-reaction fixture (1 epoch)."""
+"""Tests for common/src/run_batch.py on the 100-reaction fixture (1 epoch)."""
 
 import json
 import subprocess
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+SRC = Path(__file__).resolve().parents[2] / "common" / "src"
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 
 

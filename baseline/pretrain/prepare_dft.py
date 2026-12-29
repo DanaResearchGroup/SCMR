@@ -1,19 +1,19 @@
 """Prepare the two DFT tables of RDB7 (wB97X-D3 and B97-D3) for the pretraining check.
 
-Run from the repository root, after baseline/data/download.py and baseline/data/prepare.py:
+Run from the repository root, after common/data/download.py and common/data/prepare.py:
 
     python baseline/pretrain/prepare_dft.py
 
-Input:  baseline/data/raw/{ccsdtf12_dz,wb97xd3,b97d3}.csv, baseline/data/processed/reactions.csv
-Output: baseline/data/processed/reactions_wb97xd3.csv   (one row per reaction direction)
-        baseline/data/processed/reactions_b97d3.csv     (the same, plus three extra columns)
+Input:  common/data/raw/{ccsdtf12_dz,wb97xd3,b97d3}.csv, common/data/processed/reactions.csv
+Output: common/data/processed/reactions_wb97xd3.csv   (one row per reaction direction)
+        common/data/processed/reactions_b97d3.csv     (the same, plus three extra columns)
         baseline/pretrain/results/prep_dft_report.json  (all counts and checksums)
         baseline/pretrain/results/DFT_DATA.md           (generated from the report)
 
 wB97X-D3 has the reactions of the coupled-cluster table (checked: same idx, identical SMILES), so
 its table is the processed coupled-cluster table with ``barrier`` and ``dh`` replaced.
 
-B97-D3 has its own reactions and numbering. It goes through ``prepare()`` of baseline/data/prepare.py
+B97-D3 has its own reactions and numbering. It goes through ``prepare()`` of common/data/prepare.py
 itself (written to a temporary directory), then:
   * reaction IDs get the prefix ``b97`` instead of ``rxn``;
   * ``rxn_type`` becomes the type ID the coupled-cluster table gives to the same ``rxn_type_key``,
@@ -42,15 +42,15 @@ from rdkit import Chem, RDLogger, rdBase
 
 REPO = Path(__file__).resolve().parents[2]
 for _p in ("src", "data", "splits"):
-    sys.path.insert(0, str(REPO / "baseline" / _p))
+    sys.path.insert(0, str(REPO / "common" / _p))
 import make_splits as ms  # noqa: E402
 import prepare as prep  # noqa: E402
 from common import load_reactions, repo_rel, sha256_file, write_json  # noqa: E402
 
-RAW_DIR = REPO / "baseline" / "data" / "raw"
-PROCESSED_DIR = REPO / "baseline" / "data" / "processed"
+RAW_DIR = REPO / "common" / "data" / "raw"
+PROCESSED_DIR = REPO / "common" / "data" / "processed"
 RESULTS_DIR = REPO / "baseline" / "pretrain" / "results"
-CHECKSUMS = REPO / "baseline" / "data" / "checksums.json"
+CHECKSUMS = REPO / "common" / "data" / "checksums.json"
 
 CC_RAW, WB97_RAW, B97_RAW = "ccsdtf12_dz.csv", "wb97xd3.csv", "b97d3.csv"
 CC_TABLE, WB97_TABLE, B97_TABLE = "reactions.csv", "reactions_wb97xd3.csv", "reactions_b97d3.csv"
@@ -416,8 +416,8 @@ def main(argv: list[str] | None = None) -> int:
     needed = [args.raw_dir / n for n in (CC_RAW, WB97_RAW, B97_RAW)] + [args.processed_dir / CC_TABLE]
     missing = [str(p) for p in needed if not p.is_file()]
     if missing:
-        print(f"prepare_dft.py: missing {', '.join(missing)}; run baseline/data/download.py and "
-              "baseline/data/prepare.py first", file=sys.stderr)
+        print(f"prepare_dft.py: missing {', '.join(missing)}; run common/data/download.py and "
+              "common/data/prepare.py first", file=sys.stderr)
         return 1
     rep = run(args.raw_dir, args.processed_dir, args.results_dir)
     for s in rep["b97d3"]["steps"]:

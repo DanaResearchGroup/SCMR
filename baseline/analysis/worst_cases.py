@@ -5,7 +5,7 @@ Run from the repository root (after the CGR and mean-baseline runs exist):
     python baseline/analysis/worst_cases.py
 
 Reads the run folders (``baseline/runs``), the processed reactions
-(``baseline/data/processed/reactions.csv``) and the split files (``baseline/splits``), and
+(``common/data/processed/reactions.csv``) and the split files (``common/splits``), and
 writes to ``baseline/results/worst_cases/``:
 
 * ``loto_folds.csv``, ``lofo_folds.csv``: one row per left-out fold with its errors (CGR, mean
@@ -65,8 +65,8 @@ import make_tables as mt  # noqa: E402
 RDLogger.DisableLog("rdApp.*")
 
 DEFAULT_RUNS_DIR = Path("baseline/runs")
-DEFAULT_DATA = Path("baseline/data/processed/reactions.csv")
-DEFAULT_SPLITS_DIR = Path("baseline/splits")
+DEFAULT_DATA = Path("common/data/processed/reactions.csv")
+DEFAULT_SPLITS_DIR = Path("common/splits")
 DEFAULT_RESULTS_DIR = Path("baseline/results")
 N_WORST = 20
 N_PERM = 20000

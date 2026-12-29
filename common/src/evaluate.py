@@ -1,7 +1,7 @@
 """Compute metrics.json from a predictions.csv.
 
 Usage (from the repository root):
-    python baseline/src/evaluate.py <run_dir or predictions.csv>
+    python common/src/evaluate.py <run_dir or predictions.csv>
 
 Writes metrics.json next to predictions.csv. For every split present among (test, val, train)
 it reports metrics over all rows and separately over forward and reverse rows:

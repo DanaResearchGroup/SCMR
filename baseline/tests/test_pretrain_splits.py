@@ -158,7 +158,7 @@ def test_script_writes_checked_files_once(tmp_path, tiny_data):
         b97[col] = b97["reaction_id"].map(values)
     b97.to_csv(processed / "reactions_b97d3.csv", index=False)
 
-    split = BASELINE / "tests" / "data" / "tiny_split.json"
+    split = BASELINE.parent / "common" / "tests" / "data" / "tiny_split.json"
     argv = ["--targets", str(split), "--alldft", "--processed-dir", str(processed), "--out-dir", str(out)]
     assert mps.main(argv) == 0
     assert sorted(p.name for p in out.iterdir()) == [

@@ -9,13 +9,13 @@ description: >-
   atoms of both graphs are ordered by their atom-map numbers; the reactant embedding of every
   atom is subtracted from its product embedding, each difference goes through one dense layer
   (linear + ReLU), and the results are aggregated over the atoms and passed to the feed-forward
-  network (baseline/src/mapped_difference.py). All other settings are the `chemprop train` CLI
+  network (common/src/mapped_difference.py). All other settings are the `chemprop train` CLI
   defaults of v2.3.1, as for the CGR baseline.
   Main out-of-distribution test: leave-one-reaction-type-out split (one of the 23
   bond-change types with at least 100 reactions held out; the type is never seen in training).
 
 model:
-  representation: mapped_difference    # see baseline/src/train.py
+  representation: mapped_difference    # see common/src/train.py
 
 # Settings passed to Chemprop. Keys are the `chemprop train` argument names (dest form).
 # Unless marked otherwise, each value is the v2.3.1 CLI default; baseline/tests/test_cli_defaults.py

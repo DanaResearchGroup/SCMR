@@ -18,7 +18,7 @@ Usage (from the repository root):
 
     python baseline/diagnostics/make_mapped_scaffold_splits.py [--seeds 0 1 2 3 4]
     python baseline/diagnostics/make_mapped_scaffold_splits.py --prefix b97_mapped_scaffold \
-        --reactions baseline/data/processed/reactions_b97d3.csv
+        --reactions common/data/processed/reactions_b97d3.csv
 
 Output: baseline/diagnostics/splits/<prefix>_seed<k>.json (regime "scaffold").
 """
@@ -34,7 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "baseline" / "splits"))
+sys.path.insert(0, str(REPO / "common" / "splits"))
 import make_splits as ms  # noqa: E402
 from rdkit import Chem  # noqa: E402
 from rdkit.Chem.Scaffolds import MurckoScaffold  # noqa: E402

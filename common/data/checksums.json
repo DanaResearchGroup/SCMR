@@ -5,7 +5,7 @@
   "title": "High Accuracy Barrier Heights, Enthalpies, and Rate Coefficients for Chemical Reactions",
   "url": "https://zenodo.org/records/6618262",
   "license": "CC-BY-4.0",
-  "note": "md5 is the value published by Zenodo; sha256 and size_bytes are computed locally. Written by 'python baseline/data/download.py --pin'.",
+  "note": "md5 is the value published by Zenodo; sha256 and size_bytes are computed locally. Written by 'python common/data/download.py --pin'.",
   "files": {
     "b97d3.csv": {
       "md5": "d6b9b9aee257f2e3fd45be32f2a36c75",

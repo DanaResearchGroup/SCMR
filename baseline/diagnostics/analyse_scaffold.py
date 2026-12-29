@@ -20,11 +20,11 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "baseline" / "splits"))
+sys.path.insert(0, str(REPO / "common" / "splits"))
 import make_splits as ms  # noqa: E402
 
 RUNS = REPO / "baseline" / "runs"
-SPLITS = REPO / "baseline" / "splits"
+SPLITS = REPO / "common" / "splits"
 OUT = REPO / "baseline" / "diagnostics" / "results"
 SEEDS = range(5)
 PARTS = ("train", "val", "test")
