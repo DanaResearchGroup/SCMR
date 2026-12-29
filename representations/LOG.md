@@ -117,3 +117,15 @@ Dated notes on set-up, runs and failures. Times are UTC.
   4 skipped (the same counts as before the move). `compare.py` written to a temporary folder
   gives CSV tables identical to the committed ones, and the same `COMPARISON.md` apart from the
   hand-written interpretation it includes from `results/notes/`.
+
+## 2026-12-29: review fixes of the baseline branch merged
+
+- The baseline branch received fixes from a review (prediction loader with `drop_last=False` in
+  `common/src/train.py`, a placeholder `meta.json` for a new run folder, notes on
+  `--retry-failed`); merged here without conflicts. `src/train_fp.py` predicts without a data
+  loader and is not affected by the first fix. No committed run of this directory lost a
+  prediction: in all 273 run folders the number of test rows in `predictions.csv` is twice the
+  number of test reactions of the split file (both directions).
+- Checks: `python -m pytest common/tests baseline/tests representations/tests -q`: 282 passed,
+  4 skipped. `compare.py` written to a temporary folder gives tables identical to the committed
+  ones.
