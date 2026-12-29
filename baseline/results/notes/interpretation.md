@@ -11,8 +11,8 @@
 was fixed before its runs in [pretrain/README.md](../pretrain/README.md). All values are test MAE
 in kcal/mol, mean ± s.d. over five splits.*
 
-**The gap between our 8.04 and the published 5.07 is a difference in the split, not in the
-model.** Chemprop v1 up to version 1.5.2, current when the paper appeared, computed the scaffold
+**The gap between our 8.04 and the published 5.07 comes mostly from the split, and the rest
+from pretraining on tables that were split separately; the model is the same.** Chemprop v1 up to version 1.5.2, current when the paper appeared, computed the scaffold
 of a reaction on the reactant with its atom-map numbers attached (version 1.6 removes them
 first). The same ring system numbered differently then counts as a different scaffold: RDB7 has
 465 such scaffolds instead of 205, and 82 to 91 % of the test reactions of such a split have
@@ -27,6 +27,10 @@ tolerance of 0.5 that was fixed before the runs:
 | scaffolds of atom-mapped reactants | CCSD(T)-F12a, initialised from the ωB97X-D3 model | 4.75 ± 0.43 | 5.07 |
 | scaffolds of atom-mapped reactants | CCSD(T)-F12a, no pretraining | 5.97 ± 0.30 | none |
 | our scaffold splits | CCSD(T)-F12a, no pretraining | 8.04 ± 0.59 | none |
+
+The last two rows separate the two parts of the gap: the split definition alone takes the error
+without pretraining from 8.04 to 5.97, and initialising from DFT models trained on separately
+split tables takes it from 5.97 to 4.75.
 
 Measured: the numbers above, and the content of the Chemprop releases. Inferred: that the paper's
 splits were of this kind; the paper says it used Chemprop's scaffold split on the reactant and

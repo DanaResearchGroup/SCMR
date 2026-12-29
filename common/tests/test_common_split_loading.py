@@ -92,6 +92,22 @@ def test_run_dir_refuses_overwrite(tmp_path):
         make_run_dir(tmp_path, "run1")
 
 
+def test_new_run_dir_is_marked_running(tmp_path):
+    """A run directory never exists without meta.json: it is created with a placeholder that names
+    this process, so a batch started with --retry-failed sees a live run, not a meta-less one."""
+    import json
+    import os
+    import socket
+
+    from common import read_status, run_is_stale
+
+    d = make_run_dir(tmp_path, "run1")
+    meta = json.loads((d / "meta.json").read_text())
+    assert read_status(d) == "running"
+    assert meta["pid"] == os.getpid() and meta["hostname"] == socket.gethostname()
+    assert not run_is_stale(meta)
+
+
 def test_loto_regime_accepted(tmp_path, tiny_data):
     p = _write_split(tmp_path, regime="loto", test_family=None, test_type="T01",
                      test_type_key="x", train=["rxn000002"], test=["rxn000003"])
