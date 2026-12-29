@@ -1,0 +1,14 @@
+{
+  "files": {
+    "wb97xd3.tar.gz": {
+      "md5": "b78f28c641a60264e3bc35bc8831c68c",
+      "sha256": "0a761e32d2740644c796761c301345f37cd7ad68218844c1942dc5a85cc37879",
+      "size_bytes": 1423569228
+    }
+  },
+  "record_id": "6618262",
+  "url": "https://zenodo.org/records/6618262",
+  "version": "v1.0.1",
+  "doi": "10.5281/zenodo.6618262",
+  "title": "High Accuracy Barrier Heights, Enthalpies, and Rate Coefficients for Chemical Reactions"
+}

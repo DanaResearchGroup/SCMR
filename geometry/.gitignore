@@ -1,0 +1,5 @@
+data/raw/
+data/processed/
+runs/**/checkpoints/
+runs/batch_logs/
+runs/*__failed_*/

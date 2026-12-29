@@ -1,0 +1,37 @@
+# Coordinate-based reaction model, scaffold regime. Trained by geometry/src/train_3d.py.
+# The files geo_rdkit_*, geo_dft_* and geo_dft_ts_* are identical except for `regime`,
+# `description` and the two keys of `geometry`.
+regime: scaffold
+description: >-
+  Equivariant network on coordinates, no bond graph.
+  DFT geometries of reactant, product and transition state: an upper bound, because the
+  transition state is not known for a new reaction.
+  Reactant-scaffold split.
+
+geometry:
+  reactant_product: dft
+  transition_state: true
+
+# PaiNN encoder shared by all structures; size of the published QM9 model. Not tuned.
+network:
+  dim: 128
+  n_layers: 3
+  n_rbf: 20
+  cutoff: 5.0                          # Angstrom
+  ffn_hidden_dim: 128
+  aggregation_norm: 10.0               # sum over atoms divided by this constant
+
+# Same loss (MSE on scaled barriers), optimiser (Adam), schedule shape (Noam-like), rows per batch
+# and checkpoint rule (lowest validation loss) as the 2D models. The network is new, so the number
+# of epochs and the learning rates are its own.
+optimisation:
+  batch_reactions: 32                  # both directions of each reaction: twice as many rows
+  epochs: 200
+  warmup_epochs: 2
+  init_lr: 1.0e-4
+  max_lr: 5.0e-4
+  final_lr: 1.0e-5
+  grad_clip: 5.0
+
+hardware:
+  torch_threads: null                  # null = os.cpu_count(); ignored on a GPU

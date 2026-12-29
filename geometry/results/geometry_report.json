@@ -1,0 +1,63 @@
+{
+  "archive": "wb97xd3.tar.gz",
+  "n_reactions": 11926,
+  "n_kept": 11889,
+  "n_dropped": 37,
+  "n_atoms": 161945,
+  "max_atoms": 23,
+  "dropped_by_reason": {
+    "product: bonds of the DFT structure differ from the SMILES": 34,
+    "RDKit cannot embed the molecule": 3
+  },
+  "rdkit_method_reactant": {
+    "mmff": 11781,
+    "mmff+relaxed": 108
+  },
+  "rdkit_method_product": {
+    "mmff": 10293,
+    "uff": 1305,
+    "mmff+relaxed": 239,
+    "uff+relaxed": 52
+  },
+  "arrays_sha256": "99340db6ee4e6843872c67ac004fd69be3bfaa99b487593569685c5ad6e55c49",
+  "reactions_sha256": "67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271",
+  "dropped": {
+    "rxn000204": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn000611": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn000880": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn001279": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn001287": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn001450": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn001587": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn002019": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn003392": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn003408": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn003531": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn003586": "RDKit cannot embed the molecule",
+    "rxn003926": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn004118": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn004257": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn004846": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn005024": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn005074": "RDKit cannot embed the molecule",
+    "rxn005192": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn005425": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn005839": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn006011": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn006216": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn006295": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn006485": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn006823": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn006969": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn007047": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn007093": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn007814": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn007829": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn007854": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn008012": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn008067": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn008948": "RDKit cannot embed the molecule",
+    "rxn010921": "product: bonds of the DFT structure differ from the SMILES",
+    "rxn011095": "product: bonds of the DFT structure differ from the SMILES"
+  }
+}
