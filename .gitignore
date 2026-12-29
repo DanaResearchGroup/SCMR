@@ -4,9 +4,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Data (downloaded and derived; reproducible with the scripts in baseline/data/)
-baseline/data/raw/
-baseline/data/processed/
+# Data (downloaded and derived; reproducible with the scripts in common/data/)
+common/data/raw/
+common/data/processed/
 
 # Model weights and checkpoints
 baseline/runs/**/checkpoints/

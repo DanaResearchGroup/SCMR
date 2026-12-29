@@ -2,9 +2,9 @@
 
 Usage (from the repository root):
 
-    python baseline/src/train.py --config baseline/configs/cgr_random.yaml \
-        --split baseline/splits/random_seed0.json --seed 0 \
-        [--data baseline/data/processed/reactions.csv] [--runs-dir baseline/runs] \
+    python common/src/train.py --config baseline/configs/cgr_random.yaml \
+        --split common/splits/random_seed0.json --seed 0 \
+        [--data common/data/processed/reactions.csv] [--runs-dir baseline/runs] \
         [--run-name NAME] [--epochs N] [--num-workers N] [--torch-threads N] \
         [--init-from RUN_DIR_OR_CKPT]
 

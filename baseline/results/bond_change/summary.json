@@ -1,5 +1,5 @@
 {
-  "data": "baseline/data/processed/reactions.csv",
+  "data": "common/data/processed/reactions.csv",
   "n_reactions": 11926,
   "n_labelled": 1481,
   "default_mode": "kekule_min",

@@ -80,7 +80,7 @@ def test_main_writes_outputs(tmp_path):
 
 
 def test_uses_the_shared_bond_change_module():
-    spec2 = importlib.util.spec_from_file_location("scmr_bc_module", ROOT / "baseline/data/bond_changes.py")
+    spec2 = importlib.util.spec_from_file_location("scmr_bc_module", ROOT / "common/data/bond_changes.py")
     mod = importlib.util.module_from_spec(spec2)
     spec2.loader.exec_module(mod)
     assert bcg.MODES == mod.MODES and bcg.LEVELS == mod.LEVELS

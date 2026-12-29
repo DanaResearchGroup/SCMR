@@ -3,8 +3,8 @@
 Predicts, for every validation and test row, the mean barrier over all training rows (both
 directions). Usage (from the repository root):
 
-    python baseline/src/baseline_mean.py --split baseline/splits/random_seed0.json \
-        [--data baseline/data/processed/reactions.csv] [--runs-dir baseline/runs]
+    python common/src/baseline_mean.py --split common/splits/random_seed0.json \
+        [--data common/data/processed/reactions.csv] [--runs-dir baseline/runs]
 
 Writes runs/mean__<split name>/ with predictions.csv, metrics.json, config.yaml, meta.json.
 """

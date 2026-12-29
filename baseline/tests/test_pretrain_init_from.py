@@ -13,7 +13,7 @@ import yaml
 import train as T
 from common import sha256_file
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+SRC = Path(__file__).resolve().parents[2] / "common" / "src"
 CONFIGS = Path(__file__).resolve().parents[1] / "pretrain" / "configs"
 OUT = T.OUTPUT_TRANSFORM_PREFIX
 
@@ -91,7 +91,7 @@ def test_run_with_init_from(source_run, tmp_path):
     run = tmp_path / "second"
     meta = json.loads((run / "meta.json").read_text())
     entry = meta["init_from"]
-    assert entry["run_name"] == "source" and entry["data_file"] == "baseline/tests/data/tiny_reactions.csv"
+    assert entry["run_name"] == "source" and entry["data_file"] == "common/tests/data/tiny_reactions.csv"
     assert entry["source"] == str(source_run.resolve())
     assert entry["checkpoint_sha256"] == sha256_file(_checkpoint(source_run))
     assert yaml.safe_load((run / "config.yaml").read_text())["run"]["init_from"] == entry

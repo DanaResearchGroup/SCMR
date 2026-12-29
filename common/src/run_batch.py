@@ -2,9 +2,9 @@
 
 Usage (from the repository root):
 
-    python baseline/src/run_batch.py --config baseline/configs/cgr_lofo.yaml \
-        --splits 'baseline/splits/lofo_*_seed*.json' --jobs 4 --threads-per-job 1
-    python baseline/src/run_batch.py --mean-baseline --splits 'baseline/splits/*.json'
+    python common/src/run_batch.py --config baseline/configs/cgr_lofo.yaml \
+        --splits 'common/splits/lofo_*_seed*.json' --jobs 4 --threads-per-job 1
+    python common/src/run_batch.py --mean-baseline --splits 'common/splits/*.json'
 
 One job per split file (glob patterns are expanded here, so quote them). The model seed is
 the split file's ``seed`` field (model seed = split seed). Run names are those train.py and

@@ -3,7 +3,7 @@
 Run from the repository root, after baseline/pretrain/prepare_dft.py:
 
     python baseline/pretrain/make_pretrain_splits.py \
-        --targets 'baseline/splits/scaffold_seed*.json' 'baseline/splits/loto_T*_seed0.json'
+        --targets 'common/splits/scaffold_seed*.json' 'common/splits/loto_T*_seed0.json'
     python baseline/pretrain/make_pretrain_splits.py --alldft
 
 (both can be given in one call; quote the globs.) Output in baseline/pretrain/splits/:
@@ -27,7 +27,7 @@ refused.
 Every strict split is verified before it is written (verify_strict): connectivity keys and scaffolds
 are recomputed from the SMILES of both tables instead of read from the extra columns, and any
 B97-D3 training reaction that matches, or shares a held-out scaffold or type with, a held-out reaction
-raises HoldoutError. The splits are also checked with check_split of baseline/src/common.py.
+raises HoldoutError. The splits are also checked with check_split of common/src/common.py.
 Existing files are not overwritten unless --force is given.
 """
 
@@ -46,7 +46,7 @@ import pandas as pd
 from rdkit import RDLogger
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import prepare_dft as pdft  # noqa: E402  (also puts baseline/src, data and splits on the path)
+import prepare_dft as pdft  # noqa: E402  (also puts common/src, data and splits on the path)
 import make_splits as ms  # noqa: E402
 from common import check_split, load_reactions, load_split, repo_rel, sha256_file, utc_now, write_json  # noqa: E402
 

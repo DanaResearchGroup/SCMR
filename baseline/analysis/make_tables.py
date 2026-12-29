@@ -6,7 +6,7 @@ tables, the figures and RESULTS.md:
     python baseline/analysis/make_figures.py
 
 Every number is recomputed from the ``predictions.csv`` of each completed run with
-``compute_metrics`` from ``baseline/src/common.py``; ``metrics.json`` is only used as a
+``compute_metrics`` from ``common/src/common.py``; ``metrics.json`` is only used as a
 cross-check (a mismatch gives a warning). Energies are in kcal/mol.
 
 Definitions (also written into summary.md and RESULTS.md, see LEGEND):
@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-_SRC = Path(__file__).resolve().parents[1] / "src"
+_SRC = Path(__file__).resolve().parents[2] / "common" / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 from common import compute_metrics, rate_factor  # noqa: E402
@@ -756,7 +756,7 @@ class Analysis:
 def load_reactions_optional(path: Path, messages: list[str]) -> pd.DataFrame | None:
     if path is None or not Path(path).is_file():
         messages.append(f"{path} not found: SMILES of the worst reactions are left empty "
-                        "(run baseline/data/prepare.py to create it)")
+                        "(run common/data/prepare.py to create it)")
         return None
     df = pd.read_csv(path, dtype={"row_id": str, "reaction_id": str, "family": str,
                                   "rxn_type": str}, keep_default_na=False, na_values=[""])
@@ -1088,7 +1088,7 @@ def results_markdown(a: Analysis, out_dir: Path, interpretation: Path | None) ->
                           "reference", "predicted (mean)", "abs. error (mean)", "runs"], rows),
                 ""]
     if a.reactions is None:
-        out += ["SMILES are missing because `baseline/data/processed/reactions.csv` was not "
+        out += ["SMILES are missing because `common/data/processed/reactions.csv` was not "
                 "found.", ""]
     out += ["## Figures", ""]
     fig_dir = out_dir / "figures"

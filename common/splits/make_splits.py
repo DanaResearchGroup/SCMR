@@ -2,12 +2,12 @@
 
 Run from the repository root:
 
-    python baseline/splits/make_splits.py            # write all split files
-    python baseline/splits/make_splits.py --check    # re-verify every split file
+    python common/splits/make_splits.py            # write all split files
+    python common/splits/make_splits.py --check    # re-verify every split file
 
-Input:  baseline/data/processed/reactions.csv (from baseline/data/prepare.py)
-        baseline/splits/split_config.yaml
-Output: baseline/splits/<name>.json, baseline/results/lofo_folds.csv,
+Input:  common/data/processed/reactions.csv (from common/data/prepare.py)
+        common/splits/split_config.yaml
+Output: common/splits/<name>.json, baseline/results/lofo_folds.csv,
         baseline/results/loto_folds.csv
 
 Regimes
@@ -53,12 +53,12 @@ import yaml
 from rdkit import Chem, RDLogger
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
-DEFAULT_REACTIONS = Path("baseline/data/processed/reactions.csv")
-DEFAULT_CONFIG = Path("baseline/splits/split_config.yaml")
-DEFAULT_OUT_DIR = Path("baseline/splits")
+DEFAULT_REACTIONS = Path("common/data/processed/reactions.csv")
+DEFAULT_CONFIG = Path("common/splits/split_config.yaml")
+DEFAULT_OUT_DIR = Path("common/splits")
 DEFAULT_RESULTS_DIR = Path("baseline/results")
 REGIMES = ("random", "random_ungrouped", "scaffold", "lofo", "loto")
-# Label given by baseline/data/prepare.py to reactions without an RMG family. It is not a
+# Label given by common/data/prepare.py to reactions without an RMG family. It is not a
 # family: such reactions are never a LOFO test fold (they stay in the training pool).
 NO_FAMILY_LABEL = "unlabelled"
 PARTS = ("train", "val", "test")
@@ -651,7 +651,7 @@ def main(argv: list[str] | None = None) -> int:
     RDLogger.DisableLog("rdApp.*")
 
     if not args.reactions.exists():
-        print(f"make_splits.py: {args.reactions} not found; run baseline/data/prepare.py first",
+        print(f"make_splits.py: {args.reactions} not found; run common/data/prepare.py first",
               file=sys.stderr)
         return 1
     data = Data(args.reactions)

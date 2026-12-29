@@ -1,4 +1,4 @@
-"""Shared pytest set-up: make baseline/src importable and expose fixture paths."""
+"""Shared pytest set-up: make common/src importable and expose fixture paths."""
 
 import sys
 from pathlib import Path
@@ -6,10 +6,9 @@ from pathlib import Path
 import pytest
 
 TESTS_DIR = Path(__file__).resolve().parent
-BASELINE_DIR = TESTS_DIR.parent
-REPO_ROOT = BASELINE_DIR.parent
-SRC_DIR = BASELINE_DIR / "src"
-CONFIGS_DIR = BASELINE_DIR / "configs"
+COMMON_DIR = TESTS_DIR.parent
+REPO_ROOT = COMMON_DIR.parent
+SRC_DIR = COMMON_DIR / "src"
 FIXTURE_DATA = TESTS_DIR / "data" / "tiny_reactions.csv"
 FIXTURE_SPLIT = TESTS_DIR / "data" / "tiny_split.json"
 

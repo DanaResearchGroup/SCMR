@@ -2,7 +2,7 @@
 
 Writes ``prep_raw.csv`` next to this script. Run from the repository root:
 
-    python baseline/tests/data/prep_make_fixture.py
+    python common/tests/data/prep_make_fixture.py
 
 The fixture imitates the layout of the RDB7 ``ccsdtf12_dz.csv`` file (columns
 ``idx, rsmi, psmi, ea, dh, rmg_family``). The reactions are built with RDKit so

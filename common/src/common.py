@@ -1,4 +1,4 @@
-"""Shared helpers for the SCMR baseline: metrics, data and split loading, run metadata, run dirs.
+"""Shared helpers for the SCMR experiments: metrics, data and split loading, run metadata, run dirs.
 
 All energies are in kcal/mol.
 """
@@ -21,9 +21,10 @@ import numpy as np
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BASELINE_DIR = REPO_ROOT / "baseline"
-DEFAULT_DATA = BASELINE_DIR / "data" / "processed" / "reactions.csv"
-DEFAULT_RUNS_DIR = BASELINE_DIR / "runs"
+COMMON_DIR = REPO_ROOT / "common"
+DEFAULT_DATA = COMMON_DIR / "data" / "processed" / "reactions.csv"
+# Runs go to the baseline experiment unless --runs-dir is given; other experiments pass their own.
+DEFAULT_RUNS_DIR = REPO_ROOT / "baseline" / "runs"
 
 # Gas constant in kcal/(mol K).
 R_KCAL = 1.987204e-3

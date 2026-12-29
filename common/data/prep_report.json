@@ -13,7 +13,7 @@
     "raw_file": "ccsdtf12_dz.csv"
   },
   "input": {
-    "path": "baseline/data/raw/ccsdtf12_dz.csv",
+    "path": "common/data/raw/ccsdtf12_dz.csv",
     "sha256": "d5db1487a1cb9324f5a2b4a0044a3130194be02525059cb6a029b5fa69ec3141",
     "pinned": {
       "md5": "17844413d85ef28dbd55e51a164cb357",
@@ -1331,11 +1331,11 @@
     ]
   },
   "output": {
-    "reactions_csv": "baseline/data/processed/reactions.csv",
+    "reactions_csv": "common/data/processed/reactions.csv",
     "reactions_sha256": "67dd5121c0c0566391950a5679c7bf57ff0c20116cb989a2705463f69fb68271",
     "n_rows": 23852,
     "n_reactions": 11926,
-    "dropped_rows_csv": "baseline/data/processed/dropped_rows.csv",
+    "dropped_rows_csv": "common/data/processed/dropped_rows.csv",
     "family_counts_csv": "baseline/results/family_counts.csv",
     "reaction_type_counts_csv": "baseline/results/reaction_type_counts.csv"
   },
