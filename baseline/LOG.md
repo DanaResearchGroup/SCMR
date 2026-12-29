@@ -1073,3 +1073,51 @@ should not depend on the folder of the baseline for them.
 - `baseline_mean.py` on `common/splits/random_seed0.json`: `predictions.csv` and `metrics.json`
   identical to the committed run `mean__random_seed0`.
 - No training run was repeated.
+
+## 2026-12-29 (later): review of the pull request, fixes
+
+An independent review of the branch at commit 88c1991 found no error in any reported number.
+Checked: the test suite, the data preparation (the regenerated `reactions.csv` has the sha256
+recorded in the split files), the 96 split files (also with separate code: no reaction or
+duplicate group in two parts, no reaction of a held-out type in training or validation), every
+headline number of `results/`, `pretrain/` and `diagnostics/` recomputed from the committed
+`predictions.csv` files, the 74 strict pretraining splits (no held-out reaction in a B97-D3
+training set), and the scaffold code of the Chemprop releases 1.5.2 and 1.6.1.
+
+### Fixed
+
+- `common/src/train.py`, `predict`: the prediction loader is now built with `drop_last=False`.
+  Left unset, Chemprop 2.3.1 drops a last batch of one row, so a validation or test part with a
+  row count of 1 modulo the batch size would have given one prediction too few and the run would
+  have failed when writing `predictions.csv`, after the full training. No committed run was
+  affected: with forward and reverse rows every part has an even number of rows.
+- `common/src/common.py`, `make_run_dir`: a new run directory gets a placeholder `meta.json`
+  (status running, PID, hostname) at once. Before, the directory had no `meta.json` for the few
+  seconds `train.py` needs for its imports and file hashes, and a second batch started with
+  `--retry-failed` in that interval would have moved the live run aside.
+- `--retry-failed` treats a running directory recorded on another host as stale. This is kept
+  (it is how a batch is resumed on a new machine) and is now stated in the help text and
+  docstrings: do not use it while another machine works in the same runs directory.
+- `baseline/analysis/worst_cases.py`, `key_counts`: the key `none` of a reaction without bond
+  changes is handled (the coupled-cluster table has no such reaction).
+- Text: the reproduction passages of `README.md`, the summary sentence in
+  `results/notes/interpretation.md` (and `RESULTS.md`), answer 1 of `pretrain/REPORT.md` and a
+  note in `diagnostics/REPORT.md` now say the same thing as the addendum of the diagnostics
+  report: the split definition takes the scaffold MAE from 8.04 to 5.97, pretraining on
+  separately split tables from 5.97 to 4.75, against the published 5.07.
+
+### Thread count and reproducibility (measured)
+
+`cgr_scaffold` on `scaffold_seed0`, seed 0, retrained from the code of commit 88c1991 on another
+machine:
+
+| torch threads | epochs | result |
+|---|---|---|
+| 1 | 2 | training and validation loss of both epochs equal to the committed run to the six digits of `learning_curve.csv` |
+| 3 | 50 | test MAE 7.59 (committed, 1 thread: 7.31); best epoch 31 in both; predictions differ by 3.6 kcal/mol on average per row |
+
+So a run is repeated exactly with the same thread count, and a different thread count gives a
+different model of the same quality (the difference of 0.27 is within the spread of 0.59 over
+splits). This answers the question left open on 2026-12-28 for the two leave-one-type-out chains
+that were rerun with two threads (T08 and T09, seed 0): their values are valid runs but not the
+ones a one-thread run would have given. Paired comparisons should use one thread count.

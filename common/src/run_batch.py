@@ -22,7 +22,9 @@ Before a job starts, its run directory is inspected:
     machine's, or when it matches and no process with that PID is alive (with psutil, a
     process started after the run began does not count). A "running" directory whose
     process is alive, or whose meta.json records no PID and hostname, is never touched.
-    This lets a batch resume after the machine restarted.
+    This lets a batch resume after the machine restarted. Because a run recorded on another
+    host is taken to be dead, do not use --retry-failed while another machine is still working
+    in the same runs directory.
 Nothing is ever overwritten or deleted.
 
 Each job runs as ``python train.py ... --torch-threads T`` with OMP_NUM_THREADS and
@@ -232,7 +234,8 @@ def main(argv: list[str] | None = None) -> int:
                          "the arguments of train.py")
     ap.add_argument("--retry-failed", action="store_true",
                     help="rename failed, meta-less and stale running run dirs to "
-                         "<name>__failed_<UTC> and rerun them")
+                         "<name>__failed_<UTC> and rerun them; a running dir recorded on another "
+                         "host counts as stale, so not while another machine uses this runs dir")
     ap.add_argument("--batch-log", type=Path, default=None, help="default: <runs-dir>/batch_log.tsv")
     ap.add_argument("--dry-run", action="store_true", help="list the jobs and their state only")
     args = ap.parse_args(argv)

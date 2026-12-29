@@ -273,7 +273,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--epochs", type=int, default=None, help="override chemprop.epochs (tests only)")
     ap.add_argument("--retry-failed", action="store_true",
                     help="rename failed, meta-less and stale running run dirs to "
-                         "<name>__failed_<UTC> and rerun them")
+                         "<name>__failed_<UTC> and rerun them; a running dir recorded on another "
+                         "host counts as stale, so not while another machine uses this runs dir")
     ap.add_argument("--dry-run", action="store_true", help="list every stage and its state only")
     args = ap.parse_args(argv)
     if min(args.jobs, args.threads_per_job, args.threads_shared) < 1:

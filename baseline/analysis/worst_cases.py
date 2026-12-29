@@ -147,11 +147,15 @@ def row_traits(reactions: pd.DataFrame) -> pd.DataFrame:
 # L3 keys
 # --------------------------------------------------------------------------------------------
 CLASSES = ("XX", "XH", "HH")
+# What common/data/prepare.py stores as the key of a reaction without any bond change.
+NO_CHANGE_KEY = "none"
 
 
 def key_counts(key: str) -> dict[tuple[str, str], int]:
     """'XH:b1f1 XX:b0f0c2' -> {('XH','b'):1, ('XH','f'):1, ('XX','b'):0, ...}."""
     out = {(c, k): 0 for c in CLASSES for k in "bfc"}
+    if str(key) == NO_CHANGE_KEY:  # a reaction without any bond change: all counts are zero
+        return out
     for part in str(key).split():
         cls, rest = part.split(":")
         num = ""
