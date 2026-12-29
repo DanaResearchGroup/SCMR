@@ -1,0 +1,3 @@
+regime,n_folds,n_seeds,sd_between_fold_means,rms_sd_within_fold_over_seeds,max_sd_within_fold,fold_of_max_sd
+loto,23,3,2.910431925,0.7838716007,1.754619268,T20
+lofo,4,3,1.997814109,1.649115938,2.661203949,"1,3_Insertion_ROR"

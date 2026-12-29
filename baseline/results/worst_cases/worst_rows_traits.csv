@@ -1,0 +1,31 @@
+regime,trait,count_in_worst,n_worst,share_all_test_rows,n_all_test_rows
+loto,is_reverse,19,20,0.5,21248
+loto,over_predicted,3,20,0.5518166416,21248
+loto,true_below_5,1,20,0.02790850904,21248
+loto,true_negative,0,20,0.00249435241,21248
+loto,true_above_120,2,20,0.0219314759,21248
+loto,multi_product,0,20,0.1323889307,21248
+loto,charged_products,0,20,0.1466490964,21248
+loto,charged_any,0,20,0.2924510542,21248
+loto,ring_bond_formed_or_broken,4,20,0.5245670181,21248
+loto,carbene_reactant,17,20,0.08701995482,21248
+loto,carbene_product,0,20,0.08701995482,21248
+loto,partner_also_bad,1,20,0.05002823795,21248
+loto,heavy_atoms_mean,6.4,20,6.370670181,21248
+loto,partner_error_p95_threshold,,20,28.6720736,21248
+loto,"types_in_worst: T09 15, T21 1, T12 1, T16 1, T20 1, T01 1",,20,,21248
+random,is_reverse,12,20,0.5,9770
+random,over_predicted,7,20,0.5380757421,9770
+random,true_below_5,1,20,0.02835209826,9770
+random,true_negative,0,20,0.002251791198,9770
+random,true_above_120,8,20,0.02333674514,9770
+random,multi_product,2,20,0.1469805527,9770
+random,charged_products,5,20,0.1446264074,9770
+random,charged_any,7,20,0.2888433982,9770
+random,ring_bond_formed_or_broken,15,20,0.5385875128,9770
+random,carbene_reactant,2,20,0.082395087,9770
+random,carbene_product,0,20,0.082395087,9770
+random,partner_also_bad,10,20,0.05005117707,9770
+random,heavy_atoms_mean,6.75,20,6.387512794,9770
+random,partner_error_p95_threshold,,20,17.70624597,9770
+random,"types_in_worst: T05 2, T30 2, T01 2, T03 1, T16 1, T09 1, T28 1, T10 1, T11 1, T20 1, T29 1, T04 1, T02 1, T08 1, T36 1, T14 1, T06 1",,20,,9770

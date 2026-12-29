@@ -1,0 +1,57 @@
+# Sanity check: can the model memorise 50 training reactions (100 rows with reverse rows)?
+# This config DELIBERATELY DEPARTS from the Chemprop v2.3.1 CLI defaults in the training settings
+# marked "DEPARTS" below (batch size, epochs, learning-rate schedule, checkpoint selection). The
+# architecture and featurisation are the same as in cgr_random.yaml. Expected outcome: training
+# MSE (scaled) near zero and train-row MAE far below the test MAE. Val/test numbers from this run
+# are not meaningful.
+regime: null   # usable with any split
+description: >-
+  Sanity check: overfit 50 training reactions with the default CGR architecture.
+
+chemprop:
+  rxn_mode: REAC_DIFF                  # v2.3.1 CLI default
+  multi_hot_atom_featurizer_mode: V2   # v2.3.1 CLI default
+  keep_h: true                         # DEPARTS from the CLI default (false), as in cgr_random.yaml
+  add_h: false                         # v2.3.1 CLI default
+  ignore_stereo: false                 # v2.3.1 CLI default
+  reorder_atoms: false                 # v2.3.1 CLI default
+  message_hidden_dim: 300              # v2.3.1 CLI default
+  message_bias: false                  # v2.3.1 CLI default
+  depth: 3                             # v2.3.1 CLI default
+  undirected: false                    # v2.3.1 CLI default
+  dropout: 0.0                         # v2.3.1 CLI default
+  aggregation: norm                    # v2.3.1 CLI default
+  aggregation_norm: 100                # v2.3.1 CLI default
+  atom_messages: false                 # v2.3.1 CLI default
+  activation: RELU                     # v2.3.1 CLI default
+  ffn_hidden_dim: 300                  # v2.3.1 CLI default
+  ffn_num_layers: 1                    # v2.3.1 CLI default
+  batch_norm: false                    # v2.3.1 CLI default
+  task_type: regression                # v2.3.1 CLI default
+  loss_function: null                  # v2.3.1 CLI default (MSE)
+  metrics: null                        # v2.3.1 CLI default
+  tracking_metric: val_loss            # v2.3.1 CLI default
+  batch_size: 10                       # DEPARTS (default 64): 10 steps per epoch on 100 rows
+  warmup_epochs: 2                     # v2.3.1 CLI default
+  init_lr: 1.0e-4                      # v2.3.1 CLI default
+  max_lr: 1.0e-3                       # v2.3.1 CLI default
+  final_lr: 1.0e-4                     # v2.3.1 CLI default
+  epochs: 300                          # DEPARTS (default 50): long enough to memorise
+  patience: null                       # v2.3.1 CLI default
+  min_delta: 0.0                       # v2.3.1 CLI default
+  grad_clip: null                      # v2.3.1 CLI default
+  no_cache: false                      # v2.3.1 CLI default
+
+training:
+  checkpoint_selection: last           # DEPARTS: keep the final weights, not the best-val ones
+  val_check_every_n_epochs: 25         # DEPARTS: validation only every 25 epochs to save time
+
+sanity:
+  train_subset_n: 50                   # 50 training reactions (both directions = 100 rows)
+  shuffle_labels: false
+  predict_train: true                  # write train-row predictions to measure memorisation
+
+hardware:
+  accelerator: cpu
+  num_workers: 0
+  torch_threads: null

@@ -1,0 +1,3 @@
+run,config,split_name,seed,n_train,train_mae,n_val,val_mae,n_test,test_mae,mean_baseline_test_mae
+sanity_overfit50__random_seed0__seed0,sanity_overfit50,random_seed0,0,100,0.01131989,1192,19.38173199,2386,18.00987904,24.18054721
+sanity_shuffled__random_seed0__seed0,sanity_shuffled,random_seed0,0,0,,1192,24.36162394,2386,23.96427553,24.18054721

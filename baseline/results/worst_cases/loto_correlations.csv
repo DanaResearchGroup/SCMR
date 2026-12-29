@@ -1,0 +1,17 @@
+feature,description,n_folds,spearman_rho,perm_p_two_sided
+mean_baseline_mae,mean-barrier MAE (distance of the fold from the training mean),23,-0.05928853755,0.7900104995
+abs_barrier_shift,|fold mean barrier - training mean|,23,-0.3339920949,0.1206939653
+true_sd,s.d. of the reference barriers in the fold,23,0.1086956522,0.6207189641
+id_mae,in-distribution (random-split) MAE of the same rows,23,0.4179841897,0.04759762012
+abs_signed_err,|mean signed CGR error|,23,0.564229249,0.006249687516
+h_transfer,H transfer in the key (1 = yes),23,-0.6715191367,0.001199940003
+n_bond_changes,number of bond changes in the key,23,0.045504448,0.8372581371
+n_heavy_bond_changes,number of heavy-atom bond changes in the key,23,0.5727544028,0.004949752512
+share_multi_product_fwd,share of reactions with 2 or more products,23,0.002062680118,0.99300035
+share_ring_bond,share with a ring bond formed or broken,23,0.3068241969,0.1554922254
+share_charged_any,share with a formal charge on either side,23,-0.1839763511,0.400079996
+share_carbene,share with a carbene on either side,23,0.1455325724,0.5022248888
+heavy_atoms_mean,mean heavy atoms,23,0.09584980237,0.6605669717
+n_reactions,fold size (reactions),23,0.08992094862,0.6828158592
+n_neighbour_reactions,reactions of neighbouring types (distance 1),23,-0.3646245059,0.08804559772
+n_reactions_within_2,reactions of types within distance 2,23,-0.3646245059,0.08934553272

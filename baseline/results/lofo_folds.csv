@@ -1,0 +1,16 @@
+family,n_reactions,tested,reason
+unlabelled,10445,False,no RMG family label; always in the training pool
+ketoenol,687,True,at least lofo_min_family_size (100)
+Singlet_Carbene_Intra_Disproportionation,256,True,at least lofo_min_family_size (100)
+"1,3_Insertion_ROR",195,True,at least lofo_min_family_size (100)
+Retroene,173,True,at least lofo_min_family_size (100)
+2+2_cycloaddition,61,False,below lofo_min_family_size (100)
+"1,2_Insertion_CO",39,False,below lofo_min_family_size (100)
+Intra_2+2_cycloaddition_Cd,18,False,below lofo_min_family_size (100)
+Intra_ene_reaction,14,False,below lofo_min_family_size (100)
+"1,3_NH3_elimination",12,False,below lofo_min_family_size (100)
+"1,2_Insertion_carbene",8,False,below lofo_min_family_size (100)
+1+2_Cycloaddition,7,False,below lofo_min_family_size (100)
+"1,3_Insertion_CO2",4,False,below lofo_min_family_size (100)
+6_membered_central_C-C_shift,4,False,below lofo_min_family_size (100)
+Diels_alder_addition,3,False,below lofo_min_family_size (100)

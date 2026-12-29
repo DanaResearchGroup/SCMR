@@ -1,0 +1,19 @@
+group,run,seed,test MAE,test RMSE,fwd MAE,rev MAE,val MAE,test rows,train rows,best epoch,epochs,run time (s)
+headline: scaffold (chained units),cgr_scaffold__scaffold_seed0__seed0,0,7.3107,10.3627,7.4132,7.2083,7.8788,2386,20274,31,50,1323.4840
+headline: scaffold (chained units),cgr_scaffold__scaffold_seed1__seed1,1,8.3624,11.9639,8.5104,8.2144,7.7317,2388,20274,49,50,1355.1240
+headline: scaffold (chained units),cgr_scaffold__scaffold_seed2__seed2,2,8.1703,12.0238,8.1508,8.1898,8.7233,2388,20274,29,50,1336.0470
+headline: scaffold (chained units),cgr_scaffold__scaffold_seed3__seed3,3,8.7858,12.4977,8.1775,9.3942,7.6431,2388,20274,42,50,1367.1230
+headline: scaffold (chained units),cgr_scaffold__scaffold_seed4__seed4,4,7.5920,10.5697,6.8095,8.3744,8.7511,2386,20274,23,50,1381.6850
+"headline: random (85:5:10, grouped)",cgr_random__random_seed0__seed0,0,5.5373,8.7400,5.2929,5.7817,5.5734,2386,20274,48,50,1256.5780
+"headline: random (85:5:10, grouped)",cgr_random__random_seed1__seed1,1,5.3017,8.4279,5.1100,5.4934,5.2692,2386,20274,44,50,1246.9100
+"headline: random (85:5:10, grouped)",cgr_random__random_seed2__seed2,2,5.2664,8.5530,5.0700,5.4628,5.1871,2386,20274,48,50,1251.4320
+"headline: random (85:5:10, grouped)",cgr_random__random_seed3__seed3,3,5.3778,8.3915,5.2223,5.5333,5.3463,2386,20274,48,50,1232.9860
+"headline: random (85:5:10, grouped)",cgr_random__random_seed4__seed4,4,5.3636,8.4133,5.2139,5.5133,5.1644,2386,20274,47,50,1352.6950
+diagnostic: scaffold only (paper unit),cgr_scaffold__scaffold_only_seed0__seed0,0,7.8202,10.9677,7.9184,7.7220,6.7356,2368,20274,30,50,1329.1380
+diagnostic: scaffold only (paper unit),cgr_scaffold__scaffold_only_seed1__seed1,1,8.1539,11.1892,8.1326,8.1752,7.6114,2360,20274,23,50,1325.6500
+diagnostic: Chemprop benchmark RDB7 split (random 80:10:10),cgr_random__authors_rdb7_seed0__seed0,0,5.5686,8.8835,5.7111,5.4261,5.3550,2384,19082,30,50,1229.8440
+diagnostic: Chemprop benchmark RDB7 split (random 80:10:10),cgr_random__authors_rdb7_seed1__seed1,1,5.3258,8.3879,5.1666,5.4850,5.2511,2384,19082,43,50,1237.7760
+diagnostic: v1 defaults on headline scaffold splits,cgr_scaffold_v1defaults__scaffold_seed0__seed0,0,6.8871,9.8895,6.2986,7.4756,7.6033,2386,20274,25,30,793.1720
+diagnostic: v1 defaults on headline scaffold splits,cgr_scaffold_v1defaults__scaffold_seed1__seed1,1,8.2794,11.6941,8.2867,8.2721,8.0854,2388,20274,24,30,768.3720
+diagnostic: v1 defaults on headline scaffold splits,cgr_scaffold_v1defaults__scaffold_seed2__seed2,2,8.0746,11.8870,8.1309,8.0182,8.1666,2388,20274,21,30,728.7520
+diagnostic: v1 defaults on headline scaffold splits,cgr_scaffold_v1defaults__scaffold_seed3__seed3,3,8.3000,12.0391,7.7541,8.8459,7.7768,2388,20274,25,30,703.3650

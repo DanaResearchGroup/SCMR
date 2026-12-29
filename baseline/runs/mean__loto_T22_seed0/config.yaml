@@ -1,0 +1,7 @@
+model: mean_barrier
+description: Predicts the mean training barrier (both directions) for every row.
+split: baseline/splits/loto_T22_seed0.json
+data: baseline/data/processed/reactions.csv
+runs_dir: baseline/runs
+train_mean_barrier_kcal_mol: 62.56576876046271
+n_train_rows: 21266

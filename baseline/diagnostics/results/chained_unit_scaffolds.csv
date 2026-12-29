@@ -1,0 +1,13 @@
+scaffold,reactions,big unit on its own (> half val size)
+(acyclic),3271,True
+C1CC1,938,True
+C1CO1,508,True
+C1CCOC1,169,False
+c1ccoc1,146,False
+O=C1CCC1,111,False
+C1CC2OC12,89,False
+N=C1CCO1,67,False
+N=C1CCC1,46,False
+N=C1CCCO1,18,False
+O=C1CCCN1,16,False
+C1C2CC1C2,15,False

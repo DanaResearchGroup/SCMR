@@ -4,19 +4,27 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Data (downloaded and derived; reproducible with the scripts in baseline/data/)
-baseline/data/raw/
-baseline/data/processed/
+# Data (downloaded and derived; reproducible with the scripts in common/data/)
+common/data/raw/
+common/data/processed/
 
 # Model weights and checkpoints
 baseline/runs/**/checkpoints/
+baseline/pretrain/runs/**/checkpoints/
 *.ckpt
 *.pt
 
 # Training logs written by Lightning
 lightning_logs/
 baseline/runs/**/trainer_logs/
+baseline/pretrain/runs/**/trainer_logs/
+# Console output of run_batch.py jobs (may contain machine-specific paths)
+baseline/runs/batch_logs/
+baseline/pretrain/runs/batch_logs/
 
 # OS files
 .DS_Store
 .ruff_cache/
+
+# Folders of interrupted runs that were moved aside before a rerun
+baseline/**/runs/*__failed_*/
